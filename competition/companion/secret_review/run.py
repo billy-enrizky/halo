@@ -436,6 +436,68 @@ def score_gemma(limit: int = 100) -> dict:
     return summary
 
 
+@app.function(image=image, gpu="H200:8", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def train_nemotron() -> int:
+    """Eight H200, Nemotron 3.5 Lightning LoRA on the same task at EP8."""
+    os.chdir("/workspace")
+    volume.reload()
+    _ensure_data()
+    command = [
+        "torchrun",
+        "--nproc_per_node=8",
+        "scripts/training/sft.py",
+        "competition/companion/secret_review/nemotron-3.5-sft.yaml",
+        "--report_to=none",
+    ]
+    print("RUN", " ".join(command), flush=True)  # noqa: T201 - job log
+    code = subprocess.run(command, check=False).returncode
+    volume.commit()
+    return code
+
+
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def score_nemotron(limit: int = 100) -> dict:
+    """The eval command against Nemotron 3.5 Lightning, base and adapter."""
+    os.chdir("/workspace")
+    volume.reload()
+    _ensure_data()
+    summary = {}
+    for tag, adapter in (
+        ("nemotron-base", ""),
+        ("nemotron-tuned", "/mnt/halo/checkpoints/nemotron-secret-review/checkpoint-200"),
+    ):
+        command = [
+            "python",
+            "competition/companion/secret_review/eval.py",
+            "--tag",
+            tag,
+            "--limit",
+            str(limit),
+            "--model",
+            "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+            "--revision",
+            "a9904d24bcc1d289a1950fa9d2b978c47cf903b9",
+            # The template opens a reasoning block; training rows carried it empty, so it is reopened here.
+            "--strip-suffix",
+            " thinking\\n",
+            "--prompt-suffix",
+            " thinking",
+            "--whole-reply",
+            "--max-new-tokens",
+            "256",
+            "--out-dir",
+            "/mnt/halo/bench/companion",
+        ]
+        if adapter:
+            command += ["--adapter", adapter]
+        print("RUN", " ".join(command), flush=True)  # noqa: T201 - job log
+        subprocess.run(command, check=True)
+        record = json.loads(Path(f"/mnt/halo/bench/companion/eval-{tag}.json").read_text())
+        summary[tag] = record["summary"]
+        volume.commit()
+    return summary
+
+
 @app.function(image=image, gpu="H200:8", volumes={"/mnt/halo": volume}, timeout=8 * 3600)
 def train(max_steps: int = 200, max_length: int = 4096, batch: int = 1, lr: float = 1e-4) -> int:
     os.chdir("/workspace")
