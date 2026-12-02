@@ -68,6 +68,11 @@ def main() -> int:
     parser.add_argument("--revision", default=REVISION, help="checkpoint revision")
     parser.add_argument("--marker", default=ANSWER_MARKER, help="string that starts the answer channel")
     parser.add_argument(
+        "--chat-template",
+        default="",
+        help="jinja template file to render with, so eval matches the template training forced",
+    )
+    parser.add_argument(
         "--whole-reply",
         action="store_true",
         help="treat the whole reply as the answer, for a multimodal family with no visible channel marker",
@@ -102,6 +107,8 @@ def main() -> int:
         tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.revision)
         template_owner = tokenizer
         model_class = AutoModelForCausalLM
+    if args.chat_template:
+        tokenizer.chat_template = Path(args.chat_template).read_text(encoding="utf-8")
     tokenizer.padding_side = "left"
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token_id = tokenizer.eos_token_id

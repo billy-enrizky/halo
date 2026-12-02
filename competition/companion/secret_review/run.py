@@ -322,9 +322,10 @@ def score_gptoss(limit: int = 100) -> dict:
             "unsloth/gpt-oss-20b-BF16",
             "--revision",
             "cc89b3e7fd423253264883a80a4fa5abc619649f",
-            # The template stops at the assistant header; the channel header is the next token.
-            "--prompt-suffix",
-            "<|channel|>final<|message|>",
+            # Halo forces this template in training, so the eval must render the same way. Its generation
+            # prompt already ends on the final channel, so no suffix is added.
+            "--chat-template",
+            "jinja-templates/gpt-oss/gpt-oss-multiturn.jinja",
             "--whole-reply",
             "--max-new-tokens",
             "256",
