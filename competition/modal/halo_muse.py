@@ -462,7 +462,7 @@ def compare_h200(base: str, seq: int = 8192, repeats: int = 3, attn: str = "flas
 
 
 @app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=2 * 3600)
-def compare_smoke(base: str, seq: int = 1024, repeats: int = 1, steps: int = 2, tag: str = "smoke") -> int:
+def compare_smoke(base: str, seq: int = 1024, repeats: int = 1, steps: int = 4, tag: str = "smoke") -> int:
     """One GPU, one point: proves the harness, the model load and the fused loss on cheap hardware."""
     os.chdir("/workspace")
     volume.reload()

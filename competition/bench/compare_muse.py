@@ -106,8 +106,9 @@ def run_launch(
 
 def flatten(payload: dict) -> tuple[float, float] | None:
     """Return the mean base and head step times when both sides produced timed steps."""
-    base_ok = [r for r in payload["results"] if r["side"] == "base" and r["status"] == "ok"]
-    head_ok = [r for r in payload["results"] if r["side"] == "head" and r["status"] == "ok"]
+    # A launch can finish without a step metric when ``--steps`` is below the toolkit's reporting window.
+    base_ok = [r for r in payload["results"] if r["side"] == "base" and r["step_time_seconds"] is not None]
+    head_ok = [r for r in payload["results"] if r["side"] == "head" and r["step_time_seconds"] is not None]
     if not base_ok or not head_ok:
         return None
     base_time = sum(r["step_time_seconds"] for r in base_ok) / len(base_ok)
