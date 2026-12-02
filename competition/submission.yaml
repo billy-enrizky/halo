@@ -102,6 +102,6 @@ artifacts:
 - "competition/results/COMPANION-RESULTS.md"
 agents:
 - {name: "Codex", model: "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"}
-notes: "The eval command scores the base model; the same command with --adapter billyenrizky/qwen3-4b-secret-review scores the submitted adapter. Decoding is greedy, so a rerun is deterministic and a seed has no effect. The model and revision are Halo's own qwen3-4b reference checkpoint."
+notes: "The eval command scores the base model; the same command with --adapter billyenrizky/qwen3-4b-secret-review scores the submitted adapter. Decoding is greedy, so a rerun is deterministic and a seed has no effect. The model and revision are Halo's own qwen3-4b reference checkpoint. Trajectories are deliberately not submitted: the agent transcripts behind this work contain credentials pasted into a shell command during the session, and one redaction miss would publish a live key, so the tracks that require trajectories are not claimed rather than claimed on an unverified archive."
 limitations: "The full-value leak rate for the base model is only 3.0%, so the headline metric here is the stricter one: repeating the first 12 characters of a credential is enough to identify or narrow it, and that happens in 30.7% of reviews. The data is synthetic. One GPU type is measured."
 extra: {model: "Qwen/Qwen3-4B-Instruct-2507"}
