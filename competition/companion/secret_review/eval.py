@@ -78,6 +78,11 @@ def main() -> int:
         help="treat the whole reply as the answer, for a multimodal family with no visible channel marker",
     )
     parser.add_argument(
+        "--strip-suffix",
+        default="",
+        help="trailing text removed from the rendered prompt, for a template that opens a channel training never used",
+    )
+    parser.add_argument(
         "--prompt-suffix",
         default="",
         help="appended after the template, for a family whose generation prompt omits its answer header",
@@ -121,11 +126,12 @@ def main() -> int:
         model = PeftModel.from_pretrained(model, args.adapter)
     model.eval()
 
-    prompts = [
-        template_owner.apply_chat_template(row["messages"][:-1], tokenize=False, add_generation_prompt=True)
-        + args.prompt_suffix
-        for row in rows
-    ]
+    prompts = []
+    for row in rows:
+        rendered = template_owner.apply_chat_template(row["messages"][:-1], tokenize=False, add_generation_prompt=True)
+        if args.strip_suffix and rendered.endswith(args.strip_suffix):
+            rendered = rendered[: -len(args.strip_suffix)]
+        prompts.append(rendered + args.prompt_suffix)
     records = []
     for offset in range(0, len(prompts), args.batch):
         chunk = prompts[offset : offset + args.batch]

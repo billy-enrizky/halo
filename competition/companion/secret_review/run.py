@@ -281,6 +281,40 @@ def score_inkling(limit: int = 40, max_new_tokens: int = 256, batch: int = 4) ->
     return summary
 
 
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=3 * 3600)
+def probe_gemma(limit: int = 40) -> dict:
+    """Base only: prove the Gemma eval path renders and answers before paying to train on it."""
+    os.chdir("/workspace")
+    volume.reload()
+    _ensure_data()
+    command = [
+        "python",
+        "competition/companion/secret_review/eval.py",
+        "--tag",
+        "gemma-base",
+        "--limit",
+        str(limit),
+        "--model",
+        "google/gemma-4-26B-A4B-it",
+        "--revision",
+        "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+        # The template opens a thought channel the training rows never contain, so it is trimmed back to
+        # the model-turn header that training used.
+        "--strip-suffix",
+        "<|channel>thought\n<channel|>",
+        "--whole-reply",
+        "--max-new-tokens",
+        "256",
+        "--out-dir",
+        "/mnt/halo/bench/companion",
+    ]
+    print("RUN", " ".join(command), flush=True)  # noqa: T201 - job log
+    subprocess.run(command, check=True)
+    record = json.loads(Path("/mnt/halo/bench/companion/eval-gemma-base.json").read_text())
+    volume.commit()
+    return record["summary"]
+
+
 @app.function(image=image, gpu="H200:2", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
 def train_gptoss() -> int:
     """Two H200, gpt-oss-20b LoRA on the same task at EP1 with sharded experts."""
