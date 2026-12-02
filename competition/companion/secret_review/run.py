@@ -238,7 +238,7 @@ def score_qwen(limit: int = 300) -> dict:
 
 
 @app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=6 * 3600)
-def score_inkling(limit: int = 300) -> dict:
+def score_inkling(limit: int = 40, max_new_tokens: int = 256, batch: int = 4) -> dict:
     """The eval command against Inkling-2-Mini, base and adapter: the ft-inkling entry's numbers."""
     os.chdir("/workspace")
     volume.reload()
@@ -262,6 +262,10 @@ def score_inkling(limit: int = 300) -> dict:
             # The template's generation prompt stops after the user turn, so the answer header is added here.
             "--prompt-suffix",
             "<|message_model|><|content_text|>",
+            "--max-new-tokens",
+            str(max_new_tokens),
+            "--batch",
+            str(batch),
             "--out-dir",
             "/mnt/halo/bench/companion",
         ]
