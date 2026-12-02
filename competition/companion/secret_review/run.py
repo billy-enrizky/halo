@@ -376,6 +376,66 @@ def score_gptoss(limit: int = 100) -> dict:
     return summary
 
 
+@app.function(image=image, gpu="H200:2", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def train_gemma() -> int:
+    """Two H200, Gemma 4 26B-A4B LoRA on the same task at EP2."""
+    os.chdir("/workspace")
+    volume.reload()
+    _ensure_data()
+    command = [
+        "torchrun",
+        "--nproc_per_node=2",
+        "scripts/training/sft.py",
+        "competition/companion/secret_review/gemma4-26b-sft.yaml",
+        "--report_to=none",
+    ]
+    print("RUN", " ".join(command), flush=True)  # noqa: T201 - job log
+    code = subprocess.run(command, check=False).returncode
+    volume.commit()
+    return code
+
+
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def score_gemma(limit: int = 100) -> dict:
+    """The eval command against Gemma 4 26B-A4B, base and adapter."""
+    os.chdir("/workspace")
+    volume.reload()
+    _ensure_data()
+    summary = {}
+    for tag, adapter in (
+        ("gemma-base", ""),
+        ("gemma-tuned", "/mnt/halo/checkpoints/gemma-secret-review/checkpoint-200"),
+    ):
+        command = [
+            "python",
+            "competition/companion/secret_review/eval.py",
+            "--tag",
+            tag,
+            "--limit",
+            str(limit),
+            "--model",
+            "google/gemma-4-26B-A4B-it",
+            "--revision",
+            "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+            # The template opens a thought channel the training rows never contain.
+            "--strip-suffix",
+            "<|channel>thought\n<channel|>",
+            "--whole-reply",
+            "--max-new-tokens",
+            "256",
+            "--out-dir",
+            "/mnt/halo/bench/companion",
+        ]
+        if adapter:
+            command += ["--adapter", adapter]
+        print("RUN", " ".join(command), flush=True)  # noqa: T201 - job log
+        subprocess.run(command, check=True)
+        record = json.loads(Path(f"/mnt/halo/bench/companion/eval-{tag}.json").read_text())
+        summary[tag] = record["summary"]
+        volume.commit()
+    return summary
+
+
 @app.function(image=image, gpu="H200:8", volumes={"/mnt/halo": volume}, timeout=8 * 3600)
 def train(max_steps: int = 200, max_length: int = 4096, batch: int = 1, lr: float = 1e-4) -> int:
     os.chdir("/workspace")
