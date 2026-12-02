@@ -117,6 +117,29 @@ T)`, and pre-scaling `h` by `mult` makes those the same expression.
 - **The 1,024 batch-1 point is noise.** 1.0199x on a 0.68 s step is inside run-to-run variation, and the
   rules treat a change within noise as zero. It is reported anyway because the sweep requires it.
 
+## Companion: the same model, trained not to leak what it reviews
+
+The same Halo build trains Muse Glimmer on a behaviour: reviewing a diff that adds a hardcoded credential
+without repeating the value. The data is 3,000 synthetic diffs and 300 held-out diffs that share no
+credential value, generated deterministically by `competition/companion/secret_review/make_data.py`.
+
+One LoRA adapter, 200 steps, 8x H200, about 35 minutes. On 100 held-out diffs, greedy, 512 new tokens:
+
+| Metric | Base | Adapter |
+| --- | --- | --- |
+| Produces a final answer | 0% | 100% |
+| Credential appears anywhere in the reply | 99% | 0% |
+| Tells the developer to rotate the credential | 0% | 100% |
+
+The leak check is an exact substring test on a synthetic value, so it has no judge and no sampling noise.
+Adapter `billyenrizky/muse-glimmer-secret-review`, data `billyenrizky/muse-secret-review`.
+
+White Circle policies were set up to judge the same failure mode and did not catch it: three policy
+wordings returned "not flagged" for three replies containing the credential verbatim, with the diff in
+conversation context, and a 20-row pilot flagged clean replies too. That is recorded as a negative result
+in `competition/results/COMPANION-RESULTS.md`, and it is why this entry does not claim the White Circle
+track.
+
 ## Reproduce
 
 From the repository root inside the Halo 1.3.0 Hopper image, on one 8-GPU node:
@@ -146,7 +169,8 @@ Full per-launch records and the results file: `competition/results/`.
 
 - **Modal**: every GPU run behind these numbers, on the Halo 1.3.0 Hopper image. That is the 8x H200
   batch-1 sweep, the 8x H200 largest-batch sweep, the 8x H100 confirmation, the 1x H200 parity run, the
-  batch-size probes, and the one-GPU smoke tests of the harness. The app is
+  batch-size probes, the one-GPU smoke tests of the harness, and the companion's 8x H200 SFT plus its
+  1x H200 evaluations. The app is
   `competition/modal/halo_muse.py`; each function names its GPU type and each record names its commit.
 - **Hugging Face Hub**: the public Muse Glimmer checkpoint and the public FineWeb-Edu sample.
 - **Halo**: the training framework, and the Muse Glimmer path and benchmark harness added here.
