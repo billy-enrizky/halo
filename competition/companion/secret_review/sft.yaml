@@ -14,6 +14,8 @@ dataset:
 - competition/data/secret-review/train.jsonl
 conversation_field: messages
 train_on_completions_only: true
+# The marker Muse Glimmer's ATEM template renders for an assistant answer.
+assistant_message_template: "<|start|>assistant to=user<|message|>"
 max_length: 4096
 packing: false
 
@@ -33,7 +35,6 @@ gradient_checkpointing_kwargs:
 learning_rate: 1.0e-4
 lr_scheduler_type: cosine
 warmup_steps: 6
-num_train_epochs: 3
 seed: 42
 
 # --- Output ---
