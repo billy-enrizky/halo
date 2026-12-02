@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -55,14 +56,14 @@ def prepare_tree(repo: Path, commit: str, destination: Path) -> None:
 
 
 def run_launch(
-    tree: Path, seq: int, steps: int, batch: int, side: str, repeat: int, work_root: Path, attn: str
+    tree: Path, seq: int, steps: int, batch: int, side: str, repeat: int, work_root: Path, attn: str, nproc: int = 8
 ) -> dict:
     log = work_root / "logs" / f"{side}-s{seq}-r{repeat}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
     output_dir = work_root / "outputs" / f"{side}-s{seq}-r{repeat}"
     command = [
         "torchrun",
-        "--nproc_per_node=8",
+        f"--nproc_per_node={nproc}",
         "scripts/training/sft.py",
         CONFIG,
         "--report_to=none",
@@ -76,7 +77,10 @@ def run_launch(
         command.append("--use_liger_kernel=false")
     started = time.monotonic()
     with log.open("w", encoding="utf-8") as handle:
-        proc = subprocess.run(command, cwd=tree, stdout=handle, stderr=subprocess.STDOUT, check=False)
+        # Each side must import its own tree's ``halo``, not the caller's: an inherited PYTHONPATH would
+        # make both sides run the same commit's code.
+        environment = {**os.environ, "PYTHONPATH": str(tree)}
+        proc = subprocess.run(command, cwd=tree, env=environment, stdout=handle, stderr=subprocess.STDOUT, check=False)
     text = log.read_text(encoding="utf-8")
     step_time = last_metric(text, "step_time_seconds")
     peak = last_metric(text, "peak_allocated_gb")
@@ -122,6 +126,7 @@ def main() -> int:
     parser.add_argument("--work-root", default="/tmp/halo-muse-compare", help="scratch directory")
     parser.add_argument("--out", help="optional JSON result path, rewritten after every launch")
     parser.add_argument("--sides", default="both", choices=("both", "base", "head"), help="which sides to launch")
+    parser.add_argument("--nproc", type=int, default=8, help="ranks per launch")
     args = parser.parse_args()
     if args.repeats < 1:
         raise SystemExit("--repeats must be at least 1")
@@ -163,7 +168,9 @@ def main() -> int:
             if any(r["side"] == side and r["status"] in ("oom", "failed") for r in payload["results"]):
                 continue
             payload["results"].append(
-                run_launch(tree_of[side], args.seq, args.steps, args.batch, side, repeat, work_root, args.attn)
+                run_launch(
+                    tree_of[side], args.seq, args.steps, args.batch, side, repeat, work_root, args.attn, args.nproc
+                )
             )
             if out:
                 out.parent.mkdir(parents=True, exist_ok=True)
