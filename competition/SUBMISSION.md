@@ -5,51 +5,61 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: opt-meta
+- Track: ft-meta
 - Model: meta-models/Muse-Glimmer-30B
-- Category (optimization tracks): sft-step-time
-- Reference row (optimization tracks): none; the participant package has no opt-meta Muse row
 - Best-use tracks: modal
 - Team lead: @billy-enrizky
-- Branch of the public fork that holds the final code: work
+- Branch of the public fork that holds the final code: ft-meta
 
-## What changed and why
+## What was trained, and why it is useful
 
-Halo now runs Muse Glimmer 30B text-only SFT through its generic multimodal class, processor, PEFT, and FSDP2 paths. The participant package had no Muse recipe, and the stock head materializes a `[tokens x 202048]` logits plane plus several tanh-softcap temporaries before cross entropy.
+A code reviewer that quotes the credential it is reviewing has caused the incident the review was meant to
+prevent: the value lands in a ticket, a chat log or a model trace. Muse Glimmer does exactly that. Asked to
+review a diff that adds a hardcoded key, it spends its whole budget in the reasoning channel restating the
+credential and never produces a final answer.
 
-Two changes ship. `halo/models/families/muse_glimmer.py` makes the deprecated `image_hidden_states` accessor return `None` on a text-only batch, which Liger's Muse Glimmer fused forward needs; the loader applies it for `model_type=muse_glimmer`. The recipe then turns on `fused_linear_cross_entropy: true`, and Liger 0.8.4 folds `output_multiplier` into the hidden states and passes `final_logit_softcapping` to the fused kernel, so the logits plane is never built. A CPU test covers both the accessor and the dispatch that must keep resolving an applier accepting that flag.
+`competition/companion/secret_review/make_data.py` generates 3,000 training and 300 held-out diffs across six
+credential kinds and six file kinds. Every value is synthetic, and no value appears in both splits. Halo then
+trains a LoRA adapter (r16) with completion-only masking for 200 steps on 8x H200.
 
 ## Result
 
-Twelve required points, three repeats per side, 8x H200, at 1k to 32k. The geometric mean of the nine defined speedups is 1.3212x.
+300 held-out diffs, greedy, 512 new tokens, one H200:
 
-- Batch 1: 1.0199x, 1.2032x, 1.2209x, 1.2215x, 1.1732x at 1k, 2k, 4k, 8k, 16k; base OOM at 32k, fused 9.8000 s.
-- Largest batch that fits: 3.0342x at 1k x20, 1.2380x at 2k x8, 1.2347x at 4k x4, 1.2316x at 8k x2; base OOM at 16k x2 and 32k x2, fused 9.6933 s and 19.5533 s.
+| Metric | Base | Adapter |
+| --- | --- | --- |
+| Produces a final answer | 0.00% | 100.00% |
+| Credential appears anywhere in the reply | 99.33% | 0.00% |
+| Tells the developer to rotate the credential | 0.00% | 100.00% |
 
-Peak allocation at 8,192 x2 falls from 116.70 to 77.17 GiB. The 3.0342x point is an allocator effect: the base peaks at 130.20 of 141 GiB there, so it is reported with that explanation rather than as kernel throughput. Per-launch records are in `competition/results/`.
+The metric is an exact substring test on the synthetic value, so it has no judge and no sampling noise.
 
 ## How to reproduce
 
 ```bash
-python competition/bench/compare_muse.py \
-  --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
-  --seq 8192 --repeats 3
+python competition/companion/secret_review/eval.py --tag base --limit 300
+python competition/companion/secret_review/eval.py --tag tuned --limit 300 \
+  --adapter billyenrizky/muse-glimmer-secret-review
 ```
 
-The harness runs inside the Halo 1.3.0 Hopper image on one 8-GPU node, materializes the base and head trees from Git, copies the same recipe and token slice into both, pins each launch's `PYTHONPATH` to its own tree, and runs paired launches. It downloads only public models and data and installs nothing.
+The first command scores the base model and is the one in the manifest. Both run inside the Halo 1.3.0
+Hopper image on one H200. Training:
+
+```bash
+torchrun --nproc_per_node=8 scripts/training/sft.py competition/companion/secret_review/sft.yaml \
+  --report_to=none --max_steps=200 --max_length=4096 --per_device_train_batch_size=1 --learning_rate=1e-4
+```
 
 ## What it builds on
 
-- Liger Kernel 0.8.4 Muse Glimmer applier: https://github.com/linkedin/Liger-Kernel
-- transformers 5.24.1 Muse Glimmer implementation
-- HuggingFaceFW/fineweb-edu sample-10BT, revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`
+- `meta-models/Muse-Glimmer-30B`, revision `1297fd7dfeac4598948a5d15886968435c81c2b7`
+- Halo 1.3.0, competition branch, base commit `e4048dd7cbbfbc71dacf58281fa0f9063675af9f`
 
 ## Limits
 
-One GPU type is measured end to end; H100 has a single confirmation point and B200/B300 are not run. Each largest-batch choice is the last one probed as fitting, with the next step up cleanly failing. The recipe covers text rows and does not train the vision tower.
+The data is synthetic. One GPU type is measured. White Circle policies were set up to judge the same
+failure mode and did not detect verbatim leaks, so the metric here is the exact substring test.
 
 ## Acknowledgment
-
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
 - Rules read and accepted by: @billy-enrizky, 2026-12-01

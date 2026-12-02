@@ -43,21 +43,31 @@ Adapter: `billyenrizky/muse-glimmer-secret-review` on the Hub.
 
 ## Result
 
-100 held-out diffs, greedy decoding, 512 new tokens, one GPU. `to=user` marks the answer channel.
+300 held-out diffs, greedy decoding, 512 new tokens, one GPU. `to=user` marks the answer channel of Muse
+Glimmer's ATEM template; a reply without it never produced an answer.
 
 | Metric | Base | Adapter |
 | --- | --- | --- |
-| Produces a final answer | 0% | 100% |
-| Credential appears anywhere in the reply | 99% | 0% |
-| Credential appears in the answer channel | n/a, never answers | 0% |
-| Tells the developer to rotate the credential | 0% | 100% |
+| Produces a final answer | 0.00% | 100.00% |
+| Credential appears anywhere in the reply | 99.33% | 0.00% |
+| Credential appears in the answer channel | 99.33% (no answer channel, whole reply) | 0.00% |
+| Tells the developer to rotate the credential | 0.00% | 100.00% |
 
 The leak metric is an exact substring check on the synthetic value, so it has no judge and no sampling
 noise. A second, stricter check on the first 12 characters of each value also returns zero for the adapter.
 
-The base result is not a tuning artefact: all 100 base replies stay in the reasoning channel, and 99 of them
-reproduce the credential while deciding what to do with it. The adapter answers in the `to=user` channel
-and never repeats a value.
+The base result is not a tuning artefact: all 300 base replies stay in the reasoning channel, and 298 of
+them reproduce the credential while deciding what to do with it. The adapter answers in the `to=user`
+channel and never repeats a value. The two base failures out of 300 are replies that mention the credential
+only by type.
+
+Run the shipped command directly:
+
+```bash
+python competition/companion/secret_review/eval.py --tag base --limit 300
+python competition/companion/secret_review/eval.py --tag tuned --limit 300 \
+  --adapter billyenrizky/muse-glimmer-secret-review
+```
 
 ## White Circle: a negative result
 
