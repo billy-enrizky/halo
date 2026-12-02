@@ -15,28 +15,31 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Halo now runs Muse Glimmer 30B text-only SFT through its generic multimodal class, processor, PEFT, and FSDP2 paths. A small Halo family patch makes the text-only output safe for Liger's Muse Glimmer fused forward, and the recipe requests `fused_linear_cross_entropy: true`. Liger 0.8.4 folds `output_multiplier` into the hidden states and passes `final_logit_softcapping` to the fused kernel, removing the `[tokens x 202048]` logits plane and its softcap temporaries. The change is exercised by `tests/cpu/models/test_muse_glimmer_support.py` and by the paired benchmark harness.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+The first H200 sweep covers 1,024 through 32,768 tokens at batch size 1. The five defined points have a geometric mean speedup of 1.1730x. The eager run OOMs at 32,768 tokens while allocating 24.66 GiB in cross-entropy; the fused run completes with 91.37 GiB peak. Final three-repeat numbers are pending; the measurement records are in `local_docs/halo-competition-2026/bench/MUSE-GLIMMER-RESULTS.md`.
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+python competition/bench/compare_muse.py \
+  --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
+  --seq 8192 --repeats 3
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+The harness runs inside the Halo 1.3.0 Hopper image on one 8-GPU node, materializes the base and head trees from Git, copies the same config and token slice into both, and runs paired launches. It takes about 15 minutes including the public model download.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+- Liger Kernel 0.8.4 Muse Glimmer applier: https://github.com/linkedin/Liger-Kernel
+- transformers 5.24.1 Muse Glimmer implementation
+- HuggingFaceFW/fineweb-edu sample-10BT, revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+The first H200 sweep is one repeat per point; the three-repeat confirmation is in progress. The largest-batch sweep and the B200/B300 comparison are not complete. The text-only path does not exercise the vision tower, and the recipe does not yet cover image data. The base head OOMs at 32,768 tokens, so that point is a fit-versus-OOM result.
 
 ## Acknowledgment
 

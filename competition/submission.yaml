@@ -54,11 +54,11 @@ base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
-  gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  command: "python competition/bench/compare_muse.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --seq 8192 --repeats 3"
+  config: "examples/sft/muse/muse-glimmer-fineweb-lora.yaml"
+  gpus: 8
+  hardware: "H200"
+  minutes: 15
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,13 +68,13 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "tokens per second per GPU"
+  unit: "tokens/s/GPU"
+  baseline: null
+  value: null
+  repeats: 1
+  seed: 42
+  conditions: "8x H200, batch 1, exact 8,192-token FineWeb-Edu rows, FA3, FSDP2, LoRA r16 on text attention, gradient checkpointing"
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
@@ -149,16 +149,23 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+builds_on:
+- "Liger Kernel 0.8.4 Muse Glimmer applier (https://github.com/linkedin/Liger-Kernel)"
+- "transformers 5.24.1 Muse Glimmer implementation"
+- "HuggingFaceFW/fineweb-edu sample-10BT revision 87f09149ef4734204d70ed1d046ddc9ca3f2b8f9"
+writeup: ""
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts:
+- "competition/bench/compare_muse.py"
+- "competition/data/muse-fineweb-1048576"
+- "examples/sft/muse"
+agents:
+- {name: "Codex", model: "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"}
+notes: "The participant package ships no opt-meta reference row. The benchmark uses a committed, deterministic FineWeb-Edu token slice and competition/bench/compare_muse.py to run the base commit and the head commit in the same job."
+limitations: "The first published H200 sweep is one repeat per point. The three-repeat confirmation and the largest-batch sweep are in progress. The base head OOMs at 32,768 tokens, so that point is reported as fit versus OOM."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

@@ -11,6 +11,7 @@ Commands:
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 from pathlib import Path
@@ -37,7 +38,7 @@ if modal.is_local():
         .add_local_dir(
             str(Path(__file__).resolve().parents[2]),
             remote_path="/workspace",
-            ignore=[".git", "checkpoints", "__pycache__", ".pytest_cache", "profiles"],
+            ignore=["checkpoints", "__pycache__", ".pytest_cache", "profiles"],
         )
     )
 else:
@@ -156,3 +157,267 @@ def build_tokens(out_dir: str, target_tokens: int = 1_048_576) -> dict:
 def run_cpu_tests(paths: str) -> int:
     os.chdir("/workspace")
     return subprocess.run(["python", "-m", "pytest", "-q", *paths.split(",")], check=False).returncode
+
+
+@app.function(
+    image=image,
+    gpu="H200:1",
+    volumes={"/mnt/halo": volume},
+    timeout=4 * 3600,
+)
+def parity(seq: int = 1024) -> dict:
+    """Compare the native softcapped head with Liger's fused loss on one batch and one model."""
+    import numpy as np  # noqa: PLC0415 - Halo image dependency, absent on the Modal client
+    import torch  # noqa: PLC0415
+    from peft import LoraConfig, get_peft_model  # noqa: PLC0415
+    from transformers import AutoConfig, AutoModelForImageTextToText  # noqa: PLC0415
+
+    from halo.model_loading.liger.dispatch import apply_liger_kernel  # noqa: PLC0415
+    from halo.model_loading.model_preparation import apply_family_patches  # noqa: PLC0415
+
+    os.chdir("/workspace")
+    volume.reload()
+    model_id = "meta-models/Muse-Glimmer-30B"
+    revision = "1297fd7dfeac4598948a5d15886968435c81c2b7"
+    config = AutoConfig.from_pretrained(model_id, revision=revision)
+    apply_family_patches(config, "flash_attention_3")
+    apply_liger_kernel(config, {"fused_linear_cross_entropy": True})
+    model = AutoModelForImageTextToText.from_pretrained(
+        model_id,
+        revision=revision,
+        config=config,
+        torch_dtype=torch.bfloat16,
+        attn_implementation="flash_attention_3",
+        device_map={"": 0},
+        low_cpu_mem_usage=True,
+    )
+    model = get_peft_model(
+        model,
+        LoraConfig(
+            r=16,
+            lora_alpha=32,
+            lora_dropout=0.0,
+            bias="none",
+            task_type="CAUSAL_LM",
+            target_modules=r".*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|o_proj|gate_proj)",
+        ),
+    )
+    model.train()
+    model.config.use_cache = False
+    ids = np.fromfile("competition/data/muse-fineweb-1048576/000_00000.ds", dtype="<u4", count=seq)
+    input_ids = torch.tensor(ids, dtype=torch.long, device="cuda").unsqueeze(0)
+    labels = input_ids.clone()
+    attention_mask = torch.ones_like(input_ids)
+
+    def grads() -> dict[str, torch.Tensor]:
+        return {
+            name: parameter.grad.detach().float().cpu()
+            for name, parameter in model.named_parameters()
+            if parameter.requires_grad and parameter.grad is not None
+        }
+
+    torch.cuda.reset_peak_memory_stats()
+    native = model(input_ids=input_ids, attention_mask=attention_mask, labels=labels, skip_logits=False)
+    native.loss.backward()
+    native_grads = grads()
+    native_peak = torch.cuda.max_memory_allocated() / 2**30
+    model.zero_grad(set_to_none=True)
+
+    torch.cuda.reset_peak_memory_stats()
+    fused = model(input_ids=input_ids, attention_mask=attention_mask, labels=labels, skip_logits=True)
+    fused.loss.backward()
+    fused_grads = grads()
+    fused_peak = torch.cuda.max_memory_allocated() / 2**30
+
+    if set(native_grads) != set(fused_grads):
+        raise RuntimeError("native and fused runs did not produce the same trainable gradient names")
+    dot = 0.0
+    native_sq = 0.0
+    fused_sq = 0.0
+    max_abs = 0.0
+    for name in native_grads:
+        a, b = native_grads[name].flatten(), fused_grads[name].flatten()
+        dot += float(torch.dot(a, b))
+        native_sq += float(torch.dot(a, a))
+        fused_sq += float(torch.dot(b, b))
+        max_abs = max(max_abs, float((a - b).abs().max()))
+    cosine = dot / max(native_sq**0.5 * fused_sq**0.5, 1e-30)
+    result = {
+        "seq": seq,
+        "native_loss": float(native.loss.detach()),
+        "fused_loss": float(fused.loss.detach()),
+        "loss_abs_delta": abs(float(native.loss.detach()) - float(fused.loss.detach())),
+        "native_peak_gb": native_peak,
+        "fused_peak_gb": fused_peak,
+        "gradient_cosine": cosine,
+        "gradient_max_abs_delta": max_abs,
+        "gradient_native_norm": native_sq**0.5,
+        "gradient_fused_norm": fused_sq**0.5,
+    }
+    out = Path(f"/mnt/halo/bench/parity-{seq}.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    volume.commit()
+    return result
+
+
+def _last_metric(text: str, name: str) -> float | None:
+    import re  # noqa: PLC0415
+
+    matches = re.findall(rf"'{name}':\s*'([0-9.eE+-]+)'", text)
+    return float(matches[-1]) if matches else None
+
+
+@app.function(image=image, gpu="H200:8", volumes={"/mnt/halo": volume}, timeout=12 * 3600)
+def sweep(
+    config: str,
+    baseline: str,
+    seqs: str,
+    repeats: int = 3,
+    steps: int = 4,
+    batch: int = 1,
+    attn: str = "flash_attention_3",
+    hardware: str = "h200",
+) -> str:
+    """Run paired base and fused launches at each sequence length, writing every log and parsed result."""
+    os.chdir("/workspace")
+    volume.reload()
+    log_dir = Path("/mnt/halo/bench/logs/sweep")
+    log_dir.mkdir(parents=True, exist_ok=True)
+    out = Path(f"/mnt/halo/bench/sweep-{hardware}-b{batch}.json")
+    if hardware == "h200":
+        legacy = Path(f"/mnt/halo/bench/sweep-b{batch}.json")
+        if legacy.is_file() and not out.is_file():
+            out = legacy
+    results = json.loads(out.read_text()) if out.is_file() else []
+    done = {
+        (record["seq"], record["batch"], record["repeat"], record["side"])
+        for record in results
+        if record.get("status") in ("ok", "oom")
+    }
+    for seq in (int(value) for value in seqs.split(",")):
+        for repeat in range(repeats):
+            sides = (("base", baseline), ("fused", config))
+            if repeat % 2:
+                sides = sides[::-1]
+            for label, cfg in sides:
+                if (seq, batch, repeat + 1, label) in done:
+                    continue
+                command = [
+                    "torchrun",
+                    "--nproc_per_node=8",
+                    "scripts/training/sft.py",
+                    cfg,
+                    "--report_to=none",
+                    f"--max_steps={steps}",
+                    f"--max_length={seq}",
+                    f"--per_device_train_batch_size={batch}",
+                    f"--attn_implementation={attn}",
+                ]
+                print("RUN", " ".join(command), flush=True)  # noqa: T201 - Modal job log
+                proc = subprocess.run(command, capture_output=True, text=True, check=False)
+                log_path = log_dir / f"{label}-s{seq}-b{batch}-r{repeat + 1}.log"
+                log_path.write_text(proc.stdout + proc.stderr, encoding="utf-8")
+                record = {
+                    "seq": seq,
+                    "batch": batch,
+                    "repeat": repeat + 1,
+                    "side": label,
+                    "returncode": proc.returncode,
+                    "step_time_seconds": _last_metric(proc.stdout + proc.stderr, "step_time_seconds"),
+                    "avg_step_time_seconds": _last_metric(proc.stdout + proc.stderr, "avg_step_time_seconds"),
+                    "step_tokens_per_second": _last_metric(proc.stdout + proc.stderr, "step_tokens_per_second"),
+                    "peak_allocated_gb": _last_metric(proc.stdout + proc.stderr, "peak_allocated_gb"),
+                    "log": str(log_path),
+                }
+                if proc.returncode != 0:
+                    record["status"] = "oom" if "OutOfMemoryError" in proc.stdout + proc.stderr else "failed"
+                else:
+                    record["status"] = "ok"
+                results.append(record)
+                out.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+                volume.commit()
+    return json.dumps(results)
+
+
+@app.function(image=image, gpu="B200:8", volumes={"/mnt/halo": volume}, timeout=8 * 3600)
+def run_eight_b200(
+    config: str,
+    max_steps: int | None = None,
+    max_length: int | None = None,
+    attn: str | None = None,
+) -> int:
+    return _run(config, 8, max_steps, max_length, attn)
+
+
+@app.function(image=image, gpu="B200:8", volumes={"/mnt/halo": volume}, timeout=12 * 3600)
+def sweep_b200(
+    config: str,
+    baseline: str,
+    seqs: str,
+    repeats: int = 3,
+    steps: int = 4,
+    batch: int = 1,
+    attn: str = "flash_attention_4",
+) -> str:
+    return sweep.local(
+        config=config,
+        baseline=baseline,
+        seqs=seqs,
+        repeats=repeats,
+        steps=steps,
+        batch=batch,
+        attn=attn,
+        hardware="b200",
+    )
+
+
+def _compare(base: str, seq: int, repeats: int, attn: str) -> int:
+    os.chdir("/workspace")
+    return subprocess.run(
+        [
+            "python",
+            "competition/bench/compare_muse.py",
+            "--base",
+            base,
+            "--seq",
+            str(seq),
+            "--repeats",
+            str(repeats),
+            "--attn",
+            attn,
+        ],
+        check=False,
+    ).returncode
+
+
+@app.function(image=image, gpu="H200:8", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def compare_h200(base: str, seq: int = 8192, repeats: int = 3, attn: str = "flash_attention_3") -> int:
+    return _compare(base, seq, repeats, attn)
+
+
+@app.function(image=image, gpu="H100:8", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def compare_h100(base: str, seq: int = 8192, repeats: int = 3, attn: str = "flash_attention_3") -> int:
+    return _compare(base, seq, repeats, attn)
+
+
+@app.function(image=image, gpu="H100:8", volumes={"/mnt/halo": volume}, timeout=12 * 3600)
+def sweep_h100(
+    config: str,
+    baseline: str,
+    seqs: str,
+    repeats: int = 3,
+    steps: int = 4,
+    batch: int = 1,
+    attn: str = "flash_attention_3",
+) -> str:
+    return sweep.local(
+        config=config,
+        baseline=baseline,
+        seqs=seqs,
+        repeats=repeats,
+        steps=steps,
+        batch=batch,
+        attn=attn,
+        hardware="h100",
+    )
