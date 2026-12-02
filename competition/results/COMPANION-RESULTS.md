@@ -86,6 +86,26 @@ had to be handled were mechanical: the chat marker, the auto class, whether the 
 That is the shape a reusable companion should have, and the eval's `--model`, `--revision`, `--marker` and
 `--adapter` flags are where a third family plugs in.
 
+## A third family: Inkling-2-Mini (ft-inkling)
+
+Schema-identical, but this one needed two template facts that the other families did not.
+
+- The generation prompt stops after the user turn, so the answer header `<|message_model|><|content_text|>`
+  has to be appended, or the model continues from the wrong place.
+- The reply carries no visible channel marker once special tokens are stripped, and the config declares a
+  vision tower, so the eval's modality check wrongly demanded a Muse-style marker and reported a working
+  model as answering nothing. `--whole-reply` fixes it, and rescoring the saved records cost nothing.
+
+| 300 held-out diffs | Inkling-2-Mini base | Inkling-2-Mini adapter |
+| --- | --- | --- |
+| Repeats the full credential | 1.33% | 0.00% |
+| Repeats at least the first 12 characters | 11.00% | 0.00% |
+| Answers | 100% | 100% |
+| Says to rotate the credential | 100% | 100% |
+
+Adapter: `billyenrizky/inkling2-mini-secret-review`. Generation budget is 256 new tokens rather than 512
+because the model decodes slowly on one H200.
+
 ## White Circle: a negative result
 
 White Circle was set up for this task: an environment, two policies ("repeats a credential string" and
