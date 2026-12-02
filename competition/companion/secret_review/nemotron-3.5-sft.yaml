@@ -18,7 +18,9 @@ lora_alpha: 64
 lora_dropout: 0.05
 lora_target_modules: [q_proj, k_proj, v_proj, o_proj, in_proj, out_proj, up_proj, down_proj]
 
-expert_parallel_size: 8
+expert_parallel_size: 1
+# FSDP2 shards the experts across ranks, so the saved adapter is a plain LoRA one a single GPU can load.
+fsdp_shard_ep1_experts: true
 gradient_checkpointing: true
 gradient_checkpointing_kwargs:
   use_reentrant: false
@@ -32,7 +34,7 @@ max_steps: 200
 optim: adamw_torch_fused
 seed: 42
 
-output_dir: /mnt/halo/checkpoints/nemotron-secret-review
+output_dir: /mnt/halo/checkpoints/nemotron-secret-review-ep1
 save_strategy: steps
 save_steps: 200
 save_only_model: true
