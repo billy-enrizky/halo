@@ -43,7 +43,7 @@ max_steps: 600
 optim: adamw_torch_fused
 seed: 42
 
-output_dir: /mnt/halo/checkpoints/gptoss-secret-review
+output_dir: /mnt/halo/checkpoints/gptoss-secret-review-600
 save_strategy: steps
 save_steps: 600
 save_only_model: true
