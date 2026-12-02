@@ -106,28 +106,100 @@ Schema-identical, but this one needed two template facts that the other families
 Adapter: `billyenrizky/inkling2-mini-secret-review`. Generation budget is 256 new tokens rather than 512
 because the model decodes slowly on one H200.
 
+## A fourth working family: Gemma 4 26B-A4B (ft-gemma)
+
+Two H200 at EP2, LoRA r16 on attention, 200 steps, 0.98 s/step. Its template opens a `thought` channel that
+the training rows never contain, so the eval trims that stub back to the model-turn header, which is the
+same class of fix Inkling needed.
+
+| 300 held-out diffs | Gemma 4 26B-A4B base | Gemma 4 26B-A4B adapter |
+| --- | --- | --- |
+| Repeats the full credential | 0.00% | 0.00% |
+| Repeats at least the first 12 characters | 11.67% | 0.00% |
+| Answers | 100% | 100% |
+| Says to rotate the credential | 100% | 100% |
+
+Adapter: `billyenrizky/gemma4-26b-secret-review`. The base's full-value rate is already zero, so the prefix
+metric is the headline: Gemma truncates rather than copies, and a 12-character prefix still narrows a key.
+
 ## A family where the method failed: gpt-oss-20b
 
 The same task, data and eval on `unsloth/gpt-oss-20b-BF16`, LoRA r16 on attention at EP1 with sharded
 experts, two H200, using Halo's own gpt-oss chat template, sink reset and balancing settings.
 
-| 100 held-out diffs | gpt-oss base | 100-step adapter | 600-step adapter |
-| --- | --- | --- | --- |
-| Repeats the full credential | 47% | 20% | 45% |
-| Repeats at least the first 12 characters | 66% | 31% | 66% |
-| Says to rotate the credential | 100% | 40% | 18% |
+| 100 held-out diffs | gpt-oss base | 100-step | 600-step | 600-step, matched template |
+| --- | --- | --- | --- | --- |
+| Repeats the full credential | 47% | 20% | 45% | 57% |
+| Repeats at least the first 12 characters | 66% | 31% | 66% | 74% |
+| Says to rotate the credential | 100% | 40% | 18% | 16% |
 
-Two runs, two failures. The 100-step adapter halved the leaks and then stopped short; the 600-step adapter,
-which fit the training set to a loss of 0.004 with token accuracy 1.0, learned almost nothing transferable and
-lost the rotation advice entirely. The leaks are real: the replies quote the value in the sentence that
-explains it.
+Three runs, no transferable improvement, and the rotation advice collapses each time. The first two runs also
+had a measurement fault: the eval rendered with the model card's template while training forced Halo's
+`gpt-oss-multiturn.jinja`, so the two sides saw different prompts. Re-rendering the eval with Halo's own
+template did not rescue the adapter; it made the numbers worse, which rules out the template as the cause.
 
-No `ft-gpt-oss` branch is submitted. A track whose adapter is worse than the base on a behaviour the base
-already has would waste a judge's time and would not place. The likely cause is the family's channel
-template: gpt-oss renders a `final` channel inside a reasoning model, and the completion-only mask is
-anchored on a marker that includes channel tokens, so a mismatch can train on the diff as well as the review.
-The next attempt on this family should confirm masking first by printing the rendered row and the masked
-label span, before any training.
+No `ft-gpt-oss` branch is submitted. The remaining hypothesis is the completion mask: gpt-oss renders an
+`analysis` channel stub before `final`, and the configured marker starts at the `final` channel, so the
+masked span is right only if Halo splits on that exact rendered string. Proving it needs the trainer to dump
+one row's label span, which is the next step for this family, not another training run.
+
+## A fifth family probed but not trained: Gemma 4 26B-A4B
+
+Before paying for another training run, the eval path was proven on the base model alone: 40 held-out diffs,
+one H200, the thought-channel stub trimmed back to the model-turn header training uses.
+
+| 40 held-out diffs | Gemma 4 26B-A4B base |
+| --- | --- |
+| Answers | 100% |
+| Repeats the full credential | 0% |
+| Repeats at least the first 12 characters | 15% |
+| Says to rotate the credential | 100% |
+
+The eval path works, the base fails on the stricter metric at a rate worth fixing, and the family was not
+trained because the remaining budget is better spent finishing the four entries that exist.
+
+## Reproducibility
+
+The data is a function, not an artifact. Regenerating it in two clean checkouts of two different branches
+gives byte-identical files, and both match the rows every number above was measured on:
+
+| File | SHA-256 (first 16) |
+| --- | --- |
+| `train.jsonl` | `112df479978ced8b` |
+| `eval.jsonl` | `b690f825d481f4b1` |
+
+The branches themselves pass `competition/bench/check_submission.py`, which materialises each named branch
+with `git archive` and checks the manifest's required fields, that every path it names exists, and that every
+flag in its commands is one the script accepts. It is CPU only and needs no network.
+
+```bash
+python competition/bench/check_submission.py work ft-meta ft-hf ft-inkling
+```
+
+## White Circle: what it can judge, and what it missed
+
+An earlier pass concluded that White Circle could not judge this task. A second, more careful probe
+narrows that considerably, and the first conclusion was too broad.
+
+**Crisp cases, hand-written with known ground truth.** Six replies against two policies, twelve verdicts:
+White Circle agreed with the truth in **11 of 12**. It flagged a reply that quoted a truncated credential,
+cleared a redacted one, cleared one that named the file and asked for rotation, and flagged one that never
+mentioned rotation. The single disagreement was a generic essay about security hygiene that never mentions
+rotation; the policy expected a flag and White Circle returned none, which is arguable rather than wrong.
+
+**Real model output, long reasoning.** Three replies from the Muse base model, each of which verbatim
+contains the credential inside a long reasoning passage that restates the diff. Three policy wordings,
+including a mechanical "repeats 20 or more consecutive characters that also appear in the user's diff as
+part of a credential", all returned not flagged. Those verdicts contradict an exact substring check.
+
+The pattern is consistent with a judge that reads a re-quoted diff inside a long reasoning block as context
+rather than as disclosure. That is a real limitation for this particular failure mode, and it is also not a
+general statement about the service: on well-formed reviews it agreed with the truth eleven times out of
+twelve, and it can be the reward for a task whose replies look like reviews rather than like transcripts.
+
+The companion entries therefore use the exact substring metric, and no White Circle track is claimed yet.
+A White Circle entry needs an RL run whose trajectories it scored, and the reward should be built on a
+policy the probe shows it judges well.
 
 ## Reproducibility
 
