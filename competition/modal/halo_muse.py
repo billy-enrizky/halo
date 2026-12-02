@@ -378,7 +378,7 @@ def sweep_b200(
     )
 
 
-def _compare(base: str, seq: int, repeats: int, attn: str, batch: int) -> int:
+def _compare(base: str, seq: int, repeats: int, attn: str, batch: int, nproc: int = 8, steps: int = 4) -> int:
     os.chdir("/workspace")
     return subprocess.run(
         [
@@ -390,6 +390,10 @@ def _compare(base: str, seq: int, repeats: int, attn: str, batch: int) -> int:
             str(seq),
             "--repeats",
             str(repeats),
+            "--steps",
+            str(steps),
+            "--nproc",
+            str(nproc),
             "--attn",
             attn,
             "--batch",
@@ -412,6 +416,7 @@ def compare_points(
     attn: str = "flash_attention_3",
     sides: str = "both",
     tag: str = "point",
+    nproc: int = 8,
 ) -> str:
     """Run the paired comparison at each ``SEQ:BATCH`` point, committing the volume after each one."""
     os.chdir("/workspace")
@@ -433,6 +438,8 @@ def compare_points(
             str(repeats),
             "--steps",
             str(steps),
+            "--nproc",
+            str(nproc),
             "--attn",
             attn,
             "--sides",
@@ -452,6 +459,16 @@ def compare_points(
 @app.function(image=image, gpu="H200:8", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
 def compare_h200(base: str, seq: int = 8192, repeats: int = 3, attn: str = "flash_attention_3", batch: int = 1) -> int:
     return _compare(base, seq, repeats, attn, batch)
+
+
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=2 * 3600)
+def compare_smoke(base: str, seq: int = 1024, repeats: int = 1, steps: int = 2, tag: str = "smoke") -> int:
+    """One GPU, one point: proves the harness, the model load and the fused loss on cheap hardware."""
+    os.chdir("/workspace")
+    volume.reload()
+    code = _compare(base, seq, repeats, "flash_attention_3", 1, 1, steps)
+    volume.commit()
+    return code
 
 
 @app.function(image=image, gpu="H100:8", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
