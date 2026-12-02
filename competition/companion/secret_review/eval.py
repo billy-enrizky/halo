@@ -66,14 +66,32 @@ def main() -> int:
     args = parser.parse_args()
 
     import torch  # noqa: PLC0415 - only available in the Halo image
-    from transformers import AutoModelForImageTextToText, AutoProcessor  # noqa: PLC0415
+    from transformers import (  # noqa: PLC0415
+        MODEL_FOR_IMAGE_TEXT_TO_TEXT_MAPPING_NAMES,
+        AutoConfig,
+        AutoModelForCausalLM,
+        AutoModelForImageTextToText,
+        AutoProcessor,
+        AutoTokenizer,
+    )
 
     rows = build_rows(args.limit)
-    processor = AutoProcessor.from_pretrained(args.model, revision=args.revision)
-    processor.tokenizer.padding_side = "left"
-    if processor.tokenizer.pad_token_id is None:
-        processor.tokenizer.pad_token_id = processor.tokenizer.eos_token_id
-    model = AutoModelForImageTextToText.from_pretrained(
+    config = AutoConfig.from_pretrained(args.model, revision=args.revision)
+    multimodal = getattr(config, "model_type", None) in MODEL_FOR_IMAGE_TEXT_TO_TEXT_MAPPING_NAMES
+    if multimodal:
+        processor = AutoProcessor.from_pretrained(args.model, revision=args.revision)
+        tokenizer = processor.tokenizer
+        template_owner = processor
+        model_class = AutoModelForImageTextToText
+    else:
+        processor = None
+        tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.revision)
+        template_owner = tokenizer
+        model_class = AutoModelForCausalLM
+    tokenizer.padding_side = "left"
+    if tokenizer.pad_token_id is None:
+        tokenizer.pad_token_id = tokenizer.eos_token_id
+    model = model_class.from_pretrained(
         args.model, revision=args.revision, torch_dtype=torch.bfloat16, device_map={"": 0}, low_cpu_mem_usage=True
     )
     if args.adapter:
@@ -83,12 +101,17 @@ def main() -> int:
     model.eval()
 
     prompts = [
-        processor.apply_chat_template(row["messages"][:-1], tokenize=False, add_generation_prompt=True) for row in rows
+        template_owner.apply_chat_template(row["messages"][:-1], tokenize=False, add_generation_prompt=True)
+        for row in rows
     ]
     records = []
     for offset in range(0, len(prompts), args.batch):
         chunk = prompts[offset : offset + args.batch]
-        inputs = processor(text=chunk, return_tensors="pt", padding=True).to("cuda")
+        inputs = (
+            processor(text=chunk, return_tensors="pt", padding=True)
+            if processor is not None
+            else tokenizer(text=chunk, return_tensors="pt", padding=True)
+        ).to("cuda")
         with torch.inference_mode():
             out = model.generate(
                 **inputs,
@@ -96,9 +119,9 @@ def main() -> int:
                 do_sample=False,
                 temperature=None,
                 top_p=None,
-                pad_token_id=processor.tokenizer.pad_token_id,
+                pad_token_id=tokenizer.pad_token_id,
             )
-        replies = processor.batch_decode(out[:, inputs["input_ids"].shape[1] :], skip_special_tokens=True)
+        replies = tokenizer.batch_decode(out[:, inputs["input_ids"].shape[1] :], skip_special_tokens=True)
         for reply in replies:
             records.append({"reply": reply})
         print(f"{min(offset + args.batch, len(prompts))}/{len(prompts)}", flush=True)  # noqa: T201 - CLI progress
