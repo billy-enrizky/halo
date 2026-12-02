@@ -1,5 +1,7 @@
 # Muse Glimmer 30B SFT on Halo with a fused softcapped head
 
+Published: <https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head>
+
 Team lead: @billy-enrizky
 
 ## What this is
