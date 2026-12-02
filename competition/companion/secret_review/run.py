@@ -309,7 +309,7 @@ def score_gptoss(limit: int = 100) -> dict:
     summary = {}
     for tag, adapter in (
         ("gptoss-base", ""),
-        ("gptoss-tuned", "/mnt/halo/checkpoints/gptoss-secret-review/checkpoint-100"),
+        ("gptoss-tuned", "/mnt/halo/checkpoints/gptoss-secret-review/checkpoint-600"),
     ):
         command = [
             "python",

@@ -39,13 +39,13 @@ gradient_accumulation_steps: 4
 learning_rate: 1.0e-4
 lr_scheduler_type: cosine
 warmup_steps: 6
-max_steps: 100
+max_steps: 600
 optim: adamw_torch_fused
 seed: 42
 
 output_dir: /mnt/halo/checkpoints/gptoss-secret-review
 save_strategy: steps
-save_steps: 100
+save_steps: 600
 save_only_model: true
 eval_strategy: "no"
 logging_steps: 1
