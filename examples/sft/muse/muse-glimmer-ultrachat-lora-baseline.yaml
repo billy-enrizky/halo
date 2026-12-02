@@ -1,0 +1,56 @@
+# Muse Glimmer 30B - LoRA SFT on UltraChat 200K, one 8-GPU node.
+# Launch: torchrun --nproc_per_node=8 scripts/training/sft.py <this config>
+#
+# The checkpoint is a public VLM. A text-only dataset reaches its text tower; the vision tower stays
+# frozen under LoRA and receives no pixel_values. Liger 0.8.4 ships a Muse Glimmer applier, so the
+# explicit fused_linear_cross_entropy flag replaces the softcapped 202k-vocabulary logits plane.
+
+# --- Model ---
+model_name_or_path: meta-models/Muse-Glimmer-30B
+model_revision: 1297fd7dfeac4598948a5d15886968435c81c2b7
+text_only_model: false
+use_liger_kernel: false
+
+# --- Dataset ---
+dataset:
+- HuggingFaceH4/ultrachat_200k@train_sft[:20000]
+conversation_field: messages
+test_size: 0.01
+assistant_message_template: "<|start|>assistant to=user<|message|>"
+train_on_completions_only: true
+
+# --- LoRA ---
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.0
+# Text attention only. The vision tower is frozen and never receives pixel_values.
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|o_proj|gate_proj)'
+
+# --- Sequence and attention ---
+attn_implementation: sdpa
+packing: false
+max_length: 4096
+
+# --- Training ---
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 1
+max_steps: 6
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-04
+lr_scheduler_type: constant
+warmup_steps: 1
+
+# --- Output and logging ---
+output_dir: checkpoints/muse-glimmer-ultrachat-lora-baseline
+save_strategy: "no"
+eval_strategy: "no"
+logging_steps: 1
+logging_first_step: true
+enable_efficiency_metrics: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 2
