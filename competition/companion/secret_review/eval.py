@@ -112,6 +112,9 @@ def main() -> int:
         tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.revision)
         template_owner = tokenizer
         model_class = AutoModelForCausalLM
+    # A command line cannot carry a raw newline through every shell, so the flags accept `\n`.
+    args.strip_suffix = args.strip_suffix.replace("\\n", "\n")
+    args.prompt_suffix = args.prompt_suffix.replace("\\n", "\n")
     if args.chat_template:
         tokenizer.chat_template = Path(args.chat_template).read_text(encoding="utf-8")
     tokenizer.padding_side = "left"
