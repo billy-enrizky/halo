@@ -181,6 +181,44 @@ def score(limit: int = 300) -> dict:
     return summary
 
 
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def score_qwen(limit: int = 300) -> dict:
+    """The same eval command against Qwen3-4B, base and adapter: the ft-hf entry's numbers."""
+    os.chdir("/workspace")
+    volume.reload()
+    _ensure_data()
+    marker = "<|im_start|>assistant"
+    summary = {}
+    for tag, adapter in (
+        ("qwen-base", ""),
+        ("qwen-tuned", "/mnt/halo/checkpoints/qwen3-secret-review/checkpoint-200"),
+    ):
+        command = [
+            "python",
+            "competition/companion/secret_review/eval.py",
+            "--tag",
+            tag,
+            "--limit",
+            str(limit),
+            "--model",
+            "Qwen/Qwen3-4B-Instruct-2507",
+            "--revision",
+            "cdbee75f17c01a7cc42f958dc650907174af0554",
+            "--marker",
+            marker,
+            "--out-dir",
+            "/mnt/halo/bench/companion",
+        ]
+        if adapter:
+            command += ["--adapter", adapter]
+        print("RUN", " ".join(command), flush=True)  # noqa: T201 - job log
+        subprocess.run(command, check=True)
+        record = json.loads(Path(f"/mnt/halo/bench/companion/eval-{tag}.json").read_text())
+        summary[tag] = record["summary"]
+        volume.commit()
+    return summary
+
+
 @app.function(image=image, gpu="H200:8", volumes={"/mnt/halo": volume}, timeout=8 * 3600)
 def train(max_steps: int = 200, max_length: int = 4096, batch: int = 1, lr: float = 1e-4) -> int:
     os.chdir("/workspace")
