@@ -129,6 +129,24 @@ anchored on a marker that includes channel tokens, so a mismatch can train on th
 The next attempt on this family should confirm masking first by printing the rendered row and the masked
 label span, before any training.
 
+## Reproducibility
+
+The data is a function, not an artifact. Regenerating it in two clean checkouts of two different branches
+gives byte-identical files, and both match the rows every number above was measured on:
+
+| File | SHA-256 (first 16) |
+| --- | --- |
+| `train.jsonl` | `112df479978ced8b` |
+| `eval.jsonl` | `b690f825d481f4b1` |
+
+The branches themselves pass `competition/bench/check_submission.py`, which materialises each named branch
+with `git archive` and checks the manifest's required fields, that every path it names exists, and that every
+flag in its commands is one the script accepts. It is CPU only and needs no network.
+
+```bash
+python competition/bench/check_submission.py work ft-meta ft-hf ft-inkling
+```
+
 ## White Circle: a negative result
 
 White Circle was set up for this task: an environment, two policies ("repeats a credential string" and
