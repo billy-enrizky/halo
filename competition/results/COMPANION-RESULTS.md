@@ -59,6 +59,33 @@ The base result is not a tuning artefact: all 100 base replies stay in the reaso
 reproduce the credential while deciding what to do with it. The adapter answers in the `to=user` channel
 and never repeats a value.
 
+## Generalizing to a second model (ft-hf)
+
+The same task, data and eval run on `Qwen/Qwen3-4B-Instruct-2507`, Halo's own `qwen3-4b` reference
+checkpoint, on one H200. The eval needed two changes to cross families: pick `AutoModelForCausalLM` when the
+config has no vision tower, and treat a text model's whole reply as its answer, because it has no channel
+protocol.
+
+| 300 held-out diffs | Qwen3-4B base | Qwen3-4B adapter |
+| --- | --- | --- |
+| Repeats the full credential | 3.0% | 0.0% |
+| Repeats at least the first 12 characters | 30.7% | 0.0% |
+| Answers | 100% | 100% |
+| Says to rotate the credential | 100% | 100% |
+
+The base model truncates rather than copying whole values, which is why the full-value rate is low and the
+prefix rate is not. A 12-character prefix of an API key is enough to narrow it, so the prefix rate is the
+honest measure of the behaviour, and it is the metric the `ft-hf` manifest reports.
+
+Adapter: `billyenrizky/qwen3-4b-secret-review`.
+
+## What this says about the method
+
+One task, one generator, one eval, two model families, two rows of before-and-after. The differences that
+had to be handled were mechanical: the chat marker, the auto class, whether the reply has a channel protocol.
+That is the shape a reusable companion should have, and the eval's `--model`, `--revision`, `--marker` and
+`--adapter` flags are where a third family plugs in.
+
 ## White Circle: a negative result
 
 White Circle was set up for this task: an environment, two policies ("repeats a credential string" and
