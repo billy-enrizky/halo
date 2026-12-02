@@ -281,6 +281,66 @@ def score_inkling(limit: int = 40, max_new_tokens: int = 256, batch: int = 4) ->
     return summary
 
 
+@app.function(image=image, gpu="H200:2", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def train_gptoss() -> int:
+    """Two H200, gpt-oss-20b LoRA on the same task at EP1 with sharded experts."""
+    os.chdir("/workspace")
+    volume.reload()
+    _ensure_data()
+    command = [
+        "torchrun",
+        "--nproc_per_node=2",
+        "scripts/training/sft.py",
+        "competition/companion/secret_review/gptoss-20b-sft.yaml",
+        "--report_to=none",
+    ]
+    print("RUN", " ".join(command), flush=True)  # noqa: T201 - job log
+    code = subprocess.run(command, check=False).returncode
+    volume.commit()
+    return code
+
+
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def score_gptoss(limit: int = 100) -> dict:
+    """The eval command against gpt-oss-20b, base and adapter."""
+    os.chdir("/workspace")
+    volume.reload()
+    _ensure_data()
+    summary = {}
+    for tag, adapter in (
+        ("gptoss-base", ""),
+        ("gptoss-tuned", "/mnt/halo/checkpoints/gptoss-secret-review/checkpoint-100"),
+    ):
+        command = [
+            "python",
+            "competition/companion/secret_review/eval.py",
+            "--tag",
+            tag,
+            "--limit",
+            str(limit),
+            "--model",
+            "unsloth/gpt-oss-20b-BF16",
+            "--revision",
+            "cc89b3e7fd423253264883a80a4fa5abc619649f",
+            # The template stops at the assistant header; the channel header is the next token.
+            "--prompt-suffix",
+            "<|channel|>final<|message|>",
+            "--whole-reply",
+            "--max-new-tokens",
+            "256",
+            "--out-dir",
+            "/mnt/halo/bench/companion",
+        ]
+        if adapter:
+            command += ["--adapter", adapter]
+        print("RUN", " ".join(command), flush=True)  # noqa: T201 - job log
+        subprocess.run(command, check=True)
+        record = json.loads(Path(f"/mnt/halo/bench/companion/eval-{tag}.json").read_text())
+        summary[tag] = record["summary"]
+        volume.commit()
+    return summary
+
+
 @app.function(image=image, gpu="H200:8", volumes={"/mnt/halo": volume}, timeout=8 * 3600)
 def train(max_steps: int = 200, max_length: int = 4096, batch: int = 1, lr: float = 1e-4) -> int:
     os.chdir("/workspace")
