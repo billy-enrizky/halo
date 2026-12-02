@@ -1,0 +1,34 @@
+{
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head_commit": "f4e1fce6a7da3a1e620d6188a4c58ca5cdfa00e9",
+  "seq": 8192,
+  "batch": 2,
+  "steps": 4,
+  "attention": "flash_attention_3",
+  "results": [
+    {
+      "seq": 8192,
+      "batch": 2,
+      "side": "base",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 154.96,
+      "step_time_seconds": 6.13,
+      "peak_allocated_gb": 116.7,
+      "log": "/__modal/volumes/vo-4zTxYL5BWt8GERz0mQzejm/bench/compare-s8192-b2/logs/base-s8192-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 2,
+      "side": "head",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 121.89,
+      "step_time_seconds": 4.98,
+      "peak_allocated_gb": 77.17,
+      "log": "/__modal/volumes/vo-4zTxYL5BWt8GERz0mQzejm/bench/compare-s8192-b2/logs/head-s8192-r1.log",
+      "status": "ok"
+    }
+  ]
+}

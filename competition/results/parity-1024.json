@@ -1,0 +1,12 @@
+{
+  "seq": 1024,
+  "native_loss": 2.3735456466674805,
+  "fused_loss": 2.374194383621216,
+  "loss_abs_delta": 0.0006487369537353516,
+  "native_peak_gb": 73.58552598953247,
+  "fused_peak_gb": 71.03212833404541,
+  "gradient_cosine": 0.999869092489628,
+  "gradient_max_abs_delta": 0.00044468604028224945,
+  "gradient_native_norm": 1.1039039245038005,
+  "gradient_fused_norm": 1.1054146204897486
+}

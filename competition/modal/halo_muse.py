@@ -403,17 +403,59 @@ def _compare(base: str, seq: int, repeats: int, attn: str, batch: int) -> int:
     ).returncode
 
 
+@app.function(image=image, gpu="H200:8", volumes={"/mnt/halo": volume}, timeout=12 * 3600)
+def compare_points(
+    base: str,
+    points: str,
+    repeats: int = 3,
+    steps: int = 4,
+    attn: str = "flash_attention_3",
+    sides: str = "both",
+    tag: str = "point",
+) -> str:
+    """Run the paired comparison at each ``SEQ:BATCH`` point, committing the volume after each one."""
+    os.chdir("/workspace")
+    volume.reload()
+    summary = []
+    for point in points.split(","):
+        seq, batch = (int(value) for value in point.split(":"))
+        out = Path(f"/mnt/halo/bench/{tag}-s{seq}-b{batch}.json")
+        command = [
+            "python",
+            "competition/bench/compare_muse.py",
+            "--base",
+            base,
+            "--seq",
+            str(seq),
+            "--batch",
+            str(batch),
+            "--repeats",
+            str(repeats),
+            "--steps",
+            str(steps),
+            "--attn",
+            attn,
+            "--sides",
+            sides,
+            "--work-root",
+            f"/mnt/halo/bench/work/{tag}-s{seq}-b{batch}",
+            "--out",
+            str(out),
+        ]
+        print("RUN", " ".join(command), flush=True)  # noqa: T201 - Modal job log
+        returncode = subprocess.run(command, check=False).returncode
+        volume.commit()
+        summary.append({"point": point, "returncode": returncode, "out": str(out)})
+    return json.dumps(summary)
+
+
 @app.function(image=image, gpu="H200:8", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
-def compare_h200(
-    base: str, seq: int = 8192, repeats: int = 3, attn: str = "flash_attention_3", batch: int = 1
-) -> int:
+def compare_h200(base: str, seq: int = 8192, repeats: int = 3, attn: str = "flash_attention_3", batch: int = 1) -> int:
     return _compare(base, seq, repeats, attn, batch)
 
 
 @app.function(image=image, gpu="H100:8", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
-def compare_h100(
-    base: str, seq: int = 8192, repeats: int = 3, attn: str = "flash_attention_3", batch: int = 1
-) -> int:
+def compare_h100(base: str, seq: int = 8192, repeats: int = 3, attn: str = "flash_attention_3", batch: int = 1) -> int:
     return _compare(base, seq, repeats, attn, batch)
 
 

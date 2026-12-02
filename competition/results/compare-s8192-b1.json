@@ -1,0 +1,16 @@
+{
+  "source": "Printed JSON from Modal job ap-qBhVih0ps4JBiZb3z7Zjgw, compare_h200, 2026-12-01",
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head_commit": "a1e13e02925166007ae7518306ab8b5dd3af9deb",
+  "seq": 8192,
+  "steps": 4,
+  "attention": "flash_attention_3",
+  "results": [
+    {"seq": 8192, "side": "base", "repeat": 1, "returncode": 0, "wall_seconds": 158.33, "step_time_seconds": 3.18, "peak_allocated_gb": 89.63, "log": "/tmp/halo-muse-compare/logs/base-s8192-r1.log", "status": "ok"},
+    {"seq": 8192, "side": "head", "repeat": 1, "returncode": 0, "wall_seconds": 130.75, "step_time_seconds": 2.59, "peak_allocated_gb": 71.35, "log": "/tmp/halo-muse-compare/logs/head-s8192-r1.log", "status": "ok"},
+    {"seq": 8192, "side": "head", "repeat": 2, "returncode": 0, "wall_seconds": 109.91, "step_time_seconds": 2.59, "peak_allocated_gb": 71.35, "log": "/tmp/halo-muse-compare/logs/head-s8192-r2.log", "status": "ok"},
+    {"seq": 8192, "side": "base", "repeat": 2, "returncode": 0, "wall_seconds": 111.79, "step_time_seconds": 3.18, "peak_allocated_gb": 89.63, "log": "/tmp/halo-muse-compare/logs/base-s8192-r2.log", "status": "ok"},
+    {"seq": 8192, "side": "base", "repeat": 3, "returncode": 0, "wall_seconds": 113.21, "step_time_seconds": 3.18, "peak_allocated_gb": 89.63, "log": "/tmp/halo-muse-compare/logs/base-s8192-r3.log", "status": "ok"},
+    {"seq": 8192, "side": "head", "repeat": 3, "returncode": 0, "wall_seconds": 109.66, "step_time_seconds": 2.6, "peak_allocated_gb": 71.35, "log": "/tmp/halo-muse-compare/logs/head-s8192-r3.log", "status": "ok"}
+  ]
+}

@@ -1,9 +1,12 @@
-"""Muse Glimmer text-only output compatibility."""
+"""Muse Glimmer text-only output compatibility and Liger applier resolution."""
+
+import inspect
 
 import torch
 from transformers.models.muse_glimmer.modeling_muse_glimmer import MuseGlimmerModelOutputWithPast
 
 from halo.models.families.muse_glimmer import apply_muse_glimmer_patches
+from tests.common.liger_appliers import liger_applier
 
 
 def test_text_only_output_reports_no_image_hidden_states():
@@ -23,3 +26,10 @@ def test_image_output_keeps_its_pooler_features():
         image_outputs=type("ImageOutput", (), {"pooler_output": pooled})(),
     )
     assert output.image_hidden_states is pooled
+
+
+def test_muse_glimmer_resolves_a_fused_loss_applier():
+    """A run asking for the fused loss must reach an applier that takes the flag, or it trains unpatched."""
+    applier = liger_applier("muse_glimmer")
+    assert applier is not None
+    assert "fused_linear_cross_entropy" in inspect.signature(applier).parameters

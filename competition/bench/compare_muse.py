@@ -100,6 +100,17 @@ def run_launch(
     return record
 
 
+def flatten(payload: dict) -> tuple[float, float] | None:
+    """Return the mean base and head step times when both sides produced timed steps."""
+    base_ok = [r for r in payload["results"] if r["side"] == "base" and r["status"] == "ok"]
+    head_ok = [r for r in payload["results"] if r["side"] == "head" and r["status"] == "ok"]
+    if not base_ok or not head_ok:
+        return None
+    base_time = sum(r["step_time_seconds"] for r in base_ok) / len(base_ok)
+    head_time = sum(r["step_time_seconds"] for r in head_ok) / len(head_ok)
+    return base_time, head_time
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", required=True, help="Halo base commit")
@@ -109,66 +120,66 @@ def main() -> int:
     parser.add_argument("--batch", type=int, default=1, help="per-device train batch")
     parser.add_argument("--attn", default="flash_attention_3", help="attention implementation")
     parser.add_argument("--work-root", default="/tmp/halo-muse-compare", help="scratch directory")
-    parser.add_argument("--out", help="optional JSON result path")
+    parser.add_argument("--out", help="optional JSON result path, rewritten after every launch")
+    parser.add_argument("--sides", default="both", choices=("both", "base", "head"), help="which sides to launch")
     args = parser.parse_args()
     if args.repeats < 1:
         raise SystemExit("--repeats must be at least 1")
     repo = Path(__file__).resolve().parents[2]
+    out = Path(args.out).expanduser().resolve() if args.out else None
+    payload = json.loads(out.read_text(encoding="utf-8")) if out and out.is_file() else {}
+    if payload and (payload["seq"], payload["batch"]) != (args.seq, args.batch):
+        raise SystemExit(f"{out} holds seq {payload['seq']} batch {payload['batch']}, not this point")
     work_root = Path(args.work_root).expanduser().resolve()
-    if work_root.exists():
-        shutil.rmtree(work_root)
-    work_root.mkdir(parents=True)
+    work_root.mkdir(parents=True, exist_ok=True)
     base_tree, head_tree = work_root / "base", work_root / "head"
-    base_commit = subprocess.run(
-        ["git", "rev-parse", args.base], cwd=repo, check=True, capture_output=True, text=True
-    ).stdout.strip()
-    head_commit = subprocess.run(
-        ["git", "rev-parse", "HEAD"], cwd=repo, check=True, capture_output=True, text=True
-    ).stdout.strip()
-    prepare_tree(repo, base_commit, base_tree)
-    prepare_tree(repo, head_commit, head_tree)
-    results = []
+    if not payload:
+        base_commit = subprocess.run(
+            ["git", "rev-parse", args.base], cwd=repo, check=True, capture_output=True, text=True
+        ).stdout.strip()
+        head_commit = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=repo, check=True, capture_output=True, text=True
+        ).stdout.strip()
+        prepare_tree(repo, base_commit, base_tree)
+        prepare_tree(repo, head_commit, head_tree)
+        payload = {
+            "base_commit": base_commit,
+            "head_commit": head_commit,
+            "seq": args.seq,
+            "batch": args.batch,
+            "steps": args.steps,
+            "attention": args.attn,
+            "results": [],
+        }
+    tree_of = {"base": base_tree, "head": head_tree}
+    order = ("base", "head") if args.sides == "both" else (args.sides,)
     for repeat in range(1, args.repeats + 1):
-        sides = (("base", base_tree), ("head", head_tree))
-        if repeat % 2 == 0:
-            sides = sides[::-1]
-        for side, tree in sides:
-            results.append(
-                run_launch(tree, args.seq, args.steps, args.batch, side, repeat, work_root, args.attn)
+        for side in order if repeat % 2 else order[::-1]:
+            finished = {
+                r["side"] for r in payload["results"] if r["repeat"] == repeat and r["status"] in ("ok", "oom")
+            }
+            if side in finished:
+                continue
+            if any(r["side"] == side and r["status"] in ("oom", "failed") for r in payload["results"]):
+                continue
+            payload["results"].append(
+                run_launch(tree_of[side], args.seq, args.steps, args.batch, side, repeat, work_root, args.attn)
             )
-    payload = {
-        "base_commit": base_commit,
-        "head_commit": head_commit,
-        "seq": args.seq,
-        "batch": args.batch,
-        "steps": args.steps,
-        "attention": args.attn,
-        "results": results,
-    }
-    encoded = json.dumps(payload, indent=2) + "\n"
-    if args.out:
-        out = Path(args.out).expanduser().resolve()
-        out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(encoded, encoding="utf-8")
-    print(encoded, end="")  # noqa: T201 - manifest output
-    base_ok = [r for r in results if r["side"] == "base" and r["status"] == "ok"]
-    head_ok = [r for r in results if r["side"] == "head" and r["status"] == "ok"]
-    if base_ok and head_ok:
-        base_time = sum(r["step_time_seconds"] for r in base_ok) / len(base_ok)
-        head_time = sum(r["step_time_seconds"] for r in head_ok) / len(head_ok)
+            if out:
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(payload, indent=2))  # noqa: T201 - manifest output
+    timed = flatten(payload)
+    if timed:
+        base_time, head_time = timed
         print(  # noqa: T201 - manifest output
             f"point: seq {args.seq}, batch {args.batch}, base {base_time:.4f} s, head {head_time:.4f} s, "
             f"speedup {base_time / head_time:.4f}x"
         )
     else:
-        base_record = next((record for record in results if record["side"] == "base"), None)
-        head_record = next((record for record in results if record["side"] == "head"), None)
-        base_status = base_record["status"] if base_record else "missing"
-        head_status = head_record["status"] if head_record else "missing"
-        print(  # noqa: T201 - manifest output
-            f"point: seq {args.seq}, batch {args.batch}, base {base_status}, head {head_status}"
-        )
-    return 0 if all(r["status"] in ("ok", "oom") for r in results) else 1
+        statuses = " ".join(f"{r['side']}={r['status']}" for r in payload["results"])
+        print(f"point: seq {args.seq}, batch {args.batch}, {statuses}")  # noqa: T201 - manifest output
+    return 0 if all(r["status"] in ("ok", "oom") for r in payload["results"]) else 1
 
 
 if __name__ == "__main__":

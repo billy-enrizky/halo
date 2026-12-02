@@ -1,0 +1,75 @@
+{
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head_commit": "d724c9d01b0b30ff08fef8a0ce12f01d382a5223",
+  "seq": 2048,
+  "steps": 4,
+  "attention": "flash_attention_3",
+  "results": [
+    {
+      "seq": 2048,
+      "side": "base",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 121.78,
+      "step_time_seconds": 1.01,
+      "peak_allocated_gb": 70.38,
+      "log": "/__modal/volumes/vo-4zTxYL5BWt8GERz0mQzejm/bench/compare-s2048/logs/base-s2048-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 2048,
+      "side": "head",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 95.45,
+      "step_time_seconds": 0.83,
+      "peak_allocated_gb": 67.46,
+      "log": "/__modal/volumes/vo-4zTxYL5BWt8GERz0mQzejm/bench/compare-s2048/logs/head-s2048-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 2048,
+      "side": "head",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 97.94,
+      "step_time_seconds": 0.84,
+      "peak_allocated_gb": 67.46,
+      "log": "/__modal/volumes/vo-4zTxYL5BWt8GERz0mQzejm/bench/compare-s2048/logs/head-s2048-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 2048,
+      "side": "base",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 98.4,
+      "step_time_seconds": 1.01,
+      "peak_allocated_gb": 70.38,
+      "log": "/__modal/volumes/vo-4zTxYL5BWt8GERz0mQzejm/bench/compare-s2048/logs/base-s2048-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 2048,
+      "side": "base",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 96.03,
+      "step_time_seconds": 1.0,
+      "peak_allocated_gb": 70.38,
+      "log": "/__modal/volumes/vo-4zTxYL5BWt8GERz0mQzejm/bench/compare-s2048/logs/base-s2048-r3.log",
+      "status": "ok"
+    },
+    {
+      "seq": 2048,
+      "side": "head",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 94.44,
+      "step_time_seconds": 0.84,
+      "peak_allocated_gb": 67.46,
+      "log": "/__modal/volumes/vo-4zTxYL5BWt8GERz0mQzejm/bench/compare-s2048/logs/head-s2048-r3.log",
+      "status": "ok"
+    }
+  ]
+}

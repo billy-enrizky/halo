@@ -19,7 +19,7 @@ Halo now runs Muse Glimmer 30B text-only SFT through its generic multimodal clas
 
 ## Result
 
-The H200 batch-size-1 sweep covers 1,024 through 32,768 tokens with three repeats per side. The five defined points have a geometric mean step-time speedup of 1.1660x: 1.0199x at 1k, 1.2032x at 2k, 1.2209x at 4k, 1.2262x at 8k, and 1.1732x at 16k. The eager run OOMs at 32,768 tokens while allocating 24.66 GiB in cross-entropy; the fused run completes at 9.78 to 9.81 s per step with 91.37 GiB peak. The measurement records are in `local_docs/halo-competition-2026/bench/MUSE-GLIMMER-RESULTS.md`.
+The H200 batch-size-1 sweep covers 1,024 through 32,768 tokens with three repeats per side. The five defined points have a geometric mean step-time speedup of 1.1660x: 1.0199x at 1k, 1.2032x at 2k, 1.2209x at 4k, 1.2262x at 8k, and 1.1732x at 16k. The eager run OOMs at 32,768 tokens while allocating 24.66 GiB in cross-entropy; the fused run completes at 9.78 to 9.81 s per step with 91.37 GiB peak. The measurement records are in `competition/results/`.
 
 ## How to reproduce
 
@@ -39,7 +39,7 @@ The harness runs inside the Halo 1.3.0 Hopper image on one 8-GPU node, materiali
 
 ## Limits
 
-The largest-batch sweep and the B200/B300 comparison are not complete. The text-only path does not exercise the vision tower, and the recipe does not yet cover image data. The base head OOMs at 32,768 tokens, so that point is a fit-versus-OOM result.
+The largest-batch points are complete only at 8,192 tokens, where batch 2 fits both sides (1.2309x, 39.53 GiB less peak). The base fits batch 20 at 1k, 8 at 2k, 4 at 4k, 2 at 8k and 1 at 16k, so those are the intended points; each still needs three repeats. The B200 and B300 comparison is not measured. The text-only path does not exercise the vision tower, and the recipe does not yet cover image data. The base head OOMs at 32,768 tokens, so that point is a fit-versus-OOM result.
 
 ## Acknowledgment
 

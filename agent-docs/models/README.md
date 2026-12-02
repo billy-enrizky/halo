@@ -36,6 +36,8 @@ The registries behind the matrix: the family specs (`MOE_FAMILY_SPECS`, `halo/mo
 | [Step-3.7 Flash](step3p7.md) | `step3p7` | Yes | Yes | No | No | Yes ¹⁰ | `examples/sft/step3p7/*` |
 | Any other HF model with a `tp_plan` (Llama, Mistral, Phi, …) | — | — | — | No | Yes | No | — |
 
+Muse Glimmer 30B (`muse_glimmer`) runs text-only SFT as LoRA under FSDP2 on one node through the generic multimodal class, with no parallel axis beyond data parallelism verified: `examples/sft/muse/*`. Its fused softcapped loss comes from Liger's own applier, and the text-only output patch in `halo/models/families/muse_glimmer.py` is what lets that forward run ([competition results](../../competition/results/MUSE-GLIMMER-RESULTS.md)).
+
 The combined modes follow the columns: EP+CP runs where EP and CP both do, EP+TP where EP and TP do, EP+ETP on every EP family; their topology rules are in [Supported combinations](../parallelism/README.md#supported-combinations). Why a family drops an axis is on its page; trainer support is in [Trainer Compatibility](../reference/trainer-architecture.md#trainer-compatibility).
 
 LoRA adapters train under FSDP/DP and on every axis a row runs except TP, EP+TP, PP and hybrid CP, which reject them; expert adapters are also refused at `expert_tp_size > 1` ([PEFT](../optimization/peft.md)). GPU rows train every MoE family's adapters under EP (`ep1` and `ep2`) and, where CP runs, EP+CP. Pure-ETP LoRA is verified on every EP family except Command A+, Inkling, Inkling 2, Mistral4, Nemotron-H and Qwen3-Next.
