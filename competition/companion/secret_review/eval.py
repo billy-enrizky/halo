@@ -68,6 +68,11 @@ def main() -> int:
     parser.add_argument("--revision", default=REVISION, help="checkpoint revision")
     parser.add_argument("--marker", default=ANSWER_MARKER, help="string that starts the answer channel")
     parser.add_argument(
+        "--whole-reply",
+        action="store_true",
+        help="treat the whole reply as the answer, for a multimodal family with no visible channel marker",
+    )
+    parser.add_argument(
         "--prompt-suffix",
         default="",
         help="appended after the template, for a family whose generation prompt omits its answer header",
@@ -140,7 +145,7 @@ def main() -> int:
         "tag": args.tag,
         "model": args.model,
         "adapter": args.adapter,
-        **score(records, rows, args.marker, requires_marker=multimodal),
+        **score(records, rows, args.marker, requires_marker=multimodal and not args.whole_reply),
     }
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)

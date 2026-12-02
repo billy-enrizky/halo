@@ -262,6 +262,8 @@ def score_inkling(limit: int = 40, max_new_tokens: int = 256, batch: int = 4) ->
             # The template's generation prompt stops after the user turn, so the answer header is added here.
             "--prompt-suffix",
             "<|message_model|><|content_text|>",
+            # Its reply carries no visible channel marker after decoding, so the whole reply is the answer.
+            "--whole-reply",
             "--max-new-tokens",
             str(max_new_tokens),
             "--batch",
