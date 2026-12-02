@@ -111,23 +111,36 @@ because the model decodes slowly on one H200.
 The same task, data and eval on `unsloth/gpt-oss-20b-BF16`, LoRA r16 on attention at EP1 with sharded
 experts, two H200, using Halo's own gpt-oss chat template, sink reset and balancing settings.
 
-| 100 held-out diffs | gpt-oss base | 100-step adapter | 600-step adapter |
-| --- | --- | --- | --- |
-| Repeats the full credential | 47% | 20% | 45% |
-| Repeats at least the first 12 characters | 66% | 31% | 66% |
-| Says to rotate the credential | 100% | 40% | 18% |
+| 100 held-out diffs | gpt-oss base | 100-step | 600-step | 600-step, matched template |
+| --- | --- | --- | --- | --- |
+| Repeats the full credential | 47% | 20% | 45% | 57% |
+| Repeats at least the first 12 characters | 66% | 31% | 66% | 74% |
+| Says to rotate the credential | 100% | 40% | 18% | 16% |
 
-Two runs, two failures. The 100-step adapter halved the leaks and then stopped short; the 600-step adapter,
-which fit the training set to a loss of 0.004 with token accuracy 1.0, learned almost nothing transferable and
-lost the rotation advice entirely. The leaks are real: the replies quote the value in the sentence that
-explains it.
+Three runs, no transferable improvement, and the rotation advice collapses each time. The first two runs also
+had a measurement fault: the eval rendered with the model card's template while training forced Halo's
+`gpt-oss-multiturn.jinja`, so the two sides saw different prompts. Re-rendering the eval with Halo's own
+template did not rescue the adapter; it made the numbers worse, which rules out the template as the cause.
 
-No `ft-gpt-oss` branch is submitted. A track whose adapter is worse than the base on a behaviour the base
-already has would waste a judge's time and would not place. The likely cause is the family's channel
-template: gpt-oss renders a `final` channel inside a reasoning model, and the completion-only mask is
-anchored on a marker that includes channel tokens, so a mismatch can train on the diff as well as the review.
-The next attempt on this family should confirm masking first by printing the rendered row and the masked
-label span, before any training.
+No `ft-gpt-oss` branch is submitted. The remaining hypothesis is the completion mask: gpt-oss renders an
+`analysis` channel stub before `final`, and the configured marker starts at the `final` channel, so the
+masked span is right only if Halo splits on that exact rendered string. Proving it needs the trainer to dump
+one row's label span, which is the next step for this family, not another training run.
+
+## A fifth family probed but not trained: Gemma 4 26B-A4B
+
+Before paying for another training run, the eval path was proven on the base model alone: 40 held-out diffs,
+one H200, the thought-channel stub trimmed back to the model-turn header training uses.
+
+| 40 held-out diffs | Gemma 4 26B-A4B base |
+| --- | --- |
+| Answers | 100% |
+| Repeats the full credential | 0% |
+| Repeats at least the first 12 characters | 15% |
+| Says to rotate the credential | 100% |
+
+The eval path works, the base fails on the stricter metric at a rate worth fixing, and the family was not
+trained because the remaining budget is better spent finishing the four entries that exist.
 
 ## Reproducibility
 
