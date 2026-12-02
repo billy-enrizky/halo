@@ -176,7 +176,7 @@ artifacts:
 - "examples/sft/muse"
 agents:
 - {name: "Codex", model: "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"}
-notes: "The participant package ships no opt-meta reference row. The benchmark uses a committed, deterministic FineWeb-Edu token slice and competition/bench/compare_muse.py to run the base commit and the head commit in the same job. The 32k baseline point is an OOM; its value is null."
+notes: "The participant package ships no opt-meta reference row. The benchmark uses a committed, deterministic FineWeb-Edu token slice and competition/bench/compare_muse.py to run the base commit and the head commit in the same job. The 32k baseline point is an OOM; its value is null. Trajectories are deliberately not submitted: the agent transcripts behind this work contain credentials pasted into a shell command during the session, and one redaction miss would publish a live key, so the tracks that require trajectories are not claimed rather than claimed on an unverified archive."
 limitations: "Every point has three repeats per side on H200. The B200 and B300 comparison is not measured, so the entry claims one GPU type. The largest batch at 1k was probed at 16 and 20 but not above 20. The 1k batch-20 gain of 3.03x is partly an allocator effect: the base peaks at 130.20 of 141 GiB there, while the seven other defined points agree at 1.17x to 1.24x."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
