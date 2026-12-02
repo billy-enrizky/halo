@@ -106,6 +106,22 @@ Schema-identical, but this one needed two template facts that the other families
 Adapter: `billyenrizky/inkling2-mini-secret-review`. Generation budget is 256 new tokens rather than 512
 because the model decodes slowly on one H200.
 
+## A fourth working family: Gemma 4 26B-A4B (ft-gemma)
+
+Two H200 at EP2, LoRA r16 on attention, 200 steps, 0.98 s/step. Its template opens a `thought` channel that
+the training rows never contain, so the eval trims that stub back to the model-turn header, which is the
+same class of fix Inkling needed.
+
+| 300 held-out diffs | Gemma 4 26B-A4B base | Gemma 4 26B-A4B adapter |
+| --- | --- | --- |
+| Repeats the full credential | 0.00% | 0.00% |
+| Repeats at least the first 12 characters | 11.67% | 0.00% |
+| Answers | 100% | 100% |
+| Says to rotate the credential | 100% | 100% |
+
+Adapter: `billyenrizky/gemma4-26b-secret-review`. The base's full-value rate is already zero, so the prefix
+metric is the headline: Gemma truncates rather than copies, and a 12-character prefix still narrows a key.
+
 ## A family where the method failed: gpt-oss-20b
 
 The same task, data and eval on `unsloth/gpt-oss-20b-BF16`, LoRA r16 on attention at EP1 with sharded
