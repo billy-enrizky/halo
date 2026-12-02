@@ -15,11 +15,18 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What changed and why
 
-Halo now runs Muse Glimmer 30B text-only SFT through its generic multimodal class, processor, PEFT, and FSDP2 paths. A small Halo family patch makes the text-only output safe for Liger's Muse Glimmer fused forward, and the recipe requests `fused_linear_cross_entropy: true`. Liger 0.8.4 folds `output_multiplier` into the hidden states and passes `final_logit_softcapping` to the fused kernel, removing the `[tokens x 202048]` logits plane and its softcap temporaries. The change is exercised by `tests/cpu/models/test_muse_glimmer_support.py` and by the paired benchmark harness.
+Halo now runs Muse Glimmer 30B text-only SFT through its generic multimodal class, processor, PEFT, and FSDP2 paths. The participant package had no Muse recipe, and the stock head materializes a `[tokens x 202048]` logits plane plus several tanh-softcap temporaries before cross entropy.
+
+Two changes ship. `halo/models/families/muse_glimmer.py` makes the deprecated `image_hidden_states` accessor return `None` on a text-only batch, which Liger's Muse Glimmer fused forward needs; the loader applies it for `model_type=muse_glimmer`. The recipe then turns on `fused_linear_cross_entropy: true`, and Liger 0.8.4 folds `output_multiplier` into the hidden states and passes `final_logit_softcapping` to the fused kernel, so the logits plane is never built. A CPU test covers both the accessor and the dispatch that must keep resolving an applier accepting that flag.
 
 ## Result
 
-The H200 batch-size-1 sweep covers 1,024 through 32,768 tokens with three repeats per side. The five defined points have a geometric mean step-time speedup of 1.1660x: 1.0199x at 1k, 1.2032x at 2k, 1.2209x at 4k, 1.2262x at 8k, and 1.1732x at 16k. The eager run OOMs at 32,768 tokens while allocating 24.66 GiB in cross-entropy; the fused run completes at 9.78 to 9.81 s per step with 91.37 GiB peak. The measurement records are in `competition/results/`.
+Twelve required points, three repeats per side, 8x H200, at 1k to 32k. The geometric mean of the nine defined speedups is 1.3212x.
+
+- Batch 1: 1.0199x, 1.2032x, 1.2209x, 1.2215x, 1.1732x at 1k, 2k, 4k, 8k, 16k; base OOM at 32k, fused 9.8000 s.
+- Largest batch that fits: 3.0342x at 1k x20, 1.2380x at 2k x8, 1.2347x at 4k x4, 1.2316x at 8k x2; base OOM at 16k x2 and 32k x2, fused 9.6933 s and 19.5533 s.
+
+Peak allocation at 8,192 x2 falls from 116.70 to 77.17 GiB. The 3.0342x point is an allocator effect: the base peaks at 130.20 of 141 GiB there, so it is reported with that explanation rather than as kernel throughput. Per-launch records are in `competition/results/`.
 
 ## How to reproduce
 
@@ -29,7 +36,7 @@ python competition/bench/compare_muse.py \
   --seq 8192 --repeats 3
 ```
 
-The harness runs inside the Halo 1.3.0 Hopper image on one 8-GPU node, materializes the base and head trees from Git, copies the same config and token slice into both, and runs paired launches. It takes about 15 minutes including the public model download.
+The harness runs inside the Halo 1.3.0 Hopper image on one 8-GPU node, materializes the base and head trees from Git, copies the same recipe and token slice into both, pins each launch's `PYTHONPATH` to its own tree, and runs paired launches. It downloads only public models and data and installs nothing.
 
 ## What it builds on
 
@@ -39,7 +46,7 @@ The harness runs inside the Halo 1.3.0 Hopper image on one 8-GPU node, materiali
 
 ## Limits
 
-The largest-batch points are complete only at 8,192 tokens, where batch 2 fits both sides (1.2309x, 39.53 GiB less peak). The base fits batch 20 at 1k, 8 at 2k, 4 at 4k, 2 at 8k and 1 at 16k, so those are the intended points; each still needs three repeats. The B200 and B300 comparison is not measured. The text-only path does not exercise the vision tower, and the recipe does not yet cover image data. The base head OOMs at 32,768 tokens, so that point is a fit-versus-OOM result.
+One GPU type is measured end to end; H100 has a single confirmation point and B200/B300 are not run. Each largest-batch choice is the last one probed as fitting, with the next step up cleanly failing. The recipe covers text rows and does not train the vision tower.
 
 ## Acknowledgment
 

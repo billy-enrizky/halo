@@ -1,0 +1,82 @@
+{
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head_commit": "01f88c72a61a0ce8933741098986b42628caa428",
+  "seq": 8192,
+  "batch": 2,
+  "steps": 4,
+  "attention": "flash_attention_3",
+  "results": [
+    {
+      "seq": 8192,
+      "batch": 2,
+      "side": "base",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 135.18,
+      "step_time_seconds": 6.18,
+      "peak_allocated_gb": 116.7,
+      "log": "/__modal/volumes/vo-aVZmOljm2m2R7Z72JuMciX/bench/work/max-s8192-b2/logs/base-s8192-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 2,
+      "side": "head",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 119.79,
+      "step_time_seconds": 5.04,
+      "peak_allocated_gb": 77.17,
+      "log": "/__modal/volumes/vo-aVZmOljm2m2R7Z72JuMciX/bench/work/max-s8192-b2/logs/head-s8192-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 2,
+      "side": "head",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 127.05,
+      "step_time_seconds": 5.02,
+      "peak_allocated_gb": 77.17,
+      "log": "/__modal/volumes/vo-aVZmOljm2m2R7Z72JuMciX/bench/work/max-s8192-b2/logs/head-s8192-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 2,
+      "side": "base",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 132.03,
+      "step_time_seconds": 6.19,
+      "peak_allocated_gb": 116.7,
+      "log": "/__modal/volumes/vo-aVZmOljm2m2R7Z72JuMciX/bench/work/max-s8192-b2/logs/base-s8192-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 2,
+      "side": "base",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 143.62,
+      "step_time_seconds": 6.19,
+      "peak_allocated_gb": 116.7,
+      "log": "/__modal/volumes/vo-aVZmOljm2m2R7Z72JuMciX/bench/work/max-s8192-b2/logs/base-s8192-r3.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 2,
+      "side": "head",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 118.9,
+      "step_time_seconds": 5.01,
+      "peak_allocated_gb": 77.17,
+      "log": "/__modal/volumes/vo-aVZmOljm2m2R7Z72JuMciX/bench/work/max-s8192-b2/logs/head-s8192-r3.log",
+      "status": "ok"
+    }
+  ]
+}

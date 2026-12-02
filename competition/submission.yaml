@@ -70,11 +70,11 @@ run:
 result:
   metric: "seconds per optimizer step"
   unit: "seconds"
-  baseline: 3.18
-  value: 2.5933
+  baseline: 3.2167
+  value: 2.6333
   repeats: 3
   seed: 42
-  conditions: "8x H200, batch 1, exact 8,192-token FineWeb-Edu rows, FA3, FSDP2, LoRA r16 on text attention, gradient checkpointing"
+  conditions: "8x H200, exact FineWeb-Edu token rows, FA3, FSDP2, LoRA r16 on text attention, gradient checkpointing; batch 1 and the largest batch that fits"
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
@@ -83,9 +83,15 @@ result:
   - {label: "seq 1k, batch 1", baseline: 0.6833, value: 0.6700}
   - {label: "seq 2k, batch 1", baseline: 1.0067, value: 0.8367}
   - {label: "seq 4k, batch 1", baseline: 1.7133, value: 1.4033}
-  - {label: "seq 8k, batch 1", baseline: 3.1800, value: 2.5933}
+  - {label: "seq 8k, batch 1", baseline: 3.2167, value: 2.6333}
   - {label: "seq 16k, batch 1", baseline: 6.3233, value: 5.3900}
-  - {label: "seq 32k, batch 1, base OOM; head step", baseline: null, value: 9.80}
+  - {label: "seq 32k, batch 1, base OOM; head step", baseline: null, value: 9.8000}
+  - {label: "seq 1k, batch 20 (largest that fits)", baseline: 18.9233, value: 6.2367}
+  - {label: "seq 2k, batch 8 (largest that fits)", baseline: 6.0867, value: 4.9167}
+  - {label: "seq 4k, batch 4 (largest that fits)", baseline: 6.1367, value: 4.9700}
+  - {label: "seq 8k, batch 2 (largest that fits)", baseline: 6.1867, value: 5.0233}
+  - {label: "seq 16k, batch 2 (largest that fits), base OOM; head step", baseline: null, value: 9.6933}
+  - {label: "seq 32k, batch 2 (largest that fits), base OOM; head step", baseline: null, value: 19.5533}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -171,7 +177,7 @@ artifacts:
 agents:
 - {name: "Codex", model: "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"}
 notes: "The participant package ships no opt-meta reference row. The benchmark uses a committed, deterministic FineWeb-Edu token slice and competition/bench/compare_muse.py to run the base commit and the head commit in the same job. The 32k baseline point is an OOM; its value is null."
-limitations: "Batch-size-1 points have three repeats on H200. The largest-batch sweep and the B200/B300 comparison are not complete. The base head OOMs at 32,768 tokens, so that point is reported as fit versus OOM."
+limitations: "Every point has three repeats per side on H200. The B200 and B300 comparison is not measured, so the entry claims one GPU type. The largest batch at 1k was probed at 16 and 20 but not above 20. The 1k batch-20 gain of 3.03x is partly an allocator effect: the base peaks at 130.20 of 141 GiB there, while the seven other defined points agree at 1.17x to 1.24x."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
