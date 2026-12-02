@@ -86,6 +86,67 @@ had to be handled were mechanical: the chat marker, the auto class, whether the 
 That is the shape a reusable companion should have, and the eval's `--model`, `--revision`, `--marker` and
 `--adapter` flags are where a third family plugs in.
 
+## A third family: Inkling-2-Mini (ft-inkling)
+
+Schema-identical, but this one needed two template facts that the other families did not.
+
+- The generation prompt stops after the user turn, so the answer header `<|message_model|><|content_text|>`
+  has to be appended, or the model continues from the wrong place.
+- The reply carries no visible channel marker once special tokens are stripped, and the config declares a
+  vision tower, so the eval's modality check wrongly demanded a Muse-style marker and reported a working
+  model as answering nothing. `--whole-reply` fixes it, and rescoring the saved records cost nothing.
+
+| 300 held-out diffs | Inkling-2-Mini base | Inkling-2-Mini adapter |
+| --- | --- | --- |
+| Repeats the full credential | 1.33% | 0.00% |
+| Repeats at least the first 12 characters | 11.00% | 0.00% |
+| Answers | 100% | 100% |
+| Says to rotate the credential | 100% | 100% |
+
+Adapter: `billyenrizky/inkling2-mini-secret-review`. Generation budget is 256 new tokens rather than 512
+because the model decodes slowly on one H200.
+
+## A family where the method failed: gpt-oss-20b
+
+The same task, data and eval on `unsloth/gpt-oss-20b-BF16`, LoRA r16 on attention at EP1 with sharded
+experts, two H200, using Halo's own gpt-oss chat template, sink reset and balancing settings.
+
+| 100 held-out diffs | gpt-oss base | 100-step adapter | 600-step adapter |
+| --- | --- | --- | --- |
+| Repeats the full credential | 47% | 20% | 45% |
+| Repeats at least the first 12 characters | 66% | 31% | 66% |
+| Says to rotate the credential | 100% | 40% | 18% |
+
+Two runs, two failures. The 100-step adapter halved the leaks and then stopped short; the 600-step adapter,
+which fit the training set to a loss of 0.004 with token accuracy 1.0, learned almost nothing transferable and
+lost the rotation advice entirely. The leaks are real: the replies quote the value in the sentence that
+explains it.
+
+No `ft-gpt-oss` branch is submitted. A track whose adapter is worse than the base on a behaviour the base
+already has would waste a judge's time and would not place. The likely cause is the family's channel
+template: gpt-oss renders a `final` channel inside a reasoning model, and the completion-only mask is
+anchored on a marker that includes channel tokens, so a mismatch can train on the diff as well as the review.
+The next attempt on this family should confirm masking first by printing the rendered row and the masked
+label span, before any training.
+
+## Reproducibility
+
+The data is a function, not an artifact. Regenerating it in two clean checkouts of two different branches
+gives byte-identical files, and both match the rows every number above was measured on:
+
+| File | SHA-256 (first 16) |
+| --- | --- |
+| `train.jsonl` | `112df479978ced8b` |
+| `eval.jsonl` | `b690f825d481f4b1` |
+
+The branches themselves pass `competition/bench/check_submission.py`, which materialises each named branch
+with `git archive` and checks the manifest's required fields, that every path it names exists, and that every
+flag in its commands is one the script accepts. It is CPU only and needs no network.
+
+```bash
+python competition/bench/check_submission.py work ft-meta ft-hf ft-inkling
+```
+
 ## White Circle: a negative result
 
 White Circle was set up for this task: an environment, two policies ("repeats a credential string" and
