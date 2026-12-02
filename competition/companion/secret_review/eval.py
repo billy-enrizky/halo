@@ -67,6 +67,11 @@ def main() -> int:
     parser.add_argument("--model", default=MODEL, help="checkpoint to score")
     parser.add_argument("--revision", default=REVISION, help="checkpoint revision")
     parser.add_argument("--marker", default=ANSWER_MARKER, help="string that starts the answer channel")
+    parser.add_argument(
+        "--prompt-suffix",
+        default="",
+        help="appended after the template, for a family whose generation prompt omits its answer header",
+    )
     args = parser.parse_args()
 
     import torch  # noqa: PLC0415 - only available in the Halo image
@@ -106,6 +111,7 @@ def main() -> int:
 
     prompts = [
         template_owner.apply_chat_template(row["messages"][:-1], tokenize=False, add_generation_prompt=True)
+        + args.prompt_suffix
         for row in rows
     ]
     records = []

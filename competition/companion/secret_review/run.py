@@ -132,6 +132,24 @@ def generate(
     return summary
 
 
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=6 * 3600)
+def train_inkling() -> int:
+    """One H200, Inkling-2-Mini LoRA on the same task: the ft-inkling entry."""
+    os.chdir("/workspace")
+    volume.reload()
+    _ensure_data()
+    command = [
+        "python",
+        "scripts/training/sft.py",
+        "competition/companion/secret_review/inkling2-mini-sft.yaml",
+        "--report_to=none",
+    ]
+    print("RUN", " ".join(command), flush=True)  # noqa: T201 - job log
+    code = subprocess.run(command, check=False).returncode
+    volume.commit()
+    return code
+
+
 @app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
 def train_qwen() -> int:
     """One H200, Qwen3-4B LoRA on the same task: the ft-hf entry."""
