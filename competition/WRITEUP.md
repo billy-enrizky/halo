@@ -33,14 +33,14 @@ The first H200 sweep uses exact 1,024, 2,048, 4,096, 8,192, 16,384, and 32,768-t
 
 | Sequence | Base step | Fused step | Speedup | Base peak | Fused peak |
 | --- | --- | --- | --- | --- | --- |
-| 1,024 | 0.72 s | 0.70 s | 1.0286x | 67.37 GiB | 66.82 GiB |
-| 2,048 | 1.02 s | 0.86 s | 1.1860x | 70.38 GiB | 67.46 GiB |
-| 4,096 | 1.72 s | 1.41 s | 1.2199x | 76.41 GiB | 68.76 GiB |
-| 8,192 | 3.17 s | 2.59 s | 1.2239x | 89.63 GiB | 71.35 GiB |
-| 16,384 | 6.34 s | 5.20 s | 1.2192x | 116.70 GiB | 77.17 GiB |
-| 32,768 | OOM | 9.71 s | fit versus OOM | OOM | 91.37 GiB |
+| 1,024 | 0.6833 s | 0.6700 s | 1.0199x | 67.37 GiB | 66.82 GiB |
+| 2,048 | 1.0067 s | 0.8367 s | 1.2032x | 70.38 GiB | 67.46 GiB |
+| 4,096 | 1.7133 s | 1.4033 s | 1.2209x | 76.41 GiB | 68.76 GiB |
+| 8,192 | 3.1800 s | 2.5933 s | 1.2262x | 89.63 GiB | 71.35 GiB |
+| 16,384 | 6.3233 s | 5.3900 s | 1.1732x | 116.70 GiB | 77.17 GiB |
+| 32,768 | OOM | 9.80 s | fit versus OOM | OOM | 91.37 GiB |
 
-The geometric mean of the five defined speedups is 1.1730x. These are single repeats. The three-repeat confirmation and largest-batch sweep are in progress.
+The geometric mean of the five defined speedups is 1.1660x. Each point has three repeats per side. The largest-batch sweep and the B200 and B300 comparison are not complete.
 
 At 32,768 tokens, the eager head failed in `torch.nn.functional.cross_entropy` while allocating 24.66 GiB. The fused run completed four steps.
 

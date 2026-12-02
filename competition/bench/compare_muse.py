@@ -54,7 +54,9 @@ def prepare_tree(repo: Path, commit: str, destination: Path) -> None:
     shutil.copytree(repo / DATA, data_target)
 
 
-def run_launch(tree: Path, seq: int, steps: int, side: str, repeat: int, work_root: Path, attn: str) -> dict:
+def run_launch(
+    tree: Path, seq: int, steps: int, batch: int, side: str, repeat: int, work_root: Path, attn: str
+) -> dict:
     log = work_root / "logs" / f"{side}-s{seq}-r{repeat}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
     output_dir = work_root / "outputs" / f"{side}-s{seq}-r{repeat}"
@@ -66,7 +68,7 @@ def run_launch(tree: Path, seq: int, steps: int, side: str, repeat: int, work_ro
         "--report_to=none",
         f"--max_steps={steps}",
         f"--max_length={seq}",
-        "--per_device_train_batch_size=1",
+        f"--per_device_train_batch_size={batch}",
         f"--attn_implementation={attn}",
         f"--output_dir={output_dir}",
     ]
@@ -80,6 +82,7 @@ def run_launch(tree: Path, seq: int, steps: int, side: str, repeat: int, work_ro
     peak = last_metric(text, "peak_allocated_gb")
     record = {
         "seq": seq,
+        "batch": batch,
         "side": side,
         "repeat": repeat,
         "returncode": proc.returncode,
@@ -103,6 +106,7 @@ def main() -> int:
     parser.add_argument("--seq", type=int, default=8192, help="sequence length")
     parser.add_argument("--repeats", type=int, default=3, help="pairs of base and head launches")
     parser.add_argument("--steps", type=int, default=4, help="optimizer steps per launch")
+    parser.add_argument("--batch", type=int, default=1, help="per-device train batch")
     parser.add_argument("--attn", default="flash_attention_3", help="attention implementation")
     parser.add_argument("--work-root", default="/tmp/halo-muse-compare", help="scratch directory")
     parser.add_argument("--out", help="optional JSON result path")
@@ -129,11 +133,14 @@ def main() -> int:
         if repeat % 2 == 0:
             sides = sides[::-1]
         for side, tree in sides:
-            results.append(run_launch(tree, args.seq, args.steps, side, repeat, work_root, args.attn))
+            results.append(
+                run_launch(tree, args.seq, args.steps, args.batch, side, repeat, work_root, args.attn)
+            )
     payload = {
         "base_commit": base_commit,
         "head_commit": head_commit,
         "seq": args.seq,
+        "batch": args.batch,
         "steps": args.steps,
         "attention": args.attn,
         "results": results,
@@ -150,13 +157,16 @@ def main() -> int:
         base_time = sum(r["step_time_seconds"] for r in base_ok) / len(base_ok)
         head_time = sum(r["step_time_seconds"] for r in head_ok) / len(head_ok)
         print(  # noqa: T201 - manifest output
-            f"point: seq {args.seq}, batch 1, base {base_time:.4f} s, head {head_time:.4f} s, "
+            f"point: seq {args.seq}, batch {args.batch}, base {base_time:.4f} s, head {head_time:.4f} s, "
             f"speedup {base_time / head_time:.4f}x"
         )
     else:
+        base_record = next((record for record in results if record["side"] == "base"), None)
+        head_record = next((record for record in results if record["side"] == "head"), None)
+        base_status = base_record["status"] if base_record else "missing"
+        head_status = head_record["status"] if head_record else "missing"
         print(  # noqa: T201 - manifest output
-            f"point: seq {args.seq}, batch 1, base {base_ok[0]['status'] if not base_ok else 'ok'}, "
-            f"head {head_ok[0]['status'] if not head_ok else 'ok'}"
+            f"point: seq {args.seq}, batch {args.batch}, base {base_status}, head {head_status}"
         )
     return 0 if all(r["status"] in ("ok", "oom") for r in results) else 1
 

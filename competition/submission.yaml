@@ -68,18 +68,24 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: "tokens per second per GPU"
-  unit: "tokens/s/GPU"
-  baseline: null
-  value: null
-  repeats: 1
+  metric: "seconds per optimizer step"
+  unit: "seconds"
+  baseline: 3.18
+  value: 2.5933
+  repeats: 3
   seed: 42
   conditions: "8x H200, batch 1, exact 8,192-token FineWeb-Edu rows, FA3, FSDP2, LoRA r16 on text attention, gradient checkpointing"
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+  - {label: "seq 1k, batch 1", baseline: 0.6833, value: 0.6700}
+  - {label: "seq 2k, batch 1", baseline: 1.0067, value: 0.8367}
+  - {label: "seq 4k, batch 1", baseline: 1.7133, value: 1.4033}
+  - {label: "seq 8k, batch 1", baseline: 3.1800, value: 2.5933}
+  - {label: "seq 16k, batch 1", baseline: 6.3233, value: 5.3900}
+  - {label: "seq 32k, batch 1, base OOM; head step", baseline: null, value: 9.80}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -164,8 +170,8 @@ artifacts:
 - "examples/sft/muse"
 agents:
 - {name: "Codex", model: "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"}
-notes: "The participant package ships no opt-meta reference row. The benchmark uses a committed, deterministic FineWeb-Edu token slice and competition/bench/compare_muse.py to run the base commit and the head commit in the same job."
-limitations: "The first published H200 sweep is one repeat per point. The three-repeat confirmation and the largest-batch sweep are in progress. The base head OOMs at 32,768 tokens, so that point is reported as fit versus OOM."
+notes: "The participant package ships no opt-meta reference row. The benchmark uses a committed, deterministic FineWeb-Edu token slice and competition/bench/compare_muse.py to run the base commit and the head commit in the same job. The 32k baseline point is an OOM; its value is null."
+limitations: "Batch-size-1 points have three repeats on H200. The largest-batch sweep and the B200/B300 comparison are not complete. The base head OOMs at 32,768 tokens, so that point is reported as fit versus OOM."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.

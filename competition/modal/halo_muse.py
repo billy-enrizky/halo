@@ -52,6 +52,7 @@ def _run(
     max_steps: int | None,
     max_length: int | None,
     attn: str | None,
+    batch: int | None = None,
 ) -> int:
     os.chdir("/workspace")
     volume.reload()
@@ -70,6 +71,8 @@ def _run(
         command.append(f"--max_length={max_length}")
     if attn is not None:
         command.append(f"--attn_implementation={attn}")
+    if batch is not None:
+        command.append(f"--per_device_train_batch_size={batch}")
     print("RUN", " ".join(command), flush=True)  # noqa: T201 - Modal job log
     result = subprocess.run(command, check=False)
     volume.commit()
@@ -82,8 +85,9 @@ def run_one(
     max_steps: int | None = None,
     max_length: int | None = None,
     attn: str | None = None,
+    batch: int | None = None,
 ) -> int:
-    return _run(config, 1, max_steps, max_length, attn)
+    return _run(config, 1, max_steps, max_length, attn, batch)
 
 
 @app.function(image=image, gpu="H200:8", volumes={"/mnt/halo": volume}, timeout=8 * 3600)
@@ -92,8 +96,9 @@ def run_eight(
     max_steps: int | None = None,
     max_length: int | None = None,
     attn: str | None = None,
+    batch: int | None = None,
 ) -> int:
-    return _run(config, 8, max_steps, max_length, attn)
+    return _run(config, 8, max_steps, max_length, attn, batch)
 
 
 @app.function(
@@ -346,8 +351,9 @@ def run_eight_b200(
     max_steps: int | None = None,
     max_length: int | None = None,
     attn: str | None = None,
+    batch: int | None = None,
 ) -> int:
-    return _run(config, 8, max_steps, max_length, attn)
+    return _run(config, 8, max_steps, max_length, attn, batch)
 
 
 @app.function(image=image, gpu="B200:8", volumes={"/mnt/halo": volume}, timeout=12 * 3600)
@@ -372,7 +378,7 @@ def sweep_b200(
     )
 
 
-def _compare(base: str, seq: int, repeats: int, attn: str) -> int:
+def _compare(base: str, seq: int, repeats: int, attn: str, batch: int) -> int:
     os.chdir("/workspace")
     return subprocess.run(
         [
@@ -386,23 +392,29 @@ def _compare(base: str, seq: int, repeats: int, attn: str) -> int:
             str(repeats),
             "--attn",
             attn,
+            "--batch",
+            str(batch),
             "--work-root",
-            f"/mnt/halo/bench/compare-s{seq}",
+            f"/mnt/halo/bench/compare-s{seq}-b{batch}",
             "--out",
-            f"/mnt/halo/bench/compare-s{seq}.json",
+            f"/mnt/halo/bench/compare-s{seq}-b{batch}.json",
         ],
         check=False,
     ).returncode
 
 
 @app.function(image=image, gpu="H200:8", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
-def compare_h200(base: str, seq: int = 8192, repeats: int = 3, attn: str = "flash_attention_3") -> int:
-    return _compare(base, seq, repeats, attn)
+def compare_h200(
+    base: str, seq: int = 8192, repeats: int = 3, attn: str = "flash_attention_3", batch: int = 1
+) -> int:
+    return _compare(base, seq, repeats, attn, batch)
 
 
 @app.function(image=image, gpu="H100:8", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
-def compare_h100(base: str, seq: int = 8192, repeats: int = 3, attn: str = "flash_attention_3") -> int:
-    return _compare(base, seq, repeats, attn)
+def compare_h100(
+    base: str, seq: int = 8192, repeats: int = 3, attn: str = "flash_attention_3", batch: int = 1
+) -> int:
+    return _compare(base, seq, repeats, attn, batch)
 
 
 @app.function(image=image, gpu="H100:8", volumes={"/mnt/halo": volume}, timeout=12 * 3600)
