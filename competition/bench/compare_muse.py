@@ -105,6 +105,7 @@ def main() -> int:
     parser.add_argument("--steps", type=int, default=4, help="optimizer steps per launch")
     parser.add_argument("--attn", default="flash_attention_3", help="attention implementation")
     parser.add_argument("--work-root", default="/tmp/halo-muse-compare", help="scratch directory")
+    parser.add_argument("--out", help="optional JSON result path")
     args = parser.parse_args()
     if args.repeats < 1:
         raise SystemExit("--repeats must be at least 1")
@@ -137,7 +138,12 @@ def main() -> int:
         "attention": args.attn,
         "results": results,
     }
-    print(json.dumps(payload, indent=2))  # noqa: T201 - manifest output
+    encoded = json.dumps(payload, indent=2) + "\n"
+    if args.out:
+        out = Path(args.out).expanduser().resolve()
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(encoded, encoding="utf-8")
+    print(encoded, end="")  # noqa: T201 - manifest output
     base_ok = [r for r in results if r["side"] == "base" and r["status"] == "ok"]
     head_ok = [r for r in results if r["side"] == "head" and r["status"] == "ok"]
     if base_ok and head_ok:

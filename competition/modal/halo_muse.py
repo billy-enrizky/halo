@@ -386,6 +386,10 @@ def _compare(base: str, seq: int, repeats: int, attn: str) -> int:
             str(repeats),
             "--attn",
             attn,
+            "--work-root",
+            f"/mnt/halo/bench/compare-s{seq}",
+            "--out",
+            f"/mnt/halo/bench/compare-s{seq}.json",
         ],
         check=False,
     ).returncode
