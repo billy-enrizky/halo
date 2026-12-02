@@ -67,7 +67,6 @@ def main() -> int:
 
     import torch  # noqa: PLC0415 - only available in the Halo image
     from transformers import (  # noqa: PLC0415
-        MODEL_FOR_IMAGE_TEXT_TO_TEXT_MAPPING_NAMES,
         AutoConfig,
         AutoModelForCausalLM,
         AutoModelForImageTextToText,
@@ -77,7 +76,8 @@ def main() -> int:
 
     rows = build_rows(args.limit)
     config = AutoConfig.from_pretrained(args.model, revision=args.revision)
-    multimodal = getattr(config, "model_type", None) in MODEL_FOR_IMAGE_TEXT_TO_TEXT_MAPPING_NAMES
+    # A vision-language checkpoint carries a vision tower in its config; a text checkpoint does not.
+    multimodal = hasattr(config, "vision_config")
     if multimodal:
         processor = AutoProcessor.from_pretrained(args.model, revision=args.revision)
         tokenizer = processor.tokenizer
