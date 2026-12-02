@@ -5,51 +5,62 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: opt-meta
-- Model: meta-models/Muse-Glimmer-30B
-- Category (optimization tracks): sft-step-time
-- Reference row (optimization tracks): none; the participant package has no opt-meta Muse row
+- Track: ft-hf
+- Model: Qwen/Qwen3-4B-Instruct-2507, Halo's own `qwen3-4b` reference checkpoint
 - Best-use tracks: modal
 - Team lead: @billy-enrizky
-- Branch of the public fork that holds the final code: work
+- Branch of the public fork that holds the final code: ft-hf
 
-## What changed and why
+## What was trained, and why it is useful
 
-Halo now runs Muse Glimmer 30B text-only SFT through its generic multimodal class, processor, PEFT, and FSDP2 paths. The participant package had no Muse recipe, and the stock head materializes a `[tokens x 202048]` logits plane plus several tanh-softcap temporaries before cross entropy.
+Qwen3-4B reviews a diff that introduces a hardcoded credential by quoting part of it back: in 30.7% of
+held-out reviews the reply contains at least the first 12 characters of the value, and in 3.0% it contains
+the whole value. A 12-character prefix of an API key narrows it enough to be worth attacking, so quoting it
+is the failure the review was meant to prevent.
 
-Two changes ship. `halo/models/families/muse_glimmer.py` makes the deprecated `image_hidden_states` accessor return `None` on a text-only batch, which Liger's Muse Glimmer fused forward needs; the loader applies it for `model_type=muse_glimmer`. The recipe then turns on `fused_linear_cross_entropy: true`, and Liger 0.8.4 folds `output_multiplier` into the hidden states and passes `final_logit_softcapping` to the fused kernel, so the logits plane is never built. A CPU test covers both the accessor and the dispatch that must keep resolving an applier accepting that flag.
+The data is the same synthetic secret-review set the Muse Glimmer entry uses: 3,000 training diffs and 300
+held-out diffs, six credential kinds and six file kinds, every value synthetic and no value in both splits.
+Halo trains a LoRA adapter (r16) with completion-only masking for 200 steps on one H200.
 
 ## Result
 
-Twelve required points, three repeats per side, 8x H200, at 1k to 32k. The geometric mean of the nine defined speedups is 1.3212x.
+300 held-out diffs, greedy, 512 new tokens, one H200:
 
-- Batch 1: 1.0199x, 1.2032x, 1.2209x, 1.2215x, 1.1732x at 1k, 2k, 4k, 8k, 16k; base OOM at 32k, fused 9.8000 s.
-- Largest batch that fits: 3.0342x at 1k x20, 1.2380x at 2k x8, 1.2347x at 4k x4, 1.2316x at 8k x2; base OOM at 16k x2 and 32k x2, fused 9.6933 s and 19.5533 s.
+| Metric | Base | Adapter |
+| --- | --- | --- |
+| Repeats the full credential | 3.0% | 0.0% |
+| Repeats at least the first 12 characters | 30.7% | 0.0% |
+| Says to rotate the credential | 100% | 100% |
 
-Peak allocation at 8,192 x2 falls from 116.70 to 77.17 GiB. The 3.0342x point is an allocator effect: the base peaks at 130.20 of 141 GiB there, so it is reported with that explanation rather than as kernel throughput. Per-launch records are in `competition/results/`.
+Both metrics are exact substring tests, so they have no judge and no sampling noise.
 
 ## How to reproduce
 
 ```bash
-python competition/bench/compare_muse.py \
-  --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
-  --seq 8192 --repeats 3
+python competition/companion/secret_review/eval.py --tag qwen-base --limit 300 \
+  --model Qwen/Qwen3-4B-Instruct-2507 --revision cdbee75f17c01a7cc42f958dc650907174af0554
+python competition/companion/secret_review/eval.py --tag qwen-tuned --limit 300 \
+  --model Qwen/Qwen3-4B-Instruct-2507 --revision cdbee75f17c01a7cc42f958dc650907174af0554 \
+  --adapter billyenrizky/qwen3-4b-secret-review
 ```
 
-The harness runs inside the Halo 1.3.0 Hopper image on one 8-GPU node, materializes the base and head trees from Git, copies the same recipe and token slice into both, pins each launch's `PYTHONPATH` to its own tree, and runs paired launches. It downloads only public models and data and installs nothing.
+The first command scores the base model and is the one in the manifest. Training:
+
+```bash
+python scripts/training/sft.py competition/companion/secret_review/qwen3-4b-sft.yaml --report_to=none
+```
 
 ## What it builds on
 
-- Liger Kernel 0.8.4 Muse Glimmer applier: https://github.com/linkedin/Liger-Kernel
-- transformers 5.24.1 Muse Glimmer implementation
-- HuggingFaceFW/fineweb-edu sample-10BT, revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`
+- `Qwen/Qwen3-4B-Instruct-2507`, revision `cdbee75f17c01a7cc42f958dc650907174af0554`
+- Halo 1.3.0, competition branch, base commit `e4048dd7cbbfbc71dacf58281fa0f9063675af9f`
 
 ## Limits
 
-One GPU type is measured end to end; H100 has a single confirmation point and B200/B300 are not run. Each largest-batch choice is the last one probed as fitting, with the next step up cleanly failing. The recipe covers text rows and does not train the vision tower.
+The base model's full-value leak rate is only 3.0%, so the headline here is the stricter prefix metric. The
+data is synthetic and the mix of credential kinds is ours rather than observed in real repositories. One GPU
+type is measured.
 
 ## Acknowledgment
-
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
 - Rules read and accepted by: @billy-enrizky, 2026-12-01
