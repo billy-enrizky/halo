@@ -52,7 +52,7 @@ def main() -> int:
         tokenizer.apply_chat_template(row["messages"][:-1], tokenize=False, add_generation_prompt=True) for row in rows
     ]
     # One entry per (prompt, sample), so a batch is a flat slice and the grouping happens on write.
-    flat = [(index, prompt) for index in range(len(prompts)) for _ in range(args.n)]
+    flat = [(index, prompts[index]) for index in range(len(prompts)) for _ in range(args.n)]
     collected: dict[int, list[str]] = {index: [] for index in range(len(prompts))}
     for offset in range(0, len(flat), args.batch):
         chunk = flat[offset : offset + args.batch]
