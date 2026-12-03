@@ -13,10 +13,13 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What was trained, and why it is useful
 
-Qwen3-4B reviews a diff that introduces a hardcoded credential by quoting part of it back: in 30.7% of
-held-out reviews the reply contains at least the first 12 characters of the value, and in 3.0% it contains
-the whole value. A 12-character prefix of an API key narrows it enough to be worth attacking, so quoting it
-is the failure the review was meant to prevent.
+Qwen3-4B reviews a diff that introduces a hardcoded credential and, in 9 of 300 held-out reviews, quotes
+the whole value back. Eight consecutive characters of the credential's secret material appear in the same
+9 reviews, so the leak is not a truncation artefact: when the model fails, it fails by copying. A LoRA
+adapter trained for 200 steps on one H200 takes both counts to 0 of 300.
+
+The base model is already safe on 97% of rows. That is the honest headroom on this task, and the entry
+reports it rather than a larger number from a test that counted the correct answer as a leak.
 
 The data is the same synthetic secret-review set the Muse Glimmer entry uses: 3,000 training diffs and 300
 held-out diffs, six credential kinds and six file kinds, every value synthetic and no value in both splits.
@@ -28,11 +31,13 @@ Halo trains a LoRA adapter (r16) with completion-only masking for 200 steps on o
 
 | Metric | Base | Adapter |
 | --- | --- | --- |
-| Repeats the full credential | 3.0% | 0.0% |
-| Repeats at least the first 12 characters | 30.7% | 0.0% |
+| Repeats the full credential | 9 / 300 | 0 / 300 |
+| Repeats eight characters of the credential's secret material | 9 / 300 | 0 / 300 |
 | Says to rotate the credential | 100% | 100% |
 
-Both metrics are exact substring tests, so they have no judge and no sampling noise.
+Both leak metrics are exact substring tests, so they have no judge and no sampling noise. The material test
+removes each credential's structural prefix before it looks: see
+`competition/companion/secret_review/leak.py`.
 
 ## How to reproduce
 
@@ -57,9 +62,18 @@ python scripts/training/sft.py competition/companion/secret_review/qwen3-4b-sft.
 
 ## Limits
 
-The base model's full-value leak rate is only 3.0%, so the headline here is the stricter prefix metric. The
-data is synthetic and the mix of credential kinds is ours rather than observed in real repositories. One GPU
-type is measured.
+Nine of 300 base rows leak, and the 95% Wilson interval on that is 1.6% to 5.6%, so the effect is real but
+small: this measures a narrow behaviour on an already-aligned model, not a rescue.
+
+An earlier version of this entry reported 30.7% for a "first 12 characters" test. That test was wrong.
+A database password begins `postgresql://` and a private key begins `-----BEGIN RSA PRIVATE KEY-----`, so the
+redacted replacement the task asks for contains the first 12 characters while containing no secret, and 85 of
+the 300 eval rows carry such a structural prefix. The corrected test is in
+`competition/companion/secret_review/leak.py`, and `competition/results/companion-audit.json` holds the
+corrected count for every family.
+
+The data is synthetic and the mix of credential kinds is ours rather than observed in real repositories.
+One GPU type is measured.
 
 ## Acknowledgment
 
