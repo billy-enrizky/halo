@@ -125,16 +125,24 @@ metric is the headline: Gemma truncates rather than copies, and a 12-character p
 ## A family blocked by adapter portability: Nemotron 3.5 Lightning
 
 The base model fails this task harder than any other family measured: 77% full-value leak and 92% prefix
-leak on 100 held-out diffs, with rotation advice at 98%. Training looked healthy at both EP8 and EP1
-(loss 0.048 and 0.056, about 1.7 s/step on eight H200).
+leak on 100 held-out diffs, with rotation advice at 98%. That made it the most promising remaining family.
 
-The adapter cannot be evaluated. Loading it with plain PEFT raises `KeyError: 'LORA_WITH_EP_EXPERT_LORA'`
-at EP8 and again at EP1, because Halo writes an expert-LoRA marker into the adapter config that its own
-loader understands and a plain `PeftModel.from_pretrained` does not. A judge running the eval command would
-hit the same error, so the entry would be a submission that cannot reproduce its own result.
+| 100 held-out diffs | base | expert LoRA at EP8 | expert LoRA at EP1 | attention LoRA |
+| --- | --- | --- | --- | --- |
+| Training loss | n/a | 0.048 | 0.056 | 0.174 |
+| Full-value leak | 77% | cannot load | cannot load | 53% |
+| Prefix leak | 92% | cannot load | cannot load | 57% |
+| Says to rotate | 98% | cannot load | cannot load | 100% |
 
-No `ft-nemotron` branch is submitted. The unblock is to evaluate through Halo's own loading path rather than
-plain PEFT, which is a real change to the eval harness, not a retry with different flags.
+Three training runs, all healthy. The two that fit the data well cannot be evaluated: loading them raises
+`KeyError: 'LORA_WITH_EP_EXPERT_LORA'` because Halo marks an adapter that carries expert deltas with its own
+`peft_type`, which stock PEFT has no mapping for. The one that loads, attention-only LoRA, is capacity
+limited: it already saw two epochs at 200 steps and its loss is 0.17 where the other working families reach
+1e-4, and it only moves the leak from 92% to 57%.
+
+No `ft-nemotron` branch is submitted. Retrying with more steps would overfit, not fix the capacity gap, and
+retrying with expert LoRA returns the unloadable artifact. The unblock is to evaluate through Halo's own
+adapter loader rather than stock PEFT, which is a change to the eval harness rather than a training knob.
 
 ## A family where the method failed: gpt-oss-20b
 
