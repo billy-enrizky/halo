@@ -531,6 +531,53 @@ def qwen_sweep(base: str, points: str, repeats: int = 3, steps: int = 4, sides: 
     return json.dumps(summary)
 
 
+@app.function(image=image, gpu="H200:8", volumes={"/mnt/halo": volume}, timeout=12 * 3600)
+def gptoss_sweep(base: str, points: str, repeats: int = 3, steps: int = 4, sides: str = "both") -> str:
+    """Every SEQ:BATCH point of the GPT-OSS 20B comparison on one 8-GPU H200 node, resumable."""
+    os.chdir("/workspace")
+    volume.reload()
+    summary = []
+    for point in points.split(","):
+        seq, batch = (int(value) for value in point.split(":"))
+        tag = f"gptoss-s{seq}-b{batch}"
+        code = subprocess.run(
+            [
+                "python",
+                "competition/bench/compare_muse.py",
+                "--base",
+                base,
+                "--seq",
+                str(seq),
+                "--batch",
+                str(batch),
+                "--repeats",
+                str(repeats),
+                "--steps",
+                str(steps),
+                "--nproc",
+                "8",
+                "--sides",
+                sides,
+                "--attn",
+                "flash_attention_3",
+                "--config",
+                "examples/sft/gptoss/gptoss-20b-fineweb-lora-ep8.yaml",
+                "--data",
+                "competition/data/gptoss-fineweb-1048576",
+                "--data-rel",
+                "competition/data/gptoss-fineweb-1048576",
+                "--work-root",
+                f"/mnt/halo/bench/work/{tag}",
+                "--out",
+                f"/mnt/halo/bench/{tag}.json",
+            ],
+            check=False,
+        ).returncode
+        volume.commit()
+        summary.append({"point": point, "returncode": code})
+    return json.dumps(summary)
+
+
 @app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=12 * 3600)
 def inkling_sweep(
     base: str, points: str, repeats: int = 3, steps: int = 4, sides: str = "both", batch_override: int | None = None
