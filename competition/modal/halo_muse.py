@@ -485,7 +485,7 @@ def compare_qwen(
 
 
 @app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=12 * 3600)
-def qwen_sweep(base: str, points: str, repeats: int = 3, steps: int = 4) -> str:
+def qwen_sweep(base: str, points: str, repeats: int = 3, steps: int = 4, sides: str = "both") -> str:
     """Every SEQ:BATCH point of the Qwen3-4B comparison on one H200, resumable."""
     os.chdir("/workspace")
     volume.reload()
@@ -509,6 +509,8 @@ def qwen_sweep(base: str, points: str, repeats: int = 3, steps: int = 4) -> str:
                 str(steps),
                 "--nproc",
                 "1",
+                "--sides",
+                sides,
                 "--attn",
                 "sdpa",
                 "--config",
