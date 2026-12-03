@@ -154,10 +154,19 @@ def main() -> int:
     if args.repeats < 1:
         raise SystemExit("--repeats must be at least 1")
     repo = Path(__file__).resolve().parents[2]
+    base_commit = subprocess.run(
+        ["git", "rev-parse", args.base], cwd=repo, check=True, capture_output=True, text=True
+    ).stdout.strip()
+    head_commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=repo, check=True, capture_output=True, text=True
+    ).stdout.strip()
     out = Path(args.out).expanduser().resolve() if args.out else None
     payload = json.loads(out.read_text(encoding="utf-8")) if out and out.is_file() else {}
     if payload and (payload["seq"], payload["batch"]) != (args.seq, args.batch):
         raise SystemExit(f"{out} holds seq {payload['seq']} batch {payload['batch']}, not this point")
+    if payload and (payload.get("base_commit"), payload.get("head_commit")) != (base_commit, head_commit):
+        # A resumed point is one commit pair; another head would mix two changes into one speedup.
+        payload = {}
     work_root = Path(args.work_root).expanduser().resolve()
     work_root.mkdir(parents=True, exist_ok=True)
     base_tree, head_tree = work_root / "base", work_root / "head"
@@ -166,12 +175,6 @@ def main() -> int:
         # A resumed point whose trees were built for another recipe or row set must rebuild them.
         payload = {}
     if not payload:
-        base_commit = subprocess.run(
-            ["git", "rev-parse", args.base], cwd=repo, check=True, capture_output=True, text=True
-        ).stdout.strip()
-        head_commit = subprocess.run(
-            ["git", "rev-parse", "HEAD"], cwd=repo, check=True, capture_output=True, text=True
-        ).stdout.strip()
         prepare_tree(repo, base_commit, base_tree, args.config, args.data, args.data_rel)
         prepare_tree(repo, head_commit, head_tree, args.config, args.data, args.data_rel)
         payload = {
