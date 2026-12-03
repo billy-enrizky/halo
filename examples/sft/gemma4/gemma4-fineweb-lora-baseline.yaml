@@ -7,7 +7,7 @@ model_revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
 use_liger_kernel: false
 
 token_sources:
-- {name: fineweb, path: /mnt/halo/bench/tokens/gemma-fineweb-1048576}
+- {name: fineweb, path: competition/data/gemma-fineweb-1048576}
 max_length: 4096
 max_steps: 3
 packing: true

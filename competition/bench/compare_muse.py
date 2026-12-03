@@ -49,8 +49,10 @@ def prepare_tree(repo: Path, commit: str, destination: Path, config: str = CONFI
     config_target = destination / config
     config_target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(repo / config, config_target)
+    # The tree always receives the rows at the recipe's own relative path; ``--data`` may point anywhere,
+    # including a mounted volume, and is never the copy destination.
     source_data = Path(data) if Path(data).is_absolute() else repo / data
-    data_target = destination / data
+    data_target = destination / DATA
     if data_target.exists():
         shutil.rmtree(data_target)
     data_target.parent.mkdir(parents=True, exist_ok=True)
