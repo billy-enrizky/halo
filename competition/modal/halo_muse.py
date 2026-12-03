@@ -531,6 +531,55 @@ def qwen_sweep(base: str, points: str, repeats: int = 3, steps: int = 4, sides: 
     return json.dumps(summary)
 
 
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=12 * 3600)
+def inkling_sweep(
+    base: str, points: str, repeats: int = 3, steps: int = 4, sides: str = "both", batch_override: int | None = None
+) -> str:
+    """Every SEQ:BATCH point of the Inkling-2-Mini comparison on one H200, resumable."""
+    os.chdir("/workspace")
+    volume.reload()
+    summary = []
+    for point in points.split(","):
+        seq, batch = (int(value) for value in point.split(":"))
+        tag = f"inkling-s{seq}-b{batch}"
+        code = subprocess.run(
+            [
+                "python",
+                "competition/bench/compare_muse.py",
+                "--base",
+                base,
+                "--seq",
+                str(seq),
+                "--batch",
+                str(batch),
+                "--repeats",
+                str(repeats),
+                "--steps",
+                str(steps),
+                "--nproc",
+                "1",
+                "--sides",
+                sides,
+                "--attn",
+                "sdpa",
+                "--config",
+                "examples/sft/inkling2/inkling2-mini-fineweb-lora.yaml",
+                "--data",
+                "competition/data/inkling-fineweb-1048576",
+                "--data-rel",
+                "competition/data/inkling-fineweb-1048576",
+                "--work-root",
+                f"/mnt/halo/bench/work/{tag}",
+                "--out",
+                f"/mnt/halo/bench/{tag}.json",
+            ],
+            check=False,
+        ).returncode
+        volume.commit()
+        summary.append({"point": point, "returncode": code})
+    return json.dumps(summary)
+
+
 @app.function(image=image, gpu="B200:8", volumes={"/mnt/halo": volume}, timeout=8 * 3600)
 def run_eight_b200(
     config: str,
