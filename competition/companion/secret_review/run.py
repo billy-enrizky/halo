@@ -48,7 +48,8 @@ volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 
 def _ensure_data() -> None:
     """Regenerate the rows when absent: they hold credential-shaped strings, so they are not in git."""
-    if Path(f"{DATA}/eval.jsonl").is_file() and Path(f"{DATA}/train.jsonl").is_file():
+    needed = ("eval.jsonl", "train.jsonl", "train-reasoning.jsonl")
+    if all(Path(f"{DATA}/{name}").is_file() for name in needed):
         return
     subprocess.run(["python", "competition/companion/secret_review/make_data.py", "--out-dir", DATA], check=True)
 
