@@ -396,7 +396,7 @@ def compare_gemma(
 
 
 @app.function(image=image, gpu="H200:2", volumes={"/mnt/halo": volume}, timeout=12 * 3600)
-def gemma_sweep(base: str, points: str, repeats: int = 3, steps: int = 4) -> str:
+def gemma_sweep(base: str, points: str, repeats: int = 3, steps: int = 4, sides: str = "both") -> str:
     """Every SEQ:BATCH point of the Gemma comparison, resumable, committing after each point."""
     os.chdir("/workspace")
     volume.reload()
@@ -420,6 +420,8 @@ def gemma_sweep(base: str, points: str, repeats: int = 3, steps: int = 4) -> str
                 str(steps),
                 "--nproc",
                 "2",
+                "--sides",
+                sides,
                 "--attn",
                 "sdpa",
                 "--config",
