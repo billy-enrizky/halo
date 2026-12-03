@@ -464,7 +464,7 @@ def score_nemotron(limit: int = 100) -> dict:
     summary = {}
     for tag, adapter in (
         ("nemotron-base", ""),
-        ("nemotron-tuned", "/mnt/halo/checkpoints/nemotron-secret-review-ep1/checkpoint-200"),
+        ("nemotron-tuned", "/mnt/halo/checkpoints/nemotron-secret-review-attn/checkpoint-200"),
     ):
         command = [
             "python",

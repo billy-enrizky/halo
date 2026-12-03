@@ -16,7 +16,9 @@ use_peft: true
 lora_r: 32
 lora_alpha: 64
 lora_dropout: 0.05
-lora_target_modules: [q_proj, k_proj, v_proj, o_proj, in_proj, out_proj, up_proj, down_proj]
+# Attention only: expert deltas make Halo write a LORA_WITH_EP_EXPERT_LORA peft_type that stock PEFT cannot
+# map, which makes the artifact unloadable by the eval command a judge runs.
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
 
 expert_parallel_size: 1
 # FSDP2 shards the experts across ranks, so the saved adapter is a plain LoRA one a single GPU can load.
@@ -34,7 +36,7 @@ max_steps: 200
 optim: adamw_torch_fused
 seed: 42
 
-output_dir: /mnt/halo/checkpoints/nemotron-secret-review-ep1
+output_dir: /mnt/halo/checkpoints/nemotron-secret-review-attn
 save_strategy: steps
 save_steps: 200
 save_only_model: true
