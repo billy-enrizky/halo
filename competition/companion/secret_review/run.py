@@ -47,8 +47,29 @@ volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 
 
 def _ensure_data() -> None:
-    """Regenerate the rows when absent: they hold credential-shaped strings, so they are not in git."""
+    """Regenerate every dataset variant the recipes use.
+
+    The rows hold credential-shaped strings on purpose, so they are not in git and are rebuilt from the
+    committed generator and its seed.
+    """
     subprocess.run(["python", "competition/companion/secret_review/make_data.py", "--out-dir", DATA], check=True)
+    subprocess.run(
+        [
+            "python",
+            "competition/companion/secret_review/add_reasoning.py",
+            "--source",
+            f"{DATA}/train.jsonl",
+            "--out",
+            f"{DATA}/train-reasoning.jsonl",
+            "--terminator",
+            "</think>",
+        ],
+        check=True,
+    )
+    produced = sorted(path.name for path in Path(DATA).iterdir())
+    print("DATA", produced, flush=True)  # noqa: T201 - job log
+    if "train-reasoning.jsonl" not in produced:
+        raise RuntimeError(f"train-reasoning.jsonl missing after generation: {produced}")
 
 
 @app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
