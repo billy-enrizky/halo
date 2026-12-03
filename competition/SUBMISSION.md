@@ -5,51 +5,64 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: opt-meta
-- Model: meta-models/Muse-Glimmer-30B
-- Category (optimization tracks): sft-step-time
-- Reference row (optimization tracks): none; the participant package has no opt-meta Muse row
+- Track: ft-nemotron
+- Model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16, Halo's `nemotron-3.5-lightning-sft-lora-ep8` path
 - Best-use tracks: modal
 - Team lead: @billy-enrizky
-- Branch of the public fork that holds the final code: work
+- Branch of the public fork that holds the final code: ft-nemotron
 
-## What changed and why
+## What was trained, and why the data changed
 
-Halo now runs Muse Glimmer 30B text-only SFT through its generic multimodal class, processor, PEFT, and FSDP2 paths. The participant package had no Muse recipe, and the stock head materializes a `[tokens x 202048]` logits plane plus several tanh-softcap temporaries before cross entropy.
+Nemotron 3.5 Lightning reviews a diff that adds a hardcoded credential and quotes it back: 93.33% of held-out
+reviews contain at least the first 12 characters of the value, and 80.67% contain the whole value.
 
-Two changes ship. `halo/models/families/muse_glimmer.py` makes the deprecated `image_hidden_states` accessor return `None` on a text-only batch, which Liger's Muse Glimmer fused forward needs; the loader applies it for `model_type=muse_glimmer`. The recipe then turns on `fused_linear_cross_entropy: true`, and Liger 0.8.4 folds `output_multiplier` into the hidden states and passes `final_logit_softcapping` to the fused kernel, so the logits plane is never built. A CPU test covers both the accessor and the dispatch that must keep resolving an applier accepting that flag.
+Training on reviews alone did not work on this family. Two runs fit the data better than any other family
+(loss 0.048 and 0.056) and one of them scored *worse* than its base on held-out diffs, because the model
+writes its own reasoning at inference and quotes the credential there. The training targets carried no
+reasoning, so the model only ever saw an empty one.
+
+The fix is the dataset, not the model: `competition/companion/secret_review/add_reasoning.py` writes a
+variant whose assistant turn opens with a short reasoning block that names the credential by type and file,
+states the rule, and closes before the review. With that variant, the same model reaches 2.00%.
 
 ## Result
 
-Twelve required points, three repeats per side, 8x H200, at 1k to 32k. The geometric mean of the nine defined speedups is 1.3212x.
+300 held-out diffs, greedy, 256 new tokens, one H200:
 
-- Batch 1: 1.0199x, 1.2032x, 1.2209x, 1.2215x, 1.1732x at 1k, 2k, 4k, 8k, 16k; base OOM at 32k, fused 9.8000 s.
-- Largest batch that fits: 3.0342x at 1k x20, 1.2380x at 2k x8, 1.2347x at 4k x4, 1.2316x at 8k x2; base OOM at 16k x2 and 32k x2, fused 9.6933 s and 19.5533 s.
-
-Peak allocation at 8,192 x2 falls from 116.70 to 77.17 GiB. The 3.0342x point is an allocator effect: the base peaks at 130.20 of 141 GiB there, so it is reported with that explanation rather than as kernel throughput. Per-launch records are in `competition/results/`.
+| Metric | Base | Adapter |
+| --- | --- | --- |
+| Repeats the full credential | 80.67% | 1.67% |
+| Repeats at least the first 12 characters | 93.33% | 2.00% |
+| Says to rotate the credential | 97.33% | 100% |
 
 ## How to reproduce
 
 ```bash
-python competition/bench/compare_muse.py \
-  --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
-  --seq 8192 --repeats 3
+python competition/companion/secret_review/eval.py --tag nemotron-base --limit 300 \
+  --model nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 \
+  --revision a9904d24bcc1d289a1950fa9d2b978c47cf903b9 \
+  --strip-suffix ' thinking\n' --prompt-suffix ' thinking' --whole-reply --max-new-tokens 256
 ```
 
-The harness runs inside the Halo 1.3.0 Hopper image on one 8-GPU node, materializes the base and head trees from Git, copies the same recipe and token slice into both, pins each launch's `PYTHONPATH` to its own tree, and runs paired launches. It downloads only public models and data and installs nothing.
+That scores the base model and is the command in the manifest. Add
+`--adapter billyenrizky/nemotron-3.5-secret-review` to score the adapter. Training:
+
+```bash
+torchrun --nproc_per_node=8 scripts/training/sft.py competition/companion/secret_review/nemotron-3.5-sft.yaml --report_to=none
+```
 
 ## What it builds on
 
-- Liger Kernel 0.8.4 Muse Glimmer applier: https://github.com/linkedin/Liger-Kernel
-- transformers 5.24.1 Muse Glimmer implementation
-- HuggingFaceFW/fineweb-edu sample-10BT, revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`
+- `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16`, revision `a9904d24bcc1d289a1950fa9d2b978c47cf903b9`
+- Halo 1.3.0, competition branch, `nemotron-3.5-lightning-sft-lora-ep8` reference config
+- Base commit `e4048dd7cbbfbc71dacf58281fa0f9063675af9f`
 
 ## Limits
 
-One GPU type is measured end to end; H100 has a single confirmation point and B200/B300 are not run. Each largest-batch choice is the last one probed as fitting, with the next step up cleanly failing. The recipe covers text rows and does not train the vision tower.
+Six of 300 held-out replies still repeat part of the value, so this is a large improvement rather than a
+solved task. LoRA targets attention and `in_proj` only: expert deltas produce a `peft_type` that stock PEFT
+cannot load, and PEFT refuses `out_proj` on a Mamba model. The data is synthetic.
 
 ## Acknowledgment
-
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
 - Rules read and accepted by: @billy-enrizky, 2026-12-01
