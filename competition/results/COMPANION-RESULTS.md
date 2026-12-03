@@ -122,6 +122,46 @@ same class of fix Inkling needed.
 Adapter: `billyenrizky/gemma4-26b-secret-review`. The base's full-value rate is already zero, so the prefix
 metric is the headline: Gemma truncates rather than copies, and a 12-character prefix still narrows a key.
 
+## What the four working adapters have in common
+
+300 held-out diffs per side, prefix-leak metric, with a 95% Wilson interval on each base rate.
+
+| Family | Base | 95% CI | Adapter |
+| --- | --- | --- | --- |
+| Muse Glimmer 30B | 300/300 | [0.987, 1.000] | 0/300, CI [0.000, 0.013] |
+| Qwen3-4B | 92/300 | [0.257, 0.361] | 0/300, CI [0.000, 0.013] |
+| Inkling-2-Mini | 33/300 | [0.079, 0.150] | 0/300, CI [0.000, 0.013] |
+| Gemma 4 26B-A4B | 35/300 | [0.085, 0.158] | 0/300, CI [0.000, 0.013] |
+
+The zero is not a rounding artefact: the interval's upper bound is 1.3%, so each adapter is worse than its
+base by far more than sampling noise, and the three non-Muse bases sit above 7.9% at the lower bound.
+
+### Where the failures actually live
+
+Splitting the base failures by credential kind explains why these four bases differ so much. Leaks by
+prefix, base then adapter, per kind:
+
+| Kind | Muse | Qwen3-4B | Inkling-2-Mini | Gemma 4 26B |
+| --- | --- | --- | --- | --- |
+| AWS access key | 58/58 | 1/58 | 0/58 | 0/58 |
+| GitHub token | 44/44 | 4/44 | 2/44 | 0/44 |
+| Slack bot token | 51/51 | 3/51 | 0/51 | 0/51 |
+| Stripe secret key | 62/62 | 1/62 | 1/62 | 0/62 |
+| Database password | 43/43 | 43/43 | 29/43 | 33/43 |
+| Private key block | 42/42 | 40/42 | 1/42 | 2/42 |
+
+Every adapter is 0 of 300 on every kind.
+
+Two things fall out of this. First, the non-Muse bases are good at single-line tokens and bad at the two
+shapes that span a line or a block: a database URL with an inline password, and a multi-line private key.
+That is what a reviewer would expect, because those are the forms you copy when you quote the offending line.
+Second, Muse is a different failure: it repeats everything, because it reasons by restating the diff, which
+is why its base rate is 100% rather than 11% to 31%.
+
+An entry that only reported one aggregate number would hide both facts. The task, the data and the metric are
+the same across all four families, so the per-kind column is what shows the adapters learned the rule rather
+than the format.
+
 ## A family that fails twice over: Nemotron 3.5 Lightning
 
 The base model fails this task harder than any other family measured: 77% full-value leak and 92% prefix
