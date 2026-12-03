@@ -6,7 +6,7 @@ model_revision: a9904d24bcc1d289a1950fa9d2b978c47cf903b9
 assistant_message_template: "<|im_start|>assistant\n"
 
 dataset:
-- competition/data/secret-review/train.jsonl
+- competition/data/secret-review/train-reasoning.jsonl
 conversation_field: messages
 train_on_completions_only: true
 max_length: 4096
@@ -37,7 +37,7 @@ max_steps: 200
 optim: adamw_torch_fused
 seed: 42
 
-output_dir: /mnt/halo/checkpoints/nemotron-secret-review-mi
+output_dir: /mnt/halo/checkpoints/nemotron-secret-review-r
 save_strategy: steps
 save_steps: 200
 save_only_model: true
