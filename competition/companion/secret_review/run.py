@@ -66,6 +66,19 @@ def _ensure_data() -> None:
         ],
         check=True,
     )
+    subprocess.run(
+        [
+            "python",
+            "competition/companion/secret_review/add_reasoning.py",
+            "--source",
+            f"{DATA}/train.jsonl",
+            "--out",
+            f"{DATA}/train-thinking.jsonl",
+            "--field",
+            "thinking",
+        ],
+        check=True,
+    )
     produced = sorted(path.name for path in Path(DATA).iterdir())
     print("DATA", produced, flush=True)  # noqa: T201 - job log
     if "train-reasoning.jsonl" not in produced:
@@ -362,7 +375,7 @@ def score_gptoss(limit: int = 100) -> dict:
     summary = {}
     for tag, adapter in (
         ("gptoss-base", ""),
-        ("gptoss-tuned", "/mnt/halo/checkpoints/gptoss-secret-review-600/checkpoint-600"),
+        ("gptoss-tuned", "/mnt/halo/checkpoints/gptoss-secret-review-think/checkpoint-600"),
     ):
         command = [
             "python",
@@ -378,7 +391,7 @@ def score_gptoss(limit: int = 100) -> dict:
             # Halo forces this template in training, so the eval must render the same way. Its generation
             # prompt already ends on the final channel, so no suffix is added.
             "--chat-template",
-            "jinja-templates/gpt-oss/gpt-oss-multiturn.jinja",
+            "jinja-templates/gpt-oss/gpt-oss-harmony.jinja",
             "--whole-reply",
             "--max-new-tokens",
             "256",

@@ -10,12 +10,12 @@ model_init_kwargs:
   router_aux_loss_coef: 0.001
 reset_sinks: true
 use_liger_kernel: true
-chat_template: jinja-templates/gpt-oss/gpt-oss-multiturn.jinja
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
 force_chat_template: true
 assistant_message_template: "<|start|>assistant<|channel|>final<|message|>"
 
 dataset:
-- competition/data/secret-review/train.jsonl
+- competition/data/secret-review/train-thinking.jsonl
 conversation_field: messages
 train_on_completions_only: true
 max_length: 4096
@@ -43,7 +43,7 @@ max_steps: 600
 optim: adamw_torch_fused
 seed: 42
 
-output_dir: /mnt/halo/checkpoints/gptoss-secret-review-600
+output_dir: /mnt/halo/checkpoints/gptoss-secret-review-think
 save_strategy: steps
 save_steps: 600
 save_only_model: true
