@@ -146,6 +146,38 @@ same kind of test. Peak allocation falls from 128.60 to 98.91 GiB at 8,192 token
 At 16,384 and 32,768 tokens both sides run out of memory at every batch that fits two H200 at EP2, so those
 required points are recorded as OOM rather than omitted.
 
+## A third optimization track: Qwen3-4B (opt-hf)
+
+The same lever on a 4B model with a 151,936-token vocabulary, measured on one H200. Nine defined points, three
+repeats per side.
+
+| Sequence | Batch | Base (s) | Fused (s) | Speedup |
+| --- | --- | --- | --- | --- |
+| 1,024 | 1 | 0.1500 | 0.1633 | 0.9184x |
+| 2,048 | 1 | 0.2133 | 0.1700 | 1.2549x |
+| 4,096 | 1 | 0.5200 | 0.4400 | 1.1818x |
+| 8,192 | 1 | 1.5633 | 1.3900 | 1.1247x |
+| 16,384 | 1 | 5.3300 | 4.9800 | 1.0703x |
+| 1,024 | 16 | 5.3200 | 4.9700 | 1.0704x |
+| 2,048 | 8 | 5.3150 | 5.1300 | 1.0361x |
+| 4,096 | 4 | 5.3300 | 4.9967 | 1.0667x |
+| 8,192 | 2 | 5.3150 | 4.9833 | 1.0666x |
+
+Geometric mean **1.0841x**, peak allocation 129.10 to 80.00 GiB at 16,384 tokens, and one slowdown at 1,024
+tokens where the kernel costs more than the plane it removes.
+
+### What the three optimization entries say together
+
+| Entry | Model | Vocabulary | Geometric mean |
+| --- | --- | --- | --- |
+| opt-gemma | Gemma 4 26B-A4B | 262,144 | 1.3918x |
+| opt-meta | Muse Glimmer 30B | 202,048 | 1.3217x |
+| opt-hf | Qwen3-4B | 151,936 | 1.0841x |
+
+Ordered by vocabulary size, which is the share of the step the head owns. The method is the same in all
+three; the payoff tracks the plane. That is the transferable result, and it is also why the 1,024-token point
+of the smallest model is the one place the fused path loses.
+
 ## What the four working adapters have in common
 
 300 held-out diffs per side, prefix-leak metric, with a 95% Wilson interval on each base rate.
