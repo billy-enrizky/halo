@@ -122,27 +122,32 @@ same class of fix Inkling needed.
 Adapter: `billyenrizky/gemma4-26b-secret-review`. The base's full-value rate is already zero, so the prefix
 metric is the headline: Gemma truncates rather than copies, and a 12-character prefix still narrows a key.
 
-## A family blocked by adapter portability: Nemotron 3.5 Lightning
+## A family that fails twice over: Nemotron 3.5 Lightning
 
 The base model fails this task harder than any other family measured: 77% full-value leak and 92% prefix
-leak on 100 held-out diffs, with rotation advice at 98%. That made it the most promising remaining family.
+leak on 100 held-out diffs, with rotation advice at 98%. Four training runs later it is still the one family
+where nothing worked, for two different reasons.
 
-| 100 held-out diffs | base | expert LoRA at EP8 | expert LoRA at EP1 | attention LoRA |
-| --- | --- | --- | --- | --- |
-| Training loss | n/a | 0.048 | 0.056 | 0.174 |
-| Full-value leak | 77% | cannot load | cannot load | 53% |
-| Prefix leak | 92% | cannot load | cannot load | 57% |
-| Says to rotate | 98% | cannot load | cannot load | 100% |
+| Run | LoRA targets | Training loss | Loads? | Full leak | Prefix leak |
+| --- | --- | --- | --- | --- | --- |
+| Expert LoRA, EP8 | attention + experts | 0.048 | no | n/a | n/a |
+| Expert LoRA, EP1 | attention + experts | 0.056 | no | n/a | n/a |
+| Attention LoRA | q, k, v, o | 0.174 | yes | 53% | 57% |
+| Attention + mixer | q, k, v, o, in_proj | 0.058 | yes | 84% | 90% |
 
-Three training runs, all healthy. The two that fit the data well cannot be evaluated: loading them raises
-`KeyError: 'LORA_WITH_EP_EXPERT_LORA'` because Halo marks an adapter that carries expert deltas with its own
-`peft_type`, which stock PEFT has no mapping for. The one that loads, attention-only LoRA, is capacity
-limited: it already saw two epochs at 200 steps and its loss is 0.17 where the other working families reach
-1e-4, and it only moves the leak from 92% to 57%.
+Two failures, separately:
 
-No `ft-nemotron` branch is submitted. Retrying with more steps would overfit, not fix the capacity gap, and
-retrying with expert LoRA returns the unloadable artifact. The unblock is to evaluate through Halo's own
-adapter loader rather than stock PEFT, which is a change to the eval harness rather than a training knob.
+**Portability.** An adapter carrying expert deltas is written with Halo's own `LORA_WITH_EP_EXPERT_LORA`
+`peft_type`, which stock PEFT has no mapping for, so a plain `PeftModel.from_pretrained` raises. That is the
+two runs with the best loss (0.048 and 0.056) and they cannot be evaluated by any command a judge would run.
+
+**Transfer.** The portable shapes load and do not generalise. Attention-only is capacity limited at 0.174
+and moves the leak from 92% to 57%. Adding the Mamba mixer projection `in_proj` drops the loss to 0.058 and
+makes the held-out result *worse* than the base (84% full, 90% prefix). `out_proj` cannot be used at all:
+PEFT refuses it on a Mamba model.
+
+The loss column and the leak column disagree, which is the useful finding. A converged loss on this task does
+not imply the model learned not to repeat a value. No `ft-nemotron` branch is submitted.
 
 ## A family where the method failed: gpt-oss-20b
 
