@@ -161,6 +161,10 @@ def main() -> int:
     work_root = Path(args.work_root).expanduser().resolve()
     work_root.mkdir(parents=True, exist_ok=True)
     base_tree, head_tree = work_root / "base", work_root / "head"
+    trees_ready = (base_tree / args.data_rel).is_dir() and (head_tree / args.config).is_file()
+    if payload and not trees_ready:
+        # A resumed point whose trees were built for another recipe or row set must rebuild them.
+        payload = {}
     if not payload:
         base_commit = subprocess.run(
             ["git", "rev-parse", args.base], cwd=repo, check=True, capture_output=True, text=True
