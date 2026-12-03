@@ -1,0 +1,82 @@
+{
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head_commit": "3cd8f95cc6db4367f4d209aaeda89d1ca14b47c1",
+  "seq": 4096,
+  "batch": 1,
+  "steps": 4,
+  "attention": "flash_attention_3",
+  "results": [
+    {
+      "seq": 4096,
+      "batch": 1,
+      "side": "base",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 150.73,
+      "step_time_seconds": 0.51,
+      "peak_allocated_gb": 20.48,
+      "log": "/__modal/volumes/vo-aVZmOljm2m2R7Z72JuMciX/bench/work/gptoss-s4096-b1/logs/base-s4096-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 4096,
+      "batch": 1,
+      "side": "head",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 78.45,
+      "step_time_seconds": 0.45,
+      "peak_allocated_gb": 12.14,
+      "log": "/__modal/volumes/vo-aVZmOljm2m2R7Z72JuMciX/bench/work/gptoss-s4096-b1/logs/head-s4096-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 4096,
+      "batch": 1,
+      "side": "head",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 111.08,
+      "step_time_seconds": 0.5,
+      "peak_allocated_gb": 12.13,
+      "log": "/__modal/volumes/vo-aVZmOljm2m2R7Z72JuMciX/bench/work/gptoss-s4096-b1/logs/head-s4096-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 4096,
+      "batch": 1,
+      "side": "base",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 87.55,
+      "step_time_seconds": 0.51,
+      "peak_allocated_gb": 20.48,
+      "log": "/__modal/volumes/vo-aVZmOljm2m2R7Z72JuMciX/bench/work/gptoss-s4096-b1/logs/base-s4096-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 4096,
+      "batch": 1,
+      "side": "base",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 74.04,
+      "step_time_seconds": 0.51,
+      "peak_allocated_gb": 20.48,
+      "log": "/__modal/volumes/vo-aVZmOljm2m2R7Z72JuMciX/bench/work/gptoss-s4096-b1/logs/base-s4096-r3.log",
+      "status": "ok"
+    },
+    {
+      "seq": 4096,
+      "batch": 1,
+      "side": "head",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 73.26,
+      "step_time_seconds": 0.45,
+      "peak_allocated_gb": 12.12,
+      "log": "/__modal/volumes/vo-aVZmOljm2m2R7Z72JuMciX/bench/work/gptoss-s4096-b1/logs/head-s4096-r3.log",
+      "status": "ok"
+    }
+  ]
+}

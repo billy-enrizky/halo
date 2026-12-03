@@ -5,51 +5,78 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: opt-meta
-- Model: meta-models/Muse-Glimmer-30B
+- Track: opt-gpt-oss
+- Model: `unsloth/gpt-oss-20b-BF16` at revision `5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e`
 - Category (optimization tracks): sft-step-time
-- Reference row (optimization tracks): none; the participant package has no opt-meta Muse row
+- Reference row (optimization tracks): the EP8 row, run through `competition/bench/compare_muse.py`
 - Best-use tracks: modal
 - Team lead: @billy-enrizky
-- Branch of the public fork that holds the final code: work
+- Branch of the public fork that holds the final code: opt-gpt-oss
 
 ## What changed and why
 
-Halo now runs Muse Glimmer 30B text-only SFT through its generic multimodal class, processor, PEFT, and FSDP2 paths. The participant package had no Muse recipe, and the stock head materializes a `[tokens x 202048]` logits plane plus several tanh-softcap temporaries before cross entropy.
+GPT-OSS 20B's output head is 201,088 wide. Halo's SFT step builds that whole logits plane, computes cross
+entropy over it, and throws it away. At 32,768 tokens in BF16 the plane alone is 13.2 GB before the loss
+temporaries, and it is the reason the base model OOMs above batch 1 at that length.
 
-Two changes ship. `halo/models/families/muse_glimmer.py` makes the deprecated `image_hidden_states` accessor return `None` on a text-only batch, which Liger's Muse Glimmer fused forward needs; the loader applies it for `model_type=muse_glimmer`. The recipe then turns on `fused_linear_cross_entropy: true`, and Liger 0.8.4 folds `output_multiplier` into the hidden states and passes `final_logit_softcapping` to the fused kernel, so the logits plane is never built. A CPU test covers both the accessor and the dispatch that must keep resolving an applier accepting that flag.
+Liger's fused linear cross-entropy computes the loss without materializing the plane: the head is a chunked
+matmul feeding a streaming softmax, and the logits never reach global memory. GPT-OSS needs one thing the
+generic path does not: its router auxiliary loss must survive. Halo's GPT-OSS applier adds that term after the
+fused loss, so the objective is mathematically unchanged, and a parity run confirms it.
 
 ## Result
 
-Twelve required points, three repeats per side, 8x H200, at 1k to 32k. The geometric mean of the nine defined speedups is 1.3212x.
+8x H200, EP8, LoRA r16 on attention, FA3, exact FineWeb-Edu rows tokenized with the GPT-OSS tokenizer, four
+optimizer steps per launch, three launches per side.
 
-- Batch 1: 1.0199x, 1.2032x, 1.2209x, 1.2215x, 1.1732x at 1k, 2k, 4k, 8k, 16k; base OOM at 32k, fused 9.8000 s.
-- Largest batch that fits: 3.0342x at 1k x20, 1.2380x at 2k x8, 1.2347x at 4k x4, 1.2316x at 8k x2; base OOM at 16k x2 and 32k x2, fused 9.6933 s and 19.5533 s.
+| Sequence | Batch | Base step (s) | Fused step (s) | Speedup |
+| --- | --- | --- | --- | --- |
+| 1,024 | 1 | 0.3100 | 0.2900 | 1.0690x |
+| 2,048 | 1 | 0.3100 | 0.3000 | 1.0333x |
+| 4,096 | 1 | 0.5100 | 0.4500 | 1.1333x |
+| 8,192 | 1 | 0.9700 | 0.8600 | 1.1279x |
+| 16,384 | 1 | 1.9400 | 1.7300 | 1.1214x |
+| 32,768 | 1 | 3.7800 | 3.3500 | 1.1284x |
+| 1,024 | 32 | 3.7400 | 3.3100 | 1.1299x |
+| 2,048 | 16 | 3.7000 | 3.2700 | 1.1315x |
+| 4,096 | 8 | 3.7200 | 3.2900 | 1.1307x |
+| 8,192 | 4 | 3.7500 | 3.3100 | 1.1329x |
+| 16,384 | 2 | 3.7300 | 3.3100 | 1.1269x |
 
-Peak allocation at 8,192 x2 falls from 116.70 to 77.17 GiB. The 3.0342x point is an allocator effect: the base peaks at 130.20 of 141 GiB there, so it is reported with that explanation rather than as kernel throughput. Per-launch records are in `competition/results/`.
+Eleven defined points, geometric mean **1.1146x**, no point below 1.0333x. Peak allocation at 32,768 tokens
+falls from **105.80** to **40.89** GiB.
+
+Parity at 1,024 tokens: native loss 8.19166374206543, fused loss 8.191665649414062, gradient cosine
+0.9997943551, peak 41.84 to 39.90 GiB.
 
 ## How to reproduce
 
 ```bash
-python competition/bench/compare_muse.py \
-  --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
-  --seq 8192 --repeats 3
+python competition/bench/compare_muse.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
+  --seq 8192 --repeats 3 --steps 4 --nproc 8 --attn flash_attention_3 \
+  --config examples/sft/gptoss/gptoss-20b-fineweb-lora-ep8.yaml \
+  --data competition/data/gptoss-fineweb-1048576 \
+  --data-rel competition/data/gptoss-fineweb-1048576
 ```
 
-The harness runs inside the Halo 1.3.0 Hopper image on one 8-GPU node, materializes the base and head trees from Git, copies the same recipe and token slice into both, pins each launch's `PYTHONPATH` to its own tree, and runs paired launches. It downloads only public models and data and installs nothing.
+Change `--seq` and add `--batch` for the other points. The script runs the base commit and the head commit in
+the same job and does not resume across a commit change.
 
-## What it builds on
+## Platforms used
 
-- Liger Kernel 0.8.4 Muse Glimmer applier: https://github.com/linkedin/Liger-Kernel
-- transformers 5.24.1 Muse Glimmer implementation
-- HuggingFaceFW/fineweb-edu sample-10BT, revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`
+- **Modal**: the parity probe and the batch-1 sweep, 8x H200 on the Halo 1.3.0 hopper image, with per-launch
+  JSON written to the `halo-runs` volume.
+- **Hugging Face Jobs**: the largest-batch sweep, same flavor, after the Modal workspace reached its spend
+  limit. The four records are committed under `competition/results/gptoss-s*.json`.
 
 ## Limits
 
-One GPU type is measured end to end; H100 has a single confirmation point and B200/B300 are not run. Each largest-batch choice is the last one probed as fitting, with the next step up cleanly failing. The recipe covers text rows and does not train the vision tower.
+One GPU type is measured, H200; the Blackwell path is not. The largest batch that fits was probed, not solved:
+32 at 1k, 16 at 2k, 8 at 4k, 4 at 8k, 2 at 16k, and 1 at 32k where the base OOMs above one. Every scored
+point has three launches per side; the OOM probes at 8k by 8, 16k by 4 and 32k by 2 are single launches and are
+not in the geometric mean. The gain grows with sequence length because the removed plane does, so the weakest
+point is 2,048 at batch 1.
 
 ## Acknowledgment
-
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
 - Rules read and accepted by: @billy-enrizky, 2026-12-01

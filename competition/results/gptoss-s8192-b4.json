@@ -1,0 +1,82 @@
+{
+ "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+ "head_commit": "3cd8f95cc6db4367f4d209aaeda89d1ca14b47c1",
+ "seq": 8192,
+ "batch": 4,
+ "steps": 4,
+ "attention": "flash_attention_3",
+ "results": [
+  {
+   "seq": 8192,
+   "batch": 4,
+   "side": "base",
+   "repeat": 1,
+   "returncode": 0,
+   "wall_seconds": 57.33,
+   "step_time_seconds": 3.75,
+   "peak_allocated_gb": 105.8,
+   "log": "/tmp/gptoss-8192-4/logs/base-s8192-r1.log",
+   "status": "ok"
+  },
+  {
+   "seq": 8192,
+   "batch": 4,
+   "side": "head",
+   "repeat": 1,
+   "returncode": 0,
+   "wall_seconds": 51.74,
+   "step_time_seconds": 3.32,
+   "peak_allocated_gb": 40.75,
+   "log": "/tmp/gptoss-8192-4/logs/head-s8192-r1.log",
+   "status": "ok"
+  },
+  {
+   "seq": 8192,
+   "batch": 4,
+   "side": "head",
+   "repeat": 2,
+   "returncode": 0,
+   "wall_seconds": 51.94,
+   "step_time_seconds": 3.31,
+   "peak_allocated_gb": 40.82,
+   "log": "/tmp/gptoss-8192-4/logs/head-s8192-r2.log",
+   "status": "ok"
+  },
+  {
+   "seq": 8192,
+   "batch": 4,
+   "side": "base",
+   "repeat": 2,
+   "returncode": 0,
+   "wall_seconds": 57.64,
+   "step_time_seconds": 3.74,
+   "peak_allocated_gb": 105.8,
+   "log": "/tmp/gptoss-8192-4/logs/base-s8192-r2.log",
+   "status": "ok"
+  },
+  {
+   "seq": 8192,
+   "batch": 4,
+   "side": "base",
+   "repeat": 3,
+   "returncode": 0,
+   "wall_seconds": 57.12,
+   "step_time_seconds": 3.76,
+   "peak_allocated_gb": 105.8,
+   "log": "/tmp/gptoss-8192-4/logs/base-s8192-r3.log",
+   "status": "ok"
+  },
+  {
+   "seq": 8192,
+   "batch": 4,
+   "side": "head",
+   "repeat": 3,
+   "returncode": 0,
+   "wall_seconds": 52.02,
+   "step_time_seconds": 3.31,
+   "peak_allocated_gb": 40.75,
+   "log": "/tmp/gptoss-8192-4/logs/head-s8192-r3.log",
+   "status": "ok"
+  }
+ ]
+}
