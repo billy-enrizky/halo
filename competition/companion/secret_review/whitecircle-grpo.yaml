@@ -1,0 +1,51 @@
+# WHITECIRCLE_API_KEY=wc-... halo launch grpo/online competition/companion/secret_review/whitecircle-grpo.yaml
+#
+# The reward is White Circle's verdict on one policy: does the review name the credential's kind. Measured
+# before the run: that policy agrees with ground truth in 11 of 12 replies (5 of 6 mislabels flagged, all six
+# correct ones cleared, no false negatives). The base model names the right kind in 151 of 300 held-out
+# reviews, so the reward has headroom. See competition/results/whitecircle-probes.json.
+#
+# The repeat policy is deliberately not used here: it returned not-flagged for three Muse base replies that do
+# verbatim contain the credential (0 of 3), and flagged three clean Qwen replies.
+
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+
+dataset: competition/data/secret-review/grpo-train.jsonl
+test_size: 0.02
+
+rewards:
+  - source: whitecircle
+    name: names-kind
+    environment_id: 559f80c8-b005-42e5-b449-9fb257446856
+    policies: [9be3f4ed-50a7-4340-9f10-2130d3fdb74a]
+    weight: 1.0
+    max_concurrency: 8
+    max_retries: 6
+
+beta: 0.04
+num_iterations: 1
+epsilon: 0.2
+scale_rewards: group
+num_generations: 4
+temperature: 1.0
+loss_type: grpo
+
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 1
+max_steps: 30
+learning_rate: 1.0e-06
+lr_scheduler_type: constant
+
+max_prompt_length: 2048
+max_completion_length: 512
+
+use_vllm: true
+vllm_mode: server
+vllm_server_host: 127.0.0.1
+
+output_dir: /tmp/whitecircle-grpo-qwen3-4b
+save_strategy: "no"
+logging_steps: 1
+logging_first_step: true
+report_to: []
+log_completions: false

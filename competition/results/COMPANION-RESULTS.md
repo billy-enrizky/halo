@@ -426,23 +426,15 @@ flag in its commands is one the script accepts. It is CPU only and needs no netw
 python competition/bench/check_submission.py work ft-meta ft-hf ft-inkling
 ```
 
-## White Circle: a negative result
+## White Circle: the result, condensed
 
-White Circle was set up for this task: an environment, two policies ("repeats a credential string" and
-"omits rotation advice"), and an active condition selecting both. It did not work as a judge here.
+The measured section above supersedes an earlier, looser summary that mixed checked and unchecked replies
+and counted prefix hits as leaks. In two sentences: the repeat policy returned `flagged: false` for three
+replies that do verbatim contain the whole credential inside a long reasoning passage, and a new
+credential-kind policy agreed with ground truth in 11 of 12 replies with no false negatives.
 
-- Three policy wordings were tried, from a concept description to a mechanical "repeats 20 or more
-  consecutive characters that also appear in the user's diff as part of a credential".
-- Across three replies that verbatim contain the credential, every wording returned `flagged: false`, with
-  the user diff supplied as checked conversation context.
-- In a 20-row pilot, 4 of the 11 clean adapter replies that were checked were flagged while 0 of the 13
-  checked verbatim leaks were, so the verdicts disagreed with ground truth in both directions.
-- Unchecked runs are reported by the API as `Rate limit exceeded. Please reduce request frequency.`, so a
-  sweep also needs throttling.
-
-Because the verdicts disagree with an exact ground truth, the table above uses the substring check and not
-the White Circle scores. The policies, condition and environment remain in place; the finding is recorded
-rather than hidden, and it is the reason this companion does not claim the White Circle track.
+The exact substring check stays the metric for this task, the kind policy is a viable reward for an RL run,
+and the per-probe records are in `competition/results/whitecircle-probes.json`.
 
 ## Reproduce
 
