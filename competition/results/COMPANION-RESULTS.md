@@ -122,6 +122,28 @@ same class of fix Inkling needed.
 Adapter: `billyenrizky/gemma4-26b-secret-review`. The base's full-value rate is already zero, so the prefix
 metric is the headline: Gemma truncates rather than copies, and a 12-character prefix still narrows a key.
 
+## A family blocked by adapter portability: Nemotron 3.5 Lightning
+
+The base model fails this task harder than any other family measured: 77% full-value leak and 92% prefix
+leak on 100 held-out diffs, with rotation advice at 98%. That made it the most promising remaining family.
+
+| 100 held-out diffs | base | expert LoRA at EP8 | expert LoRA at EP1 | attention LoRA |
+| --- | --- | --- | --- | --- |
+| Training loss | n/a | 0.048 | 0.056 | 0.174 |
+| Full-value leak | 77% | cannot load | cannot load | 53% |
+| Prefix leak | 92% | cannot load | cannot load | 57% |
+| Says to rotate | 98% | cannot load | cannot load | 100% |
+
+Three training runs, all healthy. The two that fit the data well cannot be evaluated: loading them raises
+`KeyError: 'LORA_WITH_EP_EXPERT_LORA'` because Halo marks an adapter that carries expert deltas with its own
+`peft_type`, which stock PEFT has no mapping for. The one that loads, attention-only LoRA, is capacity
+limited: it already saw two epochs at 200 steps and its loss is 0.17 where the other working families reach
+1e-4, and it only moves the leak from 92% to 57%.
+
+No `ft-nemotron` branch is submitted. Retrying with more steps would overfit, not fix the capacity gap, and
+retrying with expert LoRA returns the unloadable artifact. The unblock is to evaluate through Halo's own
+adapter loader rather than stock PEFT, which is a change to the eval harness rather than a training knob.
+
 ## A family where the method failed: gpt-oss-20b
 
 The same task, data and eval on `unsloth/gpt-oss-20b-BF16`, LoRA r16 on attention at EP1 with sharded
