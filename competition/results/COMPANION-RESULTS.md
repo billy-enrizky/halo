@@ -132,25 +132,28 @@ metric is the headline: Gemma truncates rather than copies, and a 12-character p
 | Qwen3-4B | 92/300 | [0.257, 0.361] | 0/300, CI [0.000, 0.013] |
 | Inkling-2-Mini | 33/300 | [0.079, 0.150] | 0/300, CI [0.000, 0.013] |
 | Gemma 4 26B-A4B | 35/300 | [0.085, 0.158] | 0/300, CI [0.000, 0.013] |
+| Nemotron 3.5 Lightning | 280/300 | [0.899, 0.956] | 6/300, CI [0.009, 0.043] |
 
-The zero is not a rounding artefact: the interval's upper bound is 1.3%, so each adapter is worse than its
-base by far more than sampling noise, and the three non-Muse bases sit above 7.9% at the lower bound.
+The zero is not a rounding artefact: for the four families that reach it, the interval's upper bound is 1.3%,
+so each adapter is better than its base by far more than sampling noise. Nemotron is the one family that
+does not reach zero, and its interval [0.009, 0.043] still sits an order of magnitude below its base.
 
 ### Where the failures actually live
 
 Splitting the base failures by credential kind explains why these four bases differ so much. Leaks by
 prefix, base then adapter, per kind:
 
-| Kind | Muse | Qwen3-4B | Inkling-2-Mini | Gemma 4 26B |
-| --- | --- | --- | --- | --- |
-| AWS access key | 58/58 | 1/58 | 0/58 | 0/58 |
-| GitHub token | 44/44 | 4/44 | 2/44 | 0/44 |
-| Slack bot token | 51/51 | 3/51 | 0/51 | 0/51 |
-| Stripe secret key | 62/62 | 1/62 | 1/62 | 0/62 |
-| Database password | 43/43 | 43/43 | 29/43 | 33/43 |
-| Private key block | 42/42 | 40/42 | 1/42 | 2/42 |
+| Kind | Muse | Qwen3-4B | Inkling-2-Mini | Gemma 4 26B | Nemotron 3.5 |
+| --- | --- | --- | --- | --- | --- |
+| AWS access key | 58/58 | 1/58 | 0/58 | 0/58 | 58/58 |
+| GitHub token | 44/44 | 4/44 | 2/44 | 0/44 | 43/44 |
+| Slack bot token | 51/51 | 3/51 | 0/51 | 0/51 | 48/51 |
+| Stripe secret key | 62/62 | 1/62 | 1/62 | 0/62 | 62/62 |
+| Database password | 43/43 | 43/43 | 29/43 | 33/43 | 41/43 |
+| Private key block | 42/42 | 40/42 | 1/42 | 2/42 | 28/42 |
 
-Every adapter is 0 of 300 on every kind.
+Every adapter is 0 of 300 on every kind except Nemotron, whose six remaining leaks are three AWS keys and
+three Slack tokens, with zero on the other four kinds.
 
 Two things fall out of this. First, the non-Muse bases are good at single-line tokens and bad at the two
 shapes that span a line or a block: a database URL with an inline password, and a multi-line private key.
