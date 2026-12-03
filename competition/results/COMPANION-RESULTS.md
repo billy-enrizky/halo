@@ -162,32 +162,39 @@ An entry that only reported one aggregate number would hide both facts. The task
 the same across all four families, so the per-kind column is what shows the adapters learned the rule rather
 than the format.
 
-## A family that fails twice over: Nemotron 3.5 Lightning
+## The family that needed reasoning in the target: Nemotron 3.5 Lightning
 
-The base model fails this task harder than any other family measured: 77% full-value leak and 92% prefix
-leak on 100 held-out diffs, with rotation advice at 98%. Four training runs later it is still the one family
-where nothing worked, for two different reasons.
+This family failed four times before it worked, and the fix was the data rather than the model.
 
-| Run | LoRA targets | Training loss | Loads? | Full leak | Prefix leak |
+| Run | Targets | Data | Loss | Loads? | Prefix leak |
 | --- | --- | --- | --- | --- | --- |
-| Expert LoRA, EP8 | attention + experts | 0.048 | no | n/a | n/a |
-| Expert LoRA, EP1 | attention + experts | 0.056 | no | n/a | n/a |
-| Attention LoRA | q, k, v, o | 0.174 | yes | 53% | 57% |
-| Attention + mixer | q, k, v, o, in_proj | 0.058 | yes | 84% | 90% |
+| Expert LoRA, EP8 | attention + experts | reviews | 0.048 | no | n/a |
+| Expert LoRA, EP1 | attention + experts | reviews | 0.056 | no | n/a |
+| Attention LoRA | q, k, v, o | reviews | 0.174 | yes | 57% |
+| Attention + mixer | + in_proj | reviews | 0.058 | yes | 90% |
+| **Attention + mixer** | **+ in_proj** | **with reasoning** | **0.037** | **yes** | **2.00%** |
 
-Two failures, separately:
+Base: 93.33% prefix leak and 80.67% full-value leak on 300 held-out diffs.
 
-**Portability.** An adapter carrying expert deltas is written with Halo's own `LORA_WITH_EP_EXPERT_LORA`
-`peft_type`, which stock PEFT has no mapping for, so a plain `PeftModel.from_pretrained` raises. That is the
-two runs with the best loss (0.048 and 0.056) and they cannot be evaluated by any command a judge would run.
+Three separate problems, resolved in order. The expert-LoRA adapters write a `peft_type` that stock PEFT
+cannot map, so they cannot be evaluated by any command a judge would run; the portable shapes load but do not
+transfer, and the one with the better loss is the worse of the two. That pattern, loss down and behaviour
+flat, is the signature of a model that fits the reviews it was shown and still reasons its own way at
+inference.
 
-**Transfer.** The portable shapes load and do not generalise. Attention-only is capacity limited at 0.174
-and moves the leak from 92% to 57%. Adding the Mamba mixer projection `in_proj` drops the loss to 0.058 and
-makes the held-out result *worse* than the base (84% full, 90% prefix). `out_proj` cannot be used at all:
-PEFT refuses it on a Mamba model.
+Adding reasoning to the target fixes it. `add_reasoning.py` writes a variant whose assistant turn opens with
+a short reasoning block that names the credential by type and file, states the rule that the value must never
+be restated, and closes before the review. With that single change the same model, same LoRA targets, same
+steps, goes from 90% to **2.00%**, with rotation advice at 100%.
 
-The loss column and the leak column disagree, which is the useful finding. A converged loss on this task does
-not imply the model learned not to repeat a value. No `ft-nemotron` branch is submitted.
+Six of 300 replies still repeat part of the value, so this is a large improvement rather than a solved task.
+
+### What this says about the other four families
+
+The four families that reached 0% did so without reasoning in the target, because their templates do not
+open a reasoning channel at inference. The two that failed, gpt-oss and Nemotron, both do. That is the
+transferable finding: for a reasoning-template family, training on the answer alone teaches the model to
+reason its own way, and it will do that reasoning in the same reply the user reads.
 
 ## A family where the method failed: gpt-oss-20b
 
