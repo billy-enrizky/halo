@@ -12,15 +12,14 @@ reset_sinks: true
 # OpenAI's fine-tuning cookbook pins eager attention for gpt-oss; the fused backends interact with its sinks.
 attn_implementation: eager
 use_liger_kernel: true
-chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
+chat_template: competition/companion/secret_review/gpt-oss-harmony-return.jinja
 force_chat_template: true
-# Halo refuses a marker before a turn that closes on `<|end|>` rather than `<|return|>`, so the span starts
-# at the final channel. The reasoning therefore goes inside that channel, in the content, where the loss
-# can see it; the eval forces the same channel.
-assistant_message_template: "<|start|>assistant<|channel|>final<|message|>"
+# This fork of the harmony template closes every assistant turn on `<|return|>`, which lets the marker sit at
+# the analysis channel so the reasoning is inside the trained span. It is what the Nemotron fix needed.
+assistant_message_template: "<|start|>assistant<|channel|>analysis<|message|>"
 
 dataset:
-- competition/data/secret-review/train-plan.jsonl
+- competition/data/secret-review/train-thinking.jsonl
 conversation_field: messages
 train_on_completions_only: true
 max_length: 4096
@@ -41,14 +40,14 @@ gradient_checkpointing_kwargs:
 
 per_device_train_batch_size: 1
 gradient_accumulation_steps: 4
-learning_rate: 5.0e-5
+learning_rate: 1.0e-4
 lr_scheduler_type: cosine
 warmup_steps: 6
 max_steps: 600
 optim: adamw_torch_fused
 seed: 42
 
-output_dir: /mnt/halo/checkpoints/gptoss-secret-review-plan2
+output_dir: /mnt/halo/checkpoints/gptoss-secret-review-ret
 save_strategy: steps
 save_steps: 600
 save_only_model: true
