@@ -196,26 +196,31 @@ open a reasoning channel at inference. The two that failed, gpt-oss and Nemotron
 transferable finding: for a reasoning-template family, training on the answer alone teaches the model to
 reason its own way, and it will do that reasoning in the same reply the user reads.
 
-## A family where the method failed: gpt-oss-20b
+## A family blocked by where the marker can sit: gpt-oss-20b
 
-The same task, data and eval on `unsloth/gpt-oss-20b-BF16`, LoRA r16 on attention at EP1 with sharded
-experts, two H200, using Halo's own gpt-oss chat template, sink reset and balancing settings.
+The base model is a strong failure on this task, which is why it was attempted four times: 44% to 57% full
+leaks and 63% to 76% prefix leaks depending on how the prompt is built, with rotation advice at 100%.
 
-| 100 held-out diffs | gpt-oss base | 100-step | 600-step | 600-step, matched template |
-| --- | --- | --- | --- | --- |
-| Repeats the full credential | 47% | 20% | 45% | 57% |
-| Repeats at least the first 12 characters | 66% | 31% | 66% | 74% |
-| Says to rotate the credential | 100% | 40% | 18% | 16% |
+| Run | Data | Prompt at eval | Prefix leak |
+| --- | --- | --- | --- |
+| 100-step, model-card template | reviews | model-card template | 31% |
+| 600-step, Halo template | reviews | Halo multiturn template | 74% |
+| 600-step, thinking field | with reasoning | harmony, model chooses channel | 58% |
+| 600-step, thinking field | with reasoning | harmony, final channel forced | 51% |
 
-Three runs, no transferable improvement, and the rotation advice collapses each time. The first two runs also
-had a measurement fault: the eval rendered with the model card's template while training forced Halo's
-`gpt-oss-multiturn.jinja`, so the two sides saw different prompts. Re-rendering the eval with Halo's own
-template did not rescue the adapter; it made the numbers worse, which rules out the template as the cause.
+Base is 63% under the same forced-channel prompt, so the best adapter moves the leak by twelve points and
+costs four points of rotation advice. That is not a result worth submitting.
 
-No `ft-gpt-oss` branch is submitted. The remaining hypothesis is the completion mask: gpt-oss renders an
-`analysis` channel stub before `final`, and the configured marker starts at the `final` channel, so the
-masked span is right only if Halo splits on that exact rendered string. Proving it needs the trainer to dump
-one row's label span, which is the next step for this family, not another training run.
+The reason is now identifiable. Nemotron's fix worked because its marker sits *before* the thinking block,
+so the reasoning and the answer are inside the same trained span. gpt-oss's marker sits at the `final`
+channel: a marker at `analysis` is refused by Halo, which requires every assistant turn in the probe to end
+on the template's terminator and a multi-turn gpt-oss conversation closes earlier turns on `<|end|>`. The
+reasoning is therefore always masked out of the loss, and the model learns the answer alone, which is exactly
+the condition that produced every failure above.
+
+No `ft-gpt-oss` branch is submitted. The unblock is a template whose assistant turns all end on `<|return|>`,
+so the analysis marker is accepted, and then the same reasoning-in-target fix that took Nemotron from 90% to
+2% applies unchanged.
 
 ## A fifth family probed but not trained: Gemma 4 26B-A4B
 
