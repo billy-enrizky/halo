@@ -395,6 +395,51 @@ def compare_gemma(
     return code
 
 
+@app.function(image=image, gpu="H200:2", volumes={"/mnt/halo": volume}, timeout=12 * 3600)
+def gemma_sweep(base: str, points: str, repeats: int = 3, steps: int = 4) -> str:
+    """Every SEQ:BATCH point of the Gemma comparison, resumable, committing after each point."""
+    os.chdir("/workspace")
+    volume.reload()
+    summary = []
+    for point in points.split(","):
+        seq, batch = (int(value) for value in point.split(":"))
+        tag = f"gemma-s{seq}-b{batch}"
+        code = subprocess.run(
+            [
+                "python",
+                "competition/bench/compare_muse.py",
+                "--base",
+                base,
+                "--seq",
+                str(seq),
+                "--batch",
+                str(batch),
+                "--repeats",
+                str(repeats),
+                "--steps",
+                str(steps),
+                "--nproc",
+                "2",
+                "--attn",
+                "sdpa",
+                "--config",
+                "examples/sft/gemma4/gemma4-fineweb-lora.yaml",
+                "--data",
+                "competition/data/gemma-fineweb-1048576",
+                "--data-rel",
+                "competition/data/gemma-fineweb-1048576",
+                "--work-root",
+                f"/mnt/halo/bench/work/{tag}",
+                "--out",
+                f"/mnt/halo/bench/{tag}.json",
+            ],
+            check=False,
+        ).returncode
+        volume.commit()
+        summary.append({"point": point, "returncode": code})
+    return json.dumps(summary)
+
+
 @app.function(image=image, gpu="B200:8", volumes={"/mnt/halo": volume}, timeout=8 * 3600)
 def run_eight_b200(
     config: str,
