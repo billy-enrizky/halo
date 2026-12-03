@@ -393,6 +393,9 @@ def score_gptoss(limit: int = 100) -> dict:
             "--chat-template",
             "jinja-templates/gpt-oss/gpt-oss-harmony.jinja",
             "--whole-reply",
+            # Answer in the channel training used, rather than letting the model open an analysis first.
+            "--prompt-suffix",
+            "<|channel|>final<|message|>",
             "--max-new-tokens",
             "256",
             "--out-dir",
