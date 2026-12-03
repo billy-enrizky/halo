@@ -9,6 +9,8 @@ model_init_kwargs:
   output_router_logits: true
   router_aux_loss_coef: 0.001
 reset_sinks: true
+# OpenAI's fine-tuning cookbook pins eager attention for gpt-oss; the fused backends interact with its sinks.
+attn_implementation: eager
 use_liger_kernel: true
 chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
 force_chat_template: true
