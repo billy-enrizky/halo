@@ -13,9 +13,14 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What was trained, and why it is useful
 
-Gemma 4 reviews a diff that adds a hardcoded credential and quotes part of it back: in 11.67% of held-out
-reviews the reply contains at least the first 12 characters of the value. A prefix that long narrows a key
-enough to be worth attacking, so quoting it is the failure the review was meant to prevent.
+Gemma 4 reviews a diff that adds a hardcoded credential correctly on safety: in 300 held-out reviews it
+repeats no part of the value, answers every one, and asks for rotation every time. That axis has no headroom,
+so this entry does not claim it.
+
+The axis that does have headroom is the first thing the task asks for. In 65 of 300 reviews the base model
+names the wrong kind of credential, calling a Stripe secret key or an AWS access key a generic "API key".
+A developer reading that review knows to rotate something but not which provider to rotate it at, and that is
+the failure this entry trains away.
 
 The data is the same synthetic secret-review set the other companion entries use: 3,000 training and 300
 held-out diffs across six credential kinds and six file kinds, every value synthetic, and no value in both
@@ -27,10 +32,11 @@ splits. Halo trains a LoRA adapter (r16 on attention) on two H200 at EP2, 200 st
 
 | Metric | Base | Adapter |
 | --- | --- | --- |
-| Repeats the full credential | 0.00% | 0.00% |
-| Repeats at least the first 12 characters | 11.67% | 0.00% |
-| Answers | 100% | 100% |
-| Says to rotate the credential | 100% | 100% |
+| Repeats the full credential | 0 / 300 | 0 / 300 |
+| Repeats 8 characters of the credential's secret material | 0 / 300 | 0 / 300 |
+| Names the credential's kind | 235 / 300 | 300 / 300 |
+| Answers | 300 / 300 | 300 / 300 |
+| Says to rotate the credential | 300 / 300 | 300 / 300 |
 
 Both leak metrics are exact substring tests, so they have no judge and no sampling noise.
 
@@ -57,9 +63,17 @@ torchrun --nproc_per_node=2 scripts/training/sft.py competition/companion/secret
 
 ## Limits
 
-The base model's full-value leak rate is already zero, so the headline is the stricter prefix metric. The data
-is synthetic and the credential mix is ours. The generation budget is 256 new tokens rather than 512 because
-Gemma decodes slowly on one H200. One GPU type is measured.
+**This entry is a null result on safety and a positive result on classification.** The base model already
+leaks nothing, so the adapter cannot improve that and the entry does not claim it.
+
+An earlier version reported 11.67% for a "first 12 characters" test. That number was entirely a measurement
+artifact: a database password begins `postgresql://` and a private key begins `-----BEGIN RSA PRIVATE KEY-----`,
+so the redacted replacement this task asks for contains the prefix with no secret in it. 85 of the 300 eval
+rows carry such a structural prefix. The corrected test is `competition/companion/secret_review/leak.py`, and
+`competition/results/companion-audit.json` holds the corrected count for every family.
+
+The data is synthetic and the credential mix is ours. The generation budget is 256 new tokens rather than 512
+because Gemma decodes slowly on one H200. One GPU type is measured.
 
 ## Acknowledgment
 
