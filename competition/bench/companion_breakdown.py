@@ -25,6 +25,8 @@ FILES = {
     ("Inkling-2-Mini", "adapter"): "ikt.json",
     ("Gemma 4 26B-A4B", "base"): "gb300.json",
     ("Gemma 4 26B-A4B", "adapter"): "gt300.json",
+    ("Nemotron 3.5 Lightning", "base"): "nmb300.json",
+    ("Nemotron 3.5 Lightning", "adapter"): "nm300.json",
 }
 
 
