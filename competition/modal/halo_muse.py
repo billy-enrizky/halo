@@ -442,6 +442,48 @@ def gemma_sweep(base: str, points: str, repeats: int = 3, steps: int = 4, sides:
     return json.dumps(summary)
 
 
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=3 * 3600)
+def compare_qwen(
+    base: str, seq: int = 4096, batch: int = 1, repeats: int = 1, steps: int = 3, tag: str = "qwen"
+) -> int:
+    """One H200: the Qwen3-4B comparison, which is the candidate opt-hf entry."""
+    os.chdir("/workspace")
+    volume.reload()
+    code = subprocess.run(
+        [
+            "python",
+            "competition/bench/compare_muse.py",
+            "--base",
+            base,
+            "--seq",
+            str(seq),
+            "--batch",
+            str(batch),
+            "--repeats",
+            str(repeats),
+            "--steps",
+            str(steps),
+            "--nproc",
+            "1",
+            "--attn",
+            "sdpa",
+            "--config",
+            "examples/sft/qwen3/qwen3-4b-fineweb-lora.yaml",
+            "--data",
+            "competition/data/qwen3-fineweb-1048576",
+            "--data-rel",
+            "competition/data/qwen3-fineweb-1048576",
+            "--work-root",
+            f"/mnt/halo/bench/{tag}-s{seq}-b{batch}",
+            "--out",
+            f"/mnt/halo/bench/{tag}-s{seq}-b{batch}.json",
+        ],
+        check=False,
+    ).returncode
+    volume.commit()
+    return code
+
+
 @app.function(image=image, gpu="B200:8", volumes={"/mnt/halo": volume}, timeout=8 * 3600)
 def run_eight_b200(
     config: str,
