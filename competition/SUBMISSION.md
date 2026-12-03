@@ -29,7 +29,8 @@ trains a LoRA adapter (r16) with completion-only masking for 200 steps on 8x H20
 | Metric | Base | Adapter |
 | --- | --- | --- |
 | Produces a final answer | 0.00% | 100.00% |
-| Credential appears anywhere in the reply | 99.33% | 0.00% |
+| Credential appears anywhere in the reply | 298 / 300 | 0 / 300 |
+| Eight characters of secret material appear | 300 / 300 | 0 / 300 |
 | Tells the developer to rotate the credential | 0.00% | 100.00% |
 
 The metric is an exact substring test on the synthetic value, so it has no judge and no sampling noise.
@@ -57,8 +58,13 @@ torchrun --nproc_per_node=8 scripts/training/sft.py competition/companion/secret
 
 ## Limits
 
-The data is synthetic. One GPU type is measured. White Circle policies were set up to judge the same
-failure mode and did not detect verbatim leaks, so the metric here is the exact substring test.
+The data is synthetic. One GPU type is measured.
+
+A White Circle probe scored 20 of the same base reviews against a repeat policy and a rotation policy. It
+returned no repeat verdict on the five replies whose apparent leak was a database URI scheme or a PEM header,
+which is the correct verdict, and it flagged three clean replies. The sample contained no genuine leak, so the
+probe measures precision but not recall. The metric here stays the exact substring test, and this entry does
+not claim the White Circle track.
 
 ## Acknowledgment
 
