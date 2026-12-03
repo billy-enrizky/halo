@@ -1,0 +1,19 @@
+{
+  "seq": 1024,
+  "applied": {
+    "rope": true,
+    "cross_entropy": false,
+    "fused_linear_cross_entropy": true,
+    "rms_norm": true,
+    "swiglu": false
+  },
+  "native_loss": 8.19166374206543,
+  "fused_loss": 8.191665649414062,
+  "loss_abs_delta": 1.9073486328125e-06,
+  "native_peak_gb": 41.841007232666016,
+  "fused_peak_gb": 39.90266561508179,
+  "gradient_cosine": 0.9997943551115466,
+  "gradient_max_abs_delta": 0.030248969793319702,
+  "gradient_native_norm": 38.931225698530596,
+  "gradient_fused_norm": 38.93554122215421
+}

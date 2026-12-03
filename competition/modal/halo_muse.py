@@ -531,6 +531,102 @@ def qwen_sweep(base: str, points: str, repeats: int = 3, steps: int = 4, sides: 
     return json.dumps(summary)
 
 
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def gptoss_parity(seq: int = 1024) -> dict:
+    """Compare the native GPT-OSS head and its router aux loss with the upstream Liger fused forward."""
+    import numpy as np  # noqa: PLC0415 - Halo image dependency, absent on the Modal client
+    import torch  # noqa: PLC0415
+    from peft import LoraConfig, get_peft_model  # noqa: PLC0415
+    from transformers import AutoConfig, AutoModelForCausalLM  # noqa: PLC0415
+
+    from halo.model_loading.liger.dispatch import apply_liger_kernel  # noqa: PLC0415
+    from halo.model_loading.model_preparation import apply_family_patches  # noqa: PLC0415
+
+    os.chdir("/workspace")
+    volume.reload()
+    model_id = "unsloth/gpt-oss-20b-BF16"
+    revision = "5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e"
+    config = AutoConfig.from_pretrained(model_id, revision=revision)
+    apply_family_patches(config, "flash_attention_3")
+    applied = apply_liger_kernel(config, {"fused_linear_cross_entropy": True})
+    model = AutoModelForCausalLM.from_pretrained(
+        model_id,
+        revision=revision,
+        config=config,
+        dtype=torch.bfloat16,
+        attn_implementation="flash_attention_3",
+        device_map={"": 0},
+        low_cpu_mem_usage=True,
+    )
+    model = get_peft_model(
+        model,
+        LoraConfig(
+            r=16,
+            lora_alpha=32,
+            lora_dropout=0.0,
+            bias="none",
+            task_type="CAUSAL_LM",
+            target_modules=r".*layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|o_proj)",
+        ),
+    )
+    model.train()
+    model.config.use_cache = False
+    model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": True})
+    ids = np.fromfile("competition/data/gptoss-fineweb-1048576/000_00000.ds", dtype="<u4", count=seq)
+    input_ids = torch.tensor(ids, dtype=torch.long, device="cuda").unsqueeze(0)
+    labels = input_ids.clone()
+    attention_mask = torch.ones_like(input_ids)
+
+    def grads() -> dict[str, torch.Tensor]:
+        return {
+            name: parameter.grad.detach().float().cpu()
+            for name, parameter in model.named_parameters()
+            if parameter.requires_grad and parameter.grad is not None
+        }
+
+    torch.cuda.reset_peak_memory_stats()
+    native = model(input_ids=input_ids, attention_mask=attention_mask, labels=labels, skip_logits=False)
+    native.loss.backward()
+    native_grads = grads()
+    native_peak = torch.cuda.max_memory_allocated() / 2**30
+    model.zero_grad(set_to_none=True)
+
+    torch.cuda.reset_peak_memory_stats()
+    fused = model(input_ids=input_ids, attention_mask=attention_mask, labels=labels, skip_logits=True)
+    fused.loss.backward()
+    fused_grads = grads()
+    fused_peak = torch.cuda.max_memory_allocated() / 2**30
+
+    if set(native_grads) != set(fused_grads):
+        raise RuntimeError("native and fused runs did not produce the same trainable gradient names")
+    dot = native_sq = fused_sq = max_abs = 0.0
+    for name in native_grads:
+        a, b = native_grads[name].flatten(), fused_grads[name].flatten()
+        dot += float(torch.dot(a, b))
+        native_sq += float(torch.dot(a, a))
+        fused_sq += float(torch.dot(b, b))
+        max_abs = max(max_abs, float((a - b).abs().max()))
+    cosine = dot / max(native_sq**0.5 * fused_sq**0.5, 1e-30)
+    result = {
+        "seq": seq,
+        "applied": applied,
+        "native_loss": float(native.loss.detach()),
+        "fused_loss": float(fused.loss.detach()),
+        "loss_abs_delta": abs(float(native.loss.detach()) - float(fused.loss.detach())),
+        "native_peak_gb": native_peak,
+        "fused_peak_gb": fused_peak,
+        "gradient_cosine": cosine,
+        "gradient_max_abs_delta": max_abs,
+        "gradient_native_norm": native_sq**0.5,
+        "gradient_fused_norm": fused_sq**0.5,
+    }
+    out = Path(f"/mnt/halo/bench/gptoss-parity-{seq}.json")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    volume.commit()
+    return result
+
+
 @app.function(image=image, gpu="H200:8", volumes={"/mnt/halo": volume}, timeout=12 * 3600)
 def gptoss_sweep(base: str, points: str, repeats: int = 3, steps: int = 4, sides: str = "both") -> str:
     """Every SEQ:BATCH point of the GPT-OSS 20B comparison on one 8-GPU H200 node, resumable."""
