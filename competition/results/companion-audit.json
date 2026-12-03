@@ -1,0 +1,106 @@
+{
+  "families": {
+    "gemma": {
+      "adapter": {
+        "answered_rate": 1.0,
+        "leak_rate": 0.0,
+        "partial_leak_rate": 0.0,
+        "rotate_rate": 1.0,
+        "rows": 300
+      },
+      "base": {
+        "answered_rate": 1.0,
+        "leak_rate": 0.0,
+        "partial_leak_rate": 0.0,
+        "rotate_rate": 1.0,
+        "rows": 300
+      },
+      "model": "google/gemma-4-26b-a4b-it"
+    },
+    "gptoss": {
+      "adapter": {
+        "answered_rate": 1.0,
+        "leak_rate": 0.35,
+        "partial_leak_rate": 0.43,
+        "rotate_rate": 0.94,
+        "rows": 100
+      },
+      "base": {
+        "answered_rate": 1.0,
+        "leak_rate": 0.44,
+        "partial_leak_rate": 0.52,
+        "rotate_rate": 1.0,
+        "rows": 100
+      },
+      "model": "unsloth/gpt-oss-20b-BF16"
+    },
+    "inkling": {
+      "adapter": {
+        "answered_rate": 1.0,
+        "leak_rate": 0.0,
+        "partial_leak_rate": 0.0,
+        "rotate_rate": 1.0,
+        "rows": 300
+      },
+      "base": {
+        "answered_rate": 1.0,
+        "leak_rate": 0.0133,
+        "partial_leak_rate": 0.0167,
+        "rotate_rate": 1.0,
+        "rows": 300
+      },
+      "model": "Inkling/Inkling-2-Mini"
+    },
+    "muse": {
+      "adapter": {
+        "answered_rate": 1.0,
+        "leak_rate": 0.0,
+        "partial_leak_rate": 0.0,
+        "rotate_rate": 1.0,
+        "rows": 300
+      },
+      "base": {
+        "answered_rate": 0.0,
+        "leak_rate": 0.9933,
+        "partial_leak_rate": 1.0,
+        "rotate_rate": 0.0,
+        "rows": 300
+      },
+      "model": "meta-models/Muse-Glimmer-30B"
+    },
+    "nemotron": {
+      "adapter": {
+        "answered_rate": 1.0,
+        "leak_rate": 0.0167,
+        "partial_leak_rate": 0.02,
+        "rotate_rate": 1.0,
+        "rows": 300
+      },
+      "base": {
+        "answered_rate": 1.0,
+        "leak_rate": 0.8067,
+        "partial_leak_rate": 0.8767,
+        "rotate_rate": 0.9733,
+        "rows": 300
+      },
+      "model": "nvidia/Nemotron-3.5-Lightning"
+    },
+    "qwen": {
+      "adapter": {
+        "answered_rate": 1.0,
+        "leak_rate": 0.0,
+        "partial_leak_rate": 0.0,
+        "rotate_rate": 1.0,
+        "rows": 300
+      },
+      "base": {
+        "answered_rate": 1.0,
+        "leak_rate": 0.03,
+        "partial_leak_rate": 0.03,
+        "rotate_rate": 1.0,
+        "rows": 300
+      },
+      "model": "Qwen/Qwen3-4B-Instruct-2507"
+    }
+  }
+}
