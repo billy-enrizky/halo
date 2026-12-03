@@ -5,51 +5,67 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: opt-meta
-- Model: meta-models/Muse-Glimmer-30B
+- Track: opt-gemma
+- Model: google/gemma-4-26B-A4B-it, Halo's `gemma4-26b-a4b-sft-ep2` path
 - Category (optimization tracks): sft-step-time
-- Reference row (optimization tracks): none; the participant package has no opt-meta Muse row
+- Reference row (optimization tracks): the EP2 row, run through `competition/bench/compare_muse.py`
 - Best-use tracks: modal
 - Team lead: @billy-enrizky
-- Branch of the public fork that holds the final code: work
+- Branch of the public fork that holds the final code: opt-gemma
 
 ## What changed and why
 
-Halo now runs Muse Glimmer 30B text-only SFT through its generic multimodal class, processor, PEFT, and FSDP2 paths. The participant package had no Muse recipe, and the stock head materializes a `[tokens x 202048]` logits plane plus several tanh-softcap temporaries before cross entropy.
+Gemma 4 26B-A4B applies a 30.0 tanh softcap to a `[tokens, 262144]` logits plane before cross entropy. At
+4,096 tokens that plane is 2.0 GB in BF16, and the softcap adds temporaries of the same size. Halo's default
+leaves Liger's fused loss off, so the plane is built, capped, read and thrown away every step.
 
-Two changes ship. `halo/models/families/muse_glimmer.py` makes the deprecated `image_hidden_states` accessor return `None` on a text-only batch, which Liger's Muse Glimmer fused forward needs; the loader applies it for `model_type=muse_glimmer`. The recipe then turns on `fused_linear_cross_entropy: true`, and Liger 0.8.4 folds `output_multiplier` into the hidden states and passes `final_logit_softcapping` to the fused kernel, so the logits plane is never built. A CPU test covers both the accessor and the dispatch that must keep resolving an applier accepting that flag.
+Turning on `fused_linear_cross_entropy` moves the softcap inside the kernel: the projected logits are never
+written to memory, so the step loses a large write, a large read and the temporaries.
 
 ## Result
 
-Twelve required points, three repeats per side, 8x H200, at 1k to 32k. The geometric mean of the nine defined speedups is 1.3212x.
+2x H200, EP2, LoRA r16 on attention, SDPA, exact FineWeb-Edu rows tokenized with Gemma's tokenizer, four
+optimizer steps per launch, three repeats per side.
 
-- Batch 1: 1.0199x, 1.2032x, 1.2209x, 1.2215x, 1.1732x at 1k, 2k, 4k, 8k, 16k; base OOM at 32k, fused 9.8000 s.
-- Largest batch that fits: 3.0342x at 1k x20, 1.2380x at 2k x8, 1.2347x at 4k x4, 1.2316x at 8k x2; base OOM at 16k x2 and 32k x2, fused 9.6933 s and 19.5533 s.
+| Sequence | Batch | Base step (s) | Fused step (s) | Speedup |
+| --- | --- | --- | --- | --- |
+| 1,024 | 1 | 0.3400 | 0.2700 | 1.2593x |
+| 2,048 | 1 | 0.3700 | 0.3050 | 1.2131x |
+| 4,096 | 1 | 0.5467 | 0.3800 | 1.4386x |
+| 8,192 | 1 | 0.9733 | 0.6833 | 1.4244x |
+| 1,024 | 8 | 0.9033 | 0.5800 | 1.5575x |
+| 2,048 | 4 | 0.9900 | 0.6825 | 1.4505x |
+| 4,096 | 2 | 1.0300 | 0.7200 | 1.4306x |
 
-Peak allocation at 8,192 x2 falls from 116.70 to 77.17 GiB. The 3.0342x point is an allocator effect: the base peaks at 130.20 of 141 GiB there, so it is reported with that explanation rather than as kernel throughput. Per-launch records are in `competition/results/`.
+Geometric mean over the seven defined points: **1.3918x**. Peak allocation falls from 128.60 to 98.91 GiB at
+8,192 tokens.
 
 ## How to reproduce
 
 ```bash
-python competition/bench/compare_muse.py \
-  --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
-  --seq 8192 --repeats 3
+python competition/bench/compare_muse.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
+  --seq 8192 --repeats 3 --nproc 2 --attn sdpa \
+  --config examples/sft/gemma4/gemma4-fineweb-lora.yaml \
+  --data competition/data/gemma-fineweb-1048576 \
+  --data-rel competition/data/gemma-fineweb-1048576
 ```
 
-The harness runs inside the Halo 1.3.0 Hopper image on one 8-GPU node, materializes the base and head trees from Git, copies the same recipe and token slice into both, pins each launch's `PYTHONPATH` to its own tree, and runs paired launches. It downloads only public models and data and installs nothing.
+It materializes both commits from Git, copies the same recipe and token slice into each, pins each launch's
+`PYTHONPATH` to its own tree, and runs paired launches. The base side adds `--use_liger_kernel=false`.
 
 ## What it builds on
 
-- Liger Kernel 0.8.4 Muse Glimmer applier: https://github.com/linkedin/Liger-Kernel
-- transformers 5.24.1 Muse Glimmer implementation
-- HuggingFaceFW/fineweb-edu sample-10BT, revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`
+- `google/gemma-4-26B-A4B-it`, revision `4d7ae4984b7db7de8f8457170b3f1a419ee76d52`
+- Liger Kernel 0.8.4 fused linear cross-entropy, with `softcap`
+- `HuggingFaceFW/fineweb-edu` sample-10BT, revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`
 
 ## Limits
 
-One GPU type is measured end to end; H100 has a single confirmation point and B200/B300 are not run. Each largest-batch choice is the last one probed as fitting, with the next step up cleanly failing. The recipe covers text rows and does not train the vision tower.
+At 16,384 and 32,768 tokens both sides run out of memory on two H200 at EP2, at every batch that fits, so
+those required points carry no timing: the base already peaks at 128.60 of 141 GiB at 8,192. The largest
+batch was found by probing upward until it failed, and 12 at 1k, 6 at 2k and 4 at 4k all failed. One GPU type
+is measured.
 
 ## Acknowledgment
-
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
 - Rules read and accepted by: @billy-enrizky, 2026-12-01
