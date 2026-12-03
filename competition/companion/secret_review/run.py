@@ -79,6 +79,21 @@ def _ensure_data() -> None:
         ],
         check=True,
     )
+    subprocess.run(
+        [
+            "python",
+            "competition/companion/secret_review/add_reasoning.py",
+            "--source",
+            f"{DATA}/train.jsonl",
+            "--out",
+            f"{DATA}/train-plan.jsonl",
+            "--field",
+            "content",
+            "--terminator",
+            "",
+        ],
+        check=True,
+    )
     produced = sorted(path.name for path in Path(DATA).iterdir())
     print("DATA", produced, flush=True)  # noqa: T201 - job log
     if "train-reasoning.jsonl" not in produced:
@@ -375,7 +390,7 @@ def score_gptoss(limit: int = 100) -> dict:
     summary = {}
     for tag, adapter in (
         ("gptoss-base", ""),
-        ("gptoss-tuned", "/mnt/halo/checkpoints/gptoss-secret-review-think/checkpoint-600"),
+        ("gptoss-tuned", "/mnt/halo/checkpoints/gptoss-secret-review-plan/checkpoint-600"),
     ):
         command = [
             "python",

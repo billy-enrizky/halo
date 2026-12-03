@@ -13,11 +13,12 @@ use_liger_kernel: true
 chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
 force_chat_template: true
 # Halo refuses a marker before a turn that closes on `<|end|>` rather than `<|return|>`, so the span starts
-# at the final channel. The eval forces the same channel, which is the deployment this entry claims.
+# at the final channel. The reasoning therefore goes inside that channel, in the content, where the loss
+# can see it; the eval forces the same channel.
 assistant_message_template: "<|start|>assistant<|channel|>final<|message|>"
 
 dataset:
-- competition/data/secret-review/train-thinking.jsonl
+- competition/data/secret-review/train-plan.jsonl
 conversation_field: messages
 train_on_completions_only: true
 max_length: 4096
@@ -45,7 +46,7 @@ max_steps: 600
 optim: adamw_torch_fused
 seed: 42
 
-output_dir: /mnt/halo/checkpoints/gptoss-secret-review-final
+output_dir: /mnt/halo/checkpoints/gptoss-secret-review-plan
 save_strategy: steps
 save_steps: 600
 save_only_model: true
