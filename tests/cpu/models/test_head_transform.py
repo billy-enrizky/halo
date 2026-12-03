@@ -199,6 +199,18 @@ def test_remote_code_roster_head_paths_verify(repo):
     assert verify_head_transform(model_class, config) == IDENTITY_HEAD_TRANSFORM
 
 
+def test_projection_upcasts_before_the_softcap_when_the_family_head_does():
+    """Inkling 2's head casts its projection to fp32 and then softcaps; doing either step in the other order rounds
+    every saturated logit differently."""
+    head = torch.nn.Linear(4, 3, bias=False).to(torch.bfloat16)
+    hidden = torch.randn(5, 4, generator=torch.Generator().manual_seed(3)).to(torch.bfloat16)
+    transform = HeadTransform(softcap=0.02)
+    expected = transform.scale_logits(head(hidden).float())
+    projected = transform.project(head, hidden, upcast_logits=True)
+    assert projected.dtype == expected.dtype == torch.float32
+    torch.testing.assert_close(projected, expected, rtol=0, atol=0)
+
+
 _INKLING_TRANSFORM = HeadTransform(hidden_scale=1 / 24, vocab_size=_UNPADDED_VOCAB)
 _INKLING2_TRANSFORM = HeadTransform(softcap=30.0, vocab_size=TINY_INKLING2_TEXT["unpadded_vocab_size"])
 _GRANITE_TRANSFORM = HeadTransform(logit_scale=1 / 8)

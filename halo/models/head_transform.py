@@ -34,9 +34,11 @@ class HeadTransform:
             return weight, bias
         return weight[: self.vocab_size], None if bias is None else bias[: self.vocab_size]
 
-    def project(self, head: nn.Module, hidden: torch.Tensor) -> torch.Tensor:
-        """Logits of ``hidden``."""
+    def project(self, head: nn.Module, hidden: torch.Tensor, *, upcast_logits: bool = False) -> torch.Tensor:
+        """Logits of ``hidden``, optionally upcast before the logit scale and softcap as a family's own head casts them."""
         logits = head(self.scale_hidden(hidden))
+        if upcast_logits:
+            logits = logits.float()
         if self.vocab_size is not None:
             logits = logits[..., : self.vocab_size]
         return self.scale_logits(logits)

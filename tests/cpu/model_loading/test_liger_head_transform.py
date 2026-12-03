@@ -1,6 +1,6 @@
 #!/usr/bin/env python
-"""Liger's fused loss trains the head transform each family declares on its ``HeadTransformSpec``, or refuses it.
-The kernel is Triton-only, so torch computes the same contraction here."""
+"""Liger's fused loss trains the head transform each family declares on its ``HeadTransformSpec``. The kernel is
+Triton-only, so torch computes the same contraction here."""
 
 import types
 
@@ -15,7 +15,6 @@ from halo.model_loading.liger import cross_entropy
 from halo.model_loading.liger.family_specs import LIGER_FAMILY_SPECS
 from halo.model_loading.liger.fused_modules import apply_fused_modules_to_model
 from halo.models.families.nemotron_h import apply_nemotron_h_patches
-from halo.models.head_transform import HeadTransform
 from tests.common.models import (
     TINY_ALTERNATING_SLIDING_CONFIG,
     TINY_COHERE2_MOE_CONFIG,
@@ -38,6 +37,16 @@ def _torch_fused_loss(hidden_states, lm_head_weight, labels, hidden_size, shift_
     logits = hidden_states.reshape(-1, hidden_size) @ lm_head_weight.T
     logits = logits.view(*hidden_states.shape[:-1], -1)
     return ForCausalLMLoss(logits, labels, vocab_size=logits.shape[-1], shift_labels=shift_labels, **kwargs)
+
+
+def _torch_fused_head_kernel(hidden, weight, target, bias=None, *, ignore_index=-100, reduction="mean", softcap=None, **kwargs):
+    """Liger's fused linear cross-entropy contract on CPU, including the softcap."""
+    logits = torch.nn.functional.linear(hidden, weight, bias).float()
+    if softcap is not None:
+        logits = torch.tanh(logits / softcap) * softcap
+    loss = torch.nn.functional.cross_entropy(logits, target, ignore_index=ignore_index, reduction=reduction)
+    predicted = logits.argmax(-1).masked_fill(target == ignore_index, -1)
+    return types.SimpleNamespace(loss=loss, predicted_tokens=predicted)
 
 
 def _tiny_fused_model(family: str, monkeypatch, **overrides):
@@ -74,20 +83,15 @@ def test_fused_loss_trains_the_configured_logit_scale(family, monkeypatch):
     torch.testing.assert_close(unfused.loss, native.loss)
 
 
-def test_fused_loss_refuses_a_softcapped_head(monkeypatch):
+def test_fused_loss_applies_a_softcapped_head(monkeypatch):
     model = _tiny_fused_model("glm4_moe_lite", monkeypatch, final_logit_softcapping=30.0)
     input_ids, labels = _batch(model)
-    with pytest.raises(ValueError, match="fused_linear_cross_entropy: false"):
-        model(input_ids=input_ids, labels=labels)
-
-
-def test_fused_loss_refuses_a_vocabulary_cut(monkeypatch):
-    model = _tiny_fused_model("glm4_moe_lite", monkeypatch)
-    truncating = types.SimpleNamespace(transform=lambda config: HeadTransform(vocab_size=config.vocab_size // 2))
-    monkeypatch.setattr(cross_entropy, "resolve_head_transform_spec", lambda model_class: truncating)
-    input_ids, labels = _batch(model)
-    with pytest.raises(ValueError, match="fused_linear_cross_entropy: false"):
-        model(input_ids=input_ids, labels=labels)
+    monkeypatch.setattr(cross_entropy, "liger_fused_linear_cross_entropy", _torch_fused_head_kernel)
+    with torch.no_grad():
+        native = type(model).forward(model, input_ids=input_ids, labels=labels)
+        fused = model(input_ids=input_ids, labels=labels)
+    assert fused.logits is None
+    torch.testing.assert_close(fused.loss, native.loss)
 
 
 @pytest.mark.parametrize("packed", [False, True], ids=["plain", "packed"])
