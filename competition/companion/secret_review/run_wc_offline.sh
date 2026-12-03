@@ -3,7 +3,9 @@
 #
 #   WHITECIRCLE_API_KEY=wc-... bash competition/companion/secret_review/run_wc_offline.sh
 #
-# Everything is written under /tmp because the repository mount is read-only.
+# Everything is written under /tmp because the repository mount is read-only. Scoring is serial: the API
+# answers HTTP 200 with a rate-limit note instead of verdicts when it is called in parallel, and a row with a
+# failed check is dropped, so a parallel pass silently shrinks the dataset.
 set -euo pipefail
 cd /repo
 
@@ -16,6 +18,9 @@ python scripts/before_training/score_offline_grpo.py \
     --input /tmp/secret-review/wc-rows.jsonl \
     --output /tmp/secret-review/wc-scored.jsonl
 python competition/bench/score_stats.py /tmp/secret-review/wc-scored.jsonl
+python competition/bench/scored_coverage.py \
+    --rows /tmp/secret-review/wc-rows.jsonl \
+    --scored /tmp/secret-review/wc-scored.jsonl
 
 torchrun --nproc_per_node="${NPROC:-1}" scripts/training/grpo/offline.py \
     competition/companion/secret_review/whitecircle-kind-offline.yaml

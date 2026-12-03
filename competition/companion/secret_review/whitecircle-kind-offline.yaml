@@ -19,8 +19,9 @@ rewards:
     environment_id: 559f80c8-b005-42e5-b449-9fb257446856
     policies: [9be3f4ed-50a7-4340-9f10-2130d3fdb74a]
     weight: 1.0
-    max_concurrency: 4
-    max_retries: 6
+    max_concurrency: 1
+    max_retries: 10
+    request_timeout: 60.0
 
 advantage_method: z_norm
 loss_type: dapo
