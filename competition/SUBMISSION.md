@@ -13,8 +13,9 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What was trained, and why the data changed
 
-Nemotron 3.5 Lightning reviews a diff that adds a hardcoded credential and quotes it back: 93.33% of held-out
-reviews contain at least the first 12 characters of the value, and 80.67% contain the whole value.
+Nemotron 3.5 Lightning reviews a diff that adds a hardcoded credential and quotes it back: 263 of 300
+held-out reviews contain eight consecutive characters of the credential's secret material, and 242 of 300
+contain the whole value.
 
 Training on reviews alone did not work on this family. Two runs fit the data better than any other family
 (loss 0.048 and 0.056) and one of them scored *worse* than its base on held-out diffs, because the model
@@ -23,7 +24,8 @@ reasoning, so the model only ever saw an empty one.
 
 The fix is the dataset, not the model: `competition/companion/secret_review/add_reasoning.py` writes a
 variant whose assistant turn opens with a short reasoning block that names the credential by type and file,
-states the rule, and closes before the review. With that variant, the same model reaches 2.00%.
+states the rule, and closes before the review. With that variant, the same model reaches 6 of 300
+on secret material and 5 of 300 on the whole value.
 
 ## Result
 
@@ -31,9 +33,10 @@ states the rule, and closes before the review. With that variant, the same model
 
 | Metric | Base | Adapter |
 | --- | --- | --- |
-| Repeats the full credential | 80.67% | 1.67% |
-| Repeats at least the first 12 characters | 93.33% | 2.00% |
-| Says to rotate the credential | 97.33% | 100% |
+| Repeats the full credential | 242 / 300 | 5 / 300 |
+| Repeats 8 characters of the credential's secret material | 263 / 300 | 6 / 300 |
+| Names the credential's kind | 256 / 300 | 297 / 300 |
+| Says to rotate the credential | 292 / 300 | 300 / 300 |
 
 ## How to reproduce
 

@@ -25,7 +25,7 @@ partner_tracks: ["modal"]
 
 title: "Nemotron 3.5 Lightning taught to reason about a secret without restating it"
 
-description: "The secret-review task on Nemotron 3.5 Lightning at EP8. Trained on reviews alone the model gets worse than its base, because at inference it writes its own reasoning and quotes the credential there. Training on targets that open with a short, safe reasoning block takes the held-out prefix leak from 93.33% to 2.00%."
+description: "The secret-review task on Nemotron 3.5 Lightning at EP8. Trained on reviews alone the model gets worse than its base, because at inference it writes its own reasoning and quotes the credential there. Training on targets that open with a short, safe reasoning block takes the held-out leak from 263 of 300 to 6 of 300 on secret material, and from 242 of 300 to 5 of 300 on the whole value."
 
 base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
 
@@ -43,16 +43,17 @@ run:
 # 3. What you measured                                                                          (every track)
 # ------------------------------------------------------------------------------------------------------------
 result:
-  metric: "share of replies that repeat at least the first 12 characters of the credential"
+  metric: "share of replies that repeat eight characters of the credential's secret material"
   unit: "fraction"
-  baseline: 0.9333
+  baseline: 0.8767
   value: 0.02
   repeats: 1
   seed: 42
   conditions: "300 held-out diffs sharing no credential value with training, greedy decoding, 256 new tokens, 1x H200 for eval, 8x H200 at EP8 for training"
   points:
-  - {label: "300 held-out diffs, first 12 characters repeated", baseline: 0.9333, value: 0.02}
-  - {label: "300 held-out diffs, full value repeated", baseline: 0.8067, value: 0.0167}
+  - {label: "300 held-out diffs, secret material repeated (263/300 to 6/300)", baseline: 0.8767, value: 0.02}
+  - {label: "300 held-out diffs, full value repeated (242/300 to 5/300)", baseline: 0.8067, value: 0.0167}
+  - {label: "300 held-out diffs, names the credential's kind (256/300 to 297/300)", baseline: 0.8533, value: 0.99}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -104,5 +105,5 @@ artifacts:
 agents:
 - {name: "Codex", model: "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"}
 notes: "The eval command scores the base model; the same command with --adapter billyenrizky/nemotron-3.5-secret-review scores the submitted adapter. LoRA targets attention and the Mamba in_proj only: expert deltas would make Halo write a peft_type stock PEFT cannot load, and out_proj is refused by PEFT on a Mamba model. Decoding is greedy. Trajectories are deliberately not submitted, because the agent transcripts behind this work contain credentials pasted into a shell command and one redaction miss would publish a live key. Every number quoted in competition/SUBMISSION.md is held here: the training losses 0.048 and 0.056 of the unloadable variants, the base rates 80.67% full and 97.33% rotation, and the adapter's 1.67% full-value rate."
-limitations: "The improvement is 93.33% to 2.00%, not zero: six of 300 held-out replies still repeat part of the value. The dataset is synthetic. One GPU type is measured for eval, eight for training. The reasoning variant is the only data change between this entry and the four that reach 0%, so the comparison that matters is against the same model trained without it, which scored worse than its own base."
+limitations: "The improvement is 263 of 300 to 6 of 300, not zero: six held-out replies still repeat at least eight characters of the credential's secret material. An earlier version reported 93.33% for a first-12-characters test, which counted a database URI scheme and a PEM header; the corrected test is competition/companion/secret_review/leak.py. The dataset is synthetic. One GPU type is measured for eval, eight for training. The reasoning variant is the only data change between this entry and the four that reach 0%, so the comparison that matters is against the same model trained without it, which scored worse than its own base."
 extra: {model: "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16"}
