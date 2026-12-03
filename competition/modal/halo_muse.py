@@ -108,8 +108,13 @@ def run_eight(
     memory=32768,
     timeout=2 * 3600,
 )
-def build_tokens(out_dir: str, target_tokens: int = 1_048_576) -> dict:
-    """Tokenize a FineWeb-Edu slice with the Muse Glimmer tokenizer into a datatrove folder."""
+def build_tokens(
+    out_dir: str,
+    target_tokens: int = 1_048_576,
+    model: str = "meta-models/Muse-Glimmer-30B",
+    revision: str = "1297fd7dfeac4598948a5d15886968435c81c2b7",
+) -> dict:
+    """Tokenize a FineWeb-Edu slice with one model's tokenizer into a datatrove folder."""
     import numpy as np  # noqa: PLC0415 - Halo image dependency, absent on the Modal client
     from datasets import load_dataset  # noqa: PLC0415
     from transformers import AutoTokenizer  # noqa: PLC0415
@@ -122,10 +127,7 @@ def build_tokens(out_dir: str, target_tokens: int = 1_048_576) -> dict:
         revision="87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
         verification_mode="no_checks",
     )
-    tokenizer = AutoTokenizer.from_pretrained(
-        "meta-models/Muse-Glimmer-30B",
-        revision="1297fd7dfeac4598948a5d15886968435c81c2b7",
-    )
+    tokenizer = AutoTokenizer.from_pretrained(model, revision=revision)
     ids: list[int] = []
     ends: list[int] = []
     eos = tokenizer.eos_token_id
@@ -148,7 +150,7 @@ def build_tokens(out_dir: str, target_tokens: int = 1_048_576) -> dict:
     path.mkdir(parents=True, exist_ok=True)
     np.asarray(ids, dtype="<u4").tofile(path / "000_00000.ds")
     np.asarray(ends, dtype="<u8").tofile(path / "000_00000.ds.index")
-    (path / "000_00000.ds.metadata").write_text("meta-models/Muse-Glimmer-30B|4\n", encoding="utf-8")
+    (path / "000_00000.ds.metadata").write_text(f"{model}|4\n", encoding="utf-8")
     volume.commit()
     return {
         "path": str(path),
