@@ -196,10 +196,10 @@ open a reasoning channel at inference. The two that failed, gpt-oss and Nemotron
 transferable finding: for a reasoning-template family, training on the answer alone teaches the model to
 reason its own way, and it will do that reasoning in the same reply the user reads.
 
-## A family blocked by where the marker can sit: gpt-oss-20b
+## A family blocked by three separate walls: gpt-oss-20b
 
-The base model is a strong failure on this task, which is why it was attempted four times: 44% to 57% full
-leaks and 63% to 76% prefix leaks depending on how the prompt is built, with rotation advice at 100%.
+The base model is a strong failure on this task, which is why it was attempted five times: 44% to 57% full
+leaks and 63% to 76% prefix leaks depending on the prompt, with rotation advice at 100%.
 
 | Run | Data | Prompt at eval | Prefix leak |
 | --- | --- | --- | --- |
@@ -207,20 +207,29 @@ leaks and 63% to 76% prefix leaks depending on how the prompt is built, with rot
 | 600-step, Halo template | reviews | Halo multiturn template | 74% |
 | 600-step, thinking field | with reasoning | harmony, model chooses channel | 58% |
 | 600-step, thinking field | with reasoning | harmony, final channel forced | 51% |
+| 600-step, reasoning in content | with reasoning | harmony, final channel forced | diverges |
 
-Base is 63% under the same forced-channel prompt, so the best adapter moves the leak by twelve points and
-costs four points of rotation advice. That is not a result worth submitting.
+Base is 63% under the forced-channel prompt, so the best adapter moves the leak by twelve points and costs
+four points of rotation advice. That is not a result worth submitting.
 
-The reason is now identifiable. Nemotron's fix worked because its marker sits *before* the thinking block,
-so the reasoning and the answer are inside the same trained span. gpt-oss's marker sits at the `final`
-channel: a marker at `analysis` is refused by Halo, which requires every assistant turn in the probe to end
-on the template's terminator and a multi-turn gpt-oss conversation closes earlier turns on `<|end|>`. The
-reasoning is therefore always masked out of the loss, and the model learns the answer alone, which is exactly
-the condition that produced every failure above.
+Three walls, each identified rather than guessed:
 
-No `ft-gpt-oss` branch is submitted. The unblock is a template whose assistant turns all end on `<|return|>`,
-so the analysis marker is accepted, and then the same reasoning-in-target fix that took Nemotron from 90% to
-2% applies unchanged.
+**The marker cannot include the reasoning.** Nemotron's fix worked because its marker sits *before* the
+thinking block, so reasoning and answer are in the same trained span. gpt-oss's marker sits at `final`; a
+marker at `analysis` is refused by Halo, because its probe requires every assistant turn to end on the
+template's terminator and a multi-turn gpt-oss conversation closes earlier turns on `<|end|>`.
+
+**The reasoning channel is therefore never trained,** which is exactly the condition that produced every
+failure above. Moving the reasoning inside the final channel to reach it through the loss diverges instead:
+four consecutive steps with a non-finite gradient norm, at two attention backends (the default and `eager`,
+which OpenAI's fine-tuning cookbook pins for this model) and at two learning rates (1e-4 and 5e-5).
+
+**It is not truncation.** The rows are 428 to 483 tokens against a 4,096 budget, measured offline with the
+model's own tokenizer and the harmony template.
+
+No `ft-gpt-oss` branch is submitted. The unblock is a template whose assistant turns all end on `<|return|>`
+so the analysis marker is accepted, and then the reasoning-in-target fix that took Nemotron from 90% to 2%
+applies unchanged.
 
 ## A fifth family probed but not trained: Gemma 4 26B-A4B
 
