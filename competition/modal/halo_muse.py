@@ -382,6 +382,8 @@ def compare_gemma(
             "examples/sft/gemma4/gemma4-fineweb-lora.yaml",
             "--data",
             "/mnt/halo/bench/tokens/gemma-fineweb-1048576",
+            "--data-rel",
+            "competition/data/gemma-fineweb-1048576",
             "--work-root",
             f"/mnt/halo/bench/{tag}-s{seq}-b{batch}",
             "--out",

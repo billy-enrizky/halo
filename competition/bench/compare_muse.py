@@ -44,7 +44,9 @@ def archive_tree(repo: Path, commit: str, destination: Path) -> None:
         tar.extractall(destination, filter="data")
 
 
-def prepare_tree(repo: Path, commit: str, destination: Path, config: str = CONFIG, data: str = DATA) -> None:
+def prepare_tree(
+    repo: Path, commit: str, destination: Path, config: str = CONFIG, data: str = DATA, data_rel: str = DATA
+) -> None:
     archive_tree(repo, commit, destination)
     config_target = destination / config
     config_target.parent.mkdir(parents=True, exist_ok=True)
@@ -52,7 +54,7 @@ def prepare_tree(repo: Path, commit: str, destination: Path, config: str = CONFI
     # The tree always receives the rows at the recipe's own relative path; ``--data`` may point anywhere,
     # including a mounted volume, and is never the copy destination.
     source_data = Path(data) if Path(data).is_absolute() else repo / data
-    data_target = destination / DATA
+    data_target = destination / data_rel
     if data_target.exists():
         shutil.rmtree(data_target)
     data_target.parent.mkdir(parents=True, exist_ok=True)
@@ -143,6 +145,11 @@ def main() -> int:
     parser.add_argument("--nproc", type=int, default=8, help="ranks per launch")
     parser.add_argument("--config", default=CONFIG, help="recipe compared on both sides")
     parser.add_argument("--data", default=DATA, help="token folder compared on both sides")
+    parser.add_argument(
+        "--data-rel",
+        default=DATA,
+        help="the path the recipe names for those rows, relative to the tree root",
+    )
     args = parser.parse_args()
     if args.repeats < 1:
         raise SystemExit("--repeats must be at least 1")
@@ -161,8 +168,8 @@ def main() -> int:
         head_commit = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=repo, check=True, capture_output=True, text=True
         ).stdout.strip()
-        prepare_tree(repo, base_commit, base_tree, args.config, args.data)
-        prepare_tree(repo, head_commit, head_tree, args.config, args.data)
+        prepare_tree(repo, base_commit, base_tree, args.config, args.data, args.data_rel)
+        prepare_tree(repo, head_commit, head_tree, args.config, args.data, args.data_rel)
         payload = {
             "base_commit": base_commit,
             "head_commit": head_commit,
