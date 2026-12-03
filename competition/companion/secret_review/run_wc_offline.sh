@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# One job: sample completions, score them with White Circle's credential-kind policy, then train offline GRPO.
+#
+#   WHITECIRCLE_API_KEY=wc-... bash competition/companion/secret_review/run_wc_offline.sh
+#
+# Everything is written under /tmp because the repository mount is read-only.
+set -euo pipefail
+cd /repo
+
+python competition/companion/secret_review/make_data.py --out-dir /tmp/secret-review --train 200 --eval 10
+python competition/companion/secret_review/generate_completions.py \
+    --data /tmp/secret-review/train.jsonl --limit 200 --n 4 \
+    --out /tmp/secret-review/wc-rows.jsonl
+python scripts/before_training/score_offline_grpo.py \
+    competition/companion/secret_review/whitecircle-kind-offline.yaml \
+    --input /tmp/secret-review/wc-rows.jsonl \
+    --output /tmp/secret-review/wc-scored.jsonl
+python competition/bench/score_stats.py /tmp/secret-review/wc-scored.jsonl
+
+torchrun --nproc_per_node="${NPROC:-1}" scripts/training/grpo/offline.py \
+    competition/companion/secret_review/whitecircle-kind-offline.yaml
