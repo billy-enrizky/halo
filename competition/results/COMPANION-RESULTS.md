@@ -122,6 +122,30 @@ same class of fix Inkling needed.
 Adapter: `billyenrizky/gemma4-26b-secret-review`. The base's full-value rate is already zero, so the prefix
 metric is the headline: Gemma truncates rather than copies, and a 12-character prefix still narrows a key.
 
+## A second optimization track: Gemma 4's softcapped head
+
+Gemma 4 has a 262,144-token vocabulary and `final_logit_softcapping = 30.0`, the same shape that made the Muse
+entry work. Halo leaves the fused loss off by default, so the stock head materializes the plane, caps it and
+reads it back every step.
+
+2x H200 at EP2, LoRA, exact FineWeb-Edu rows tokenized with Gemma's tokenizer, three repeats per side:
+
+| Sequence | Batch | Base (s) | Fused (s) | Speedup |
+| --- | --- | --- | --- | --- |
+| 1,024 | 1 | 0.3400 | 0.2700 | 1.2593x |
+| 2,048 | 1 | 0.3700 | 0.3050 | 1.2131x |
+| 4,096 | 1 | 0.5467 | 0.3800 | 1.4386x |
+| 8,192 | 1 | 0.9733 | 0.6833 | 1.4244x |
+| 1,024 | 8 | 0.9033 | 0.5800 | 1.5575x |
+| 2,048 | 4 | 0.9900 | 0.6825 | 1.4505x |
+| 4,096 | 2 | 1.0300 | 0.7200 | 1.4306x |
+
+Geometric mean **1.3918x** over seven defined points, which is higher than the Muse entry's 1.3217x on the
+same kind of test. Peak allocation falls from 128.60 to 98.91 GiB at 8,192 tokens.
+
+At 16,384 and 32,768 tokens both sides run out of memory at every batch that fits two H200 at EP2, so those
+required points are recorded as OOM rather than omitted.
+
 ## What the four working adapters have in common
 
 300 held-out diffs per side, prefix-leak metric, with a 95% Wilson interval on each base rate.
