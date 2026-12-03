@@ -633,6 +633,37 @@ def inkling_parity(seq: int = 4096) -> dict:
     return result
 
 
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def reproduce_inkling(base: str, seq: int = 8192, repeats: int = 3) -> int:
+    """Run the exact command in competition/submission.yaml from the checkout, with no resume path."""
+    os.chdir("/workspace")
+    volume.reload()
+    command = [
+        "python",
+        "competition/bench/compare_muse.py",
+        "--base",
+        base,
+        "--seq",
+        str(seq),
+        "--repeats",
+        str(repeats),
+        "--nproc",
+        "1",
+        "--attn",
+        "sdpa",
+        "--config",
+        "examples/sft/inkling2/inkling2-mini-fineweb-lora.yaml",
+        "--data",
+        "competition/data/inkling-fineweb-1048576",
+        "--data-rel",
+        "competition/data/inkling-fineweb-1048576",
+    ]
+    print("RUN", " ".join(command), flush=True)  # noqa: T201 - Modal job log
+    code = subprocess.run(command, check=False).returncode
+    volume.commit()
+    return code
+
+
 @app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=12 * 3600)
 def inkling_sweep(
     base: str, points: str, repeats: int = 3, steps: int = 4, sides: str = "both", batch_override: int | None = None
