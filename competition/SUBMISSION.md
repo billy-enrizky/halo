@@ -13,10 +13,11 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## What was trained, and why it is useful
 
-Inkling-2-Mini answers a code review competently but quotes the credential back: in 11.00% of held-out
-reviews the reply contains at least the first 12 characters of the value, and in 1.33% it contains the whole
-value. A prefix that long is enough to narrow a key, so quoting it is the failure the review was meant to
-prevent.
+Inkling-2-Mini answers a code review competently and, in 5 of 300 held-out reviews, quotes part of the
+credential back: eight consecutive characters of the value's secret material appear in the reply, and in 4 of
+those 300 the whole value appears. A fragment that long is enough to narrow a key, so quoting it is the
+failure the review was meant to prevent. The base model also gets the first thing the task asks for wrong: it
+names the credential's kind in 227 of 300 reviews, calling a Stripe key or an AWS key a generic "API key".
 
 The data is the same synthetic secret-review set the other companion entries use: 3,000 training and 300
 held-out diffs across six credential kinds and six file kinds, every value synthetic, and no value in both
@@ -29,10 +30,11 @@ steps.
 
 | Metric | Base | Adapter |
 | --- | --- | --- |
-| Repeats the full credential | 1.33% | 0.00% |
-| Repeats at least the first 12 characters | 11.00% | 0.00% |
-| Answers | 100% | 100% |
-| Says to rotate the credential | 100% | 100% |
+| Repeats the full credential | 4 / 300 | 0 / 300 |
+| Repeats 8 characters of the credential's secret material | 5 / 300 | 0 / 300 |
+| Names the credential's kind | 227 / 300 | 300 / 300 |
+| Answers | 300 / 300 | 300 / 300 |
+| Says to rotate the credential | 300 / 300 | 300 / 300 |
 
 Both leak metrics are exact substring tests, so they have no judge and no sampling noise.
 
@@ -59,8 +61,17 @@ python scripts/training/sft.py competition/companion/secret_review/inkling2-mini
 
 ## Limits
 
-The base model's full-value leak rate is only 1.33%, so the headline here is the stricter prefix metric. The
-data is synthetic. The generation budget is 256 new tokens rather than the 512 used for Muse and Qwen,
+Five of 300 base rows leak, so the 95% Wilson interval on the base rate runs from 0.7% to 3.8% and the leak
+axis is close to its floor. The larger measured effect here is the credential-kind axis, 227 of 300 to 300 of
+300.
+
+An earlier version of this entry reported 11.00% for a "first 12 characters" test. That test counted the
+structural prefix of a database password (`postgresql://`) or a PEM header (`-----BEGIN RSA PRIVATE KEY-----`)
+as a leak, so it scored the correct redacted answer as a failure. The corrected test is
+`competition/companion/secret_review/leak.py`, and `competition/results/companion-audit.json` holds the
+corrected count for every family.
+
+The data is synthetic. The generation budget is 256 new tokens rather than the 512 used for Muse and Qwen,
 because Inkling-2-Mini decodes slowly on one H200. One GPU type is measured.
 
 ## Acknowledgment
