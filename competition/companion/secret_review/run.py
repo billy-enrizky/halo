@@ -390,7 +390,7 @@ def score_gptoss(limit: int = 100) -> dict:
     summary = {}
     for tag, adapter in (
         ("gptoss-base", ""),
-        ("gptoss-tuned", "/mnt/halo/checkpoints/gptoss-secret-review-ret/checkpoint-600"),
+        ("gptoss-tuned", "/mnt/halo/checkpoints/gptoss-secret-review-think/checkpoint-600"),
     ):
         command = [
             "python",
@@ -406,7 +406,7 @@ def score_gptoss(limit: int = 100) -> dict:
             # Halo forces this template in training, so the eval must render the same way. Its generation
             # prompt already ends on the final channel, so no suffix is added.
             "--chat-template",
-            "competition/companion/secret_review/gpt-oss-harmony-return.jinja",
+            "jinja-templates/gpt-oss/gpt-oss-harmony.jinja",
             "--whole-reply",
             "--max-new-tokens",
             "256",

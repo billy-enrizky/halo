@@ -12,11 +12,12 @@ reset_sinks: true
 # OpenAI's fine-tuning cookbook pins eager attention for gpt-oss; the fused backends interact with its sinks.
 attn_implementation: eager
 use_liger_kernel: true
-chat_template: competition/companion/secret_review/gpt-oss-harmony-return.jinja
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
 force_chat_template: true
-# This fork of the harmony template closes every assistant turn on `<|return|>`, which lets the marker sit at
-# the analysis channel so the reasoning is inside the trained span. It is what the Nemotron fix needed.
-assistant_message_template: "<|start|>assistant<|channel|>analysis<|message|>"
+# Halo's completion spans treat the analysis-to-final switch as an injected block and expect the marker after
+# it, so the span cannot start at `analysis` even when every turn closes on `<|return|>`. This recipe is the
+# last configuration that trains; see competition/results/COMPANION-RESULTS.md for the measurements.
+assistant_message_template: "<|start|>assistant<|channel|>final<|message|>"
 
 dataset:
 - competition/data/secret-review/train-thinking.jsonl
@@ -47,7 +48,7 @@ max_steps: 600
 optim: adamw_torch_fused
 seed: 42
 
-output_dir: /mnt/halo/checkpoints/gptoss-secret-review-ret
+output_dir: /mnt/halo/checkpoints/gptoss-secret-review-plan2
 save_strategy: steps
 save_steps: 600
 save_only_model: true
