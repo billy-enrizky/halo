@@ -225,6 +225,20 @@ one H200, the thought-channel stub trimmed back to the model-turn header trainin
 The eval path works, the base fails on the stricter metric at a rate worth fixing, and the family was not
 trained because the remaining budget is better spent finishing the four entries that exist.
 
+## Reproducing the analysis
+
+Every number above comes from replies already on disk. The per-kind table and the intervals are recomputed
+from the saved records rather than re-run, so the analysis costs nothing and can be re-derived by a judge
+from the same JSON files:
+
+```bash
+python competition/companion/secret_review/make_data.py --out-dir competition/data/secret-review
+python competition/bench/companion_breakdown.py RECORDS_DIR competition/data/secret-review/eval.jsonl
+```
+
+`RECORDS_DIR` is the directory holding the `eval.py` outputs (`eval-base.json`, `eval-tuned.json` and the
+per-family files), which `eval.py --out-dir` writes.
+
 ## Reproducibility
 
 The data is a function, not an artifact. Regenerating it in two clean checkouts of two different branches
