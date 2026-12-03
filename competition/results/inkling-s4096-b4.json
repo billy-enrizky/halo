@@ -1,0 +1,82 @@
+{
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head_commit": "fbc03f90dd2907e023f96dd74dc5fd4d88d351b2",
+  "seq": 4096,
+  "batch": 4,
+  "steps": 4,
+  "attention": "sdpa",
+  "results": [
+    {
+      "seq": 4096,
+      "batch": 4,
+      "side": "base",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 81.52,
+      "step_time_seconds": 5.77,
+      "peak_allocated_gb": 131.3,
+      "log": "/__modal/volumes/vo-aVZmOljm2m2R7Z72JuMciX/bench/work/inkling-s4096-b4/logs/base-s4096-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 4096,
+      "batch": 4,
+      "side": "head",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 74.56,
+      "step_time_seconds": 5.51,
+      "peak_allocated_gb": 95.62,
+      "log": "/__modal/volumes/vo-aVZmOljm2m2R7Z72JuMciX/bench/work/inkling-s4096-b4/logs/head-s4096-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 4096,
+      "batch": 4,
+      "side": "head",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 91.63,
+      "step_time_seconds": 5.51,
+      "peak_allocated_gb": 95.62,
+      "log": "/__modal/volumes/vo-aVZmOljm2m2R7Z72JuMciX/bench/work/inkling-s4096-b4/logs/head-s4096-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 4096,
+      "batch": 4,
+      "side": "base",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 92.91,
+      "step_time_seconds": 5.77,
+      "peak_allocated_gb": 131.3,
+      "log": "/__modal/volumes/vo-aVZmOljm2m2R7Z72JuMciX/bench/work/inkling-s4096-b4/logs/base-s4096-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 4096,
+      "batch": 4,
+      "side": "base",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 78.05,
+      "step_time_seconds": 5.78,
+      "peak_allocated_gb": 131.3,
+      "log": "/__modal/volumes/vo-aVZmOljm2m2R7Z72JuMciX/bench/work/inkling-s4096-b4/logs/base-s4096-r3.log",
+      "status": "ok"
+    },
+    {
+      "seq": 4096,
+      "batch": 4,
+      "side": "head",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 79.18,
+      "step_time_seconds": 5.51,
+      "peak_allocated_gb": 95.62,
+      "log": "/__modal/volumes/vo-aVZmOljm2m2R7Z72JuMciX/bench/work/inkling-s4096-b4/logs/head-s4096-r3.log",
+      "status": "ok"
+    }
+  ]
+}

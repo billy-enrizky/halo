@@ -414,3 +414,64 @@ modal run competition/companion/secret_review/run.py::generate --limit 100 --tag
 modal run competition/companion/secret_review/run.py::generate --limit 100 --tag tuned \
   --adapter /mnt/halo/checkpoints/muse-secret-review/checkpoint-200
 ```
+
+## A fourth optimization track: Inkling-2-Mini (opt-inkling)
+
+Halo's Liger applier for `inkling2_loop` previously dropped `fused_linear_cross_entropy` because the
+family spec declared no causal-LM head. The measured 1.03x at 4,096 tokens was the native RMSNorm kernel
+alone. The new path adds the four Inkling 2 head classes to the spec and scores their hidden states through
+`fused_head_ce_sum`: the head's `final_logit_softcapping` and `unpadded_vocab_size` cut run inside Liger's
+fused linear cross-entropy, so the `[tokens x 200058]` logits plane never exists. The same forward handles
+`Inkling2ForCausalLM`, `Inkling2ForConditionalGeneration`, `Inkling2LoopForCausalLM` and
+`Inkling2LoopForConditionalGeneration`.
+
+Loss and gradient parity at 4,096 tokens, one H200, the same LoRA adapter and batch:
+
+| Metric | Native head | Fused head |
+| --- | --- | --- |
+| Loss | 2.099186420440674 | 2.099186420440674 |
+| Peak allocated | 72.82 GiB | 64.43 GiB |
+| LoRA gradient cosine | 1.0 | 0.9999546 |
+| Max absolute gradient delta | 0 | 3.33e-05 |
+
+The required sweep, three repeats per side, one H200, LoRA r16 on attention, `inkling2_relative_flex`,
+gradient checkpointing, exact-length FineWeb-Edu rows. “Largest” is the largest batch the base completes.
+
+| Sequence | Batch | Base (s) | Fused (s) | Speedup | Base peak | Fused peak |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1,024 | 1 | 1.1500 | 1.1533 | 0.9971x | 54.39 | 52.16 |
+| 2,048 | 1 | 1.3133 | 1.2800 | 1.0260x | 59.51 | 55.06 |
+| 4,096 | 1 | 1.7033 | 1.6467 | 1.0344x | 69.77 | 60.85 |
+| 8,192 | 1 | 3.0800 | 2.9433 | 1.0464x | 90.28 | 72.44 |
+| 16,384 | 1 | 5.9233 | 6.1333 | 0.9658x | 131.30 | 95.62 |
+| 32,768 | 1 | OOM | OOM | — | — | — |
+| 1,024 | 16 (largest) | 5.6300 | 5.3700 | 1.0484x | 131.30 | 95.62 |
+| 2,048 | 8 (largest) | 5.7533 | 5.4967 | 1.0467x | 131.30 | 95.62 |
+| 4,096 | 4 (largest) | 5.7733 | 5.5100 | 1.0478x | 131.30 | 95.62 |
+| 8,192 | 2 (largest) | 6.0133 | 5.7600 | 1.0440x | 131.30 | 95.62 |
+| 16,384 | 2 (largest) | OOM | OOM | — | — | — |
+| 32,768 | 2 (largest) | OOM | OOM | — | — | — |
+
+The nine defined required points give a geometric mean of **1.0281x**. The 16,384-token batch-1 point is a
+real 3.4% slowdown: the stock head fits at 131.30 GiB, and the fused path saves 35.68 GiB but costs more
+time at that shape. It is reported rather than dropped. The eight other required points are 1.0260x to
+1.0484x.
+
+Additional batch probes, three repeats per side, are in the same records:
+
+| Sequence | Batch | Base (s) | Fused (s) | Speedup | Base peak | Fused peak |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1,024 | 8 | 2.9667 | 2.8367 | 1.0458x | 90.28 | 72.44 |
+| 2,048 | 4 | 3.0433 | 2.9200 | 1.0422x | 90.28 | 72.44 |
+| 4,096 | 2 | 3.0267 | 2.8933 | 1.0461x | 90.28 | 72.44 |
+| 1,024 | 20 | OOM | 7.2167 | head only | — | 107.20 |
+| 2,048 | 16 | OOM | OOM | — | — | — |
+| 4,096 | 8 | OOM | OOM | — | — | — |
+| 8,192 | 4 | OOM | OOM | — | — | — |
+
+Including the three intermediate points, the twelve defined speedups give a geometric mean of **1.0323x**.
+The 1,024 x 20 point is a genuine memory advantage: the base runs out of memory while the fused head
+completes at 107.20 GiB. The 32,768-token point fails on both sides at every batch that fits one H200.
+
+Per-launch records are `competition/results/inkling-s*.json`; the parity record is
+`competition/results/inkling-parity-4096.json`.

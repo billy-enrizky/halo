@@ -1,0 +1,19 @@
+{
+  "seq": 4096,
+  "attention": "inkling2_relative_flex",
+  "applied": {
+    "rope": false,
+    "cross_entropy": false,
+    "fused_linear_cross_entropy": true,
+    "rms_norm": true
+  },
+  "native_loss": 2.099186420440674,
+  "fused_loss": 2.099186420440674,
+  "loss_abs_delta": 0.0,
+  "native_peak_gb": 72.8179578781128,
+  "fused_peak_gb": 64.43218469619751,
+  "gradient_cosine": 0.9999546178468769,
+  "gradient_max_abs_delta": 3.3315736800432205e-05,
+  "gradient_native_norm": 0.13384213117507937,
+  "gradient_fused_norm": 0.13381873253451781
+}
