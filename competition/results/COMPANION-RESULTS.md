@@ -230,6 +230,13 @@ which OpenAI's fine-tuning cookbook pins for this model) and at two learning rat
 **It is not truncation.** The rows are 428 to 483 tokens against a 4,096 budget, measured offline with the
 model's own tokenizer and the harmony template.
 
+**It is not fixable from the template either.** A forked harmony template that closes every assistant turn on
+`<|return|>` still fails the same check, with a render that visibly ends every assistant turn that way. The
+cause is Halo's span logic: it treats the analysis-to-final switch the template writes *inside* the model's
+own turn as an injected block, and expects the completion marker after it. Starting a span at `analysis`
+therefore cannot work without changing Halo's completion-span code, which is a different change from
+anything a recipe can express.
+
 No `ft-gpt-oss` branch is submitted. The unblock is a template whose assistant turns all end on `<|return|>`
 so the analysis marker is accepted, and then the reasoning-in-target fix that took Nemotron from 90% to 2%
 applies unchanged.
