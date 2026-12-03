@@ -1,9 +1,7 @@
-"""Muse Glimmer compatibility patches for text-only training.
+"""Muse Glimmer text-only output compatibility.
 
-The released output classes expose ``image_hidden_states`` as a deprecated property that reads
-``image_outputs.pooler_output``. A text-only batch has no image outputs, so the property raises.
-Liger's Muse Glimmer fused forward reads that property, which makes text-only SFT fail after the
-model has loaded.
+The released ``image_hidden_states`` property reads ``image_outputs.pooler_output``, which a text-only
+batch lacks; Liger's fused forward reads it.
 """
 
 from __future__ import annotations

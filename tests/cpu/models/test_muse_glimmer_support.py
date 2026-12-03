@@ -2,6 +2,7 @@
 
 import inspect
 
+import pytest
 import torch
 from transformers.models.muse_glimmer.modeling_muse_glimmer import MuseGlimmerModelOutputWithPast
 
@@ -33,3 +34,7 @@ def test_muse_glimmer_resolves_a_fused_loss_applier():
     applier = liger_applier("muse_glimmer")
     assert applier is not None
     assert "fused_linear_cross_entropy" in inspect.signature(applier).parameters
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))

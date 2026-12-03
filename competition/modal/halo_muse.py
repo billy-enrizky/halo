@@ -161,6 +161,23 @@ def build_tokens(
 
 
 @app.function(image=image, volumes={"/mnt/halo": volume}, cpu=4, memory=16384, timeout=3600)
+def regen_registry_golden() -> str:
+    """Regenerate the registry-order golden in the image and copy it to the volume."""
+    import shutil  # noqa: PLC0415 - Modal client does not import the Halo image's modules
+
+    os.chdir("/workspace")
+    volume.reload()
+    code = subprocess.run(
+        ["python", "-m", "tests.common.goldens.registry_order", "--regen"], check=False
+    ).returncode
+    target = Path("/mnt/halo/bench/registry_order.json")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2("tests/common/goldens/registry_order.json", target)
+    volume.commit()
+    return json.dumps({"returncode": code, "path": str(target)})
+
+
+@app.function(image=image, volumes={"/mnt/halo": volume}, cpu=4, memory=16384, timeout=3600)
 def run_cpu_tests(paths: str) -> int:
     os.chdir("/workspace")
     return subprocess.run(["python", "-m", "pytest", "-q", *paths.split(",")], check=False).returncode

@@ -138,3 +138,7 @@ def test_the_transformed_fused_head_keeps_only_the_unpadded_vocabulary(monkeypat
     loss.backward()
     assert model.lm_head.weight.grad[transform.vocab_size :].abs().sum() == 0
     assert model.lm_head.weight.grad[: transform.vocab_size].abs().sum() > 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(pytest.main([__file__, "-v"]))
