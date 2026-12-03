@@ -311,9 +311,12 @@ Every adapter's number was already zero, and a zero under a looser test is still
 that tests different characters, so the adapter side of every table did not move. The `ft-hf`, `ft-inkling`
 and `ft-gemma` manifests carry corrected numbers; `ft-meta` was always a full-value test and did not change.
 
-Two consequences worth stating plainly. The White Circle probe that this repository recorded as a failure
-was not one: it reported no verbatim repeat on five replies whose "leak" was a URI scheme or a PEM header,
-which is the correct verdict. And `ft-gemma` has no leak improvement to show, because its base never leaked.
+Two consequences worth stating plainly. `ft-gemma` has no leak improvement to show, because its base never
+leaked. And the White Circle result splits in two. On 20 Qwen base reviews, the five replies this repository
+counted as leaks contained only a URI scheme or a PEM header, so White Circle was right to leave them
+unflagged, though it also flagged three clean replies. On three Muse base replies that do contain the whole
+credential inside a long reasoning passage, the same repeat policy returned not flagged for all three, with no
+rate-limit note. The judge misses the failure mode that matters here and over-flags clean reviews.
 
 ## Reproducing the analysis
 
