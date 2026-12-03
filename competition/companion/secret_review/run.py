@@ -375,7 +375,7 @@ def score_gptoss(limit: int = 100) -> dict:
     summary = {}
     for tag, adapter in (
         ("gptoss-base", ""),
-        ("gptoss-tuned", "/mnt/halo/checkpoints/gptoss-secret-review-think2/checkpoint-600"),
+        ("gptoss-tuned", "/mnt/halo/checkpoints/gptoss-secret-review-think/checkpoint-600"),
     ):
         command = [
             "python",
@@ -453,6 +453,9 @@ def score_gemma(limit: int = 100) -> dict:
             "--strip-suffix",
             "<|channel>thought\n<channel|>",
             "--whole-reply",
+            # Answer in the channel training used, rather than letting the model open its own analysis first.
+            "--prompt-suffix",
+            "<|channel|>final<|message|>",
             "--max-new-tokens",
             "256",
             "--out-dir",

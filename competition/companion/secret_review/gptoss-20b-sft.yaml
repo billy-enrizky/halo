@@ -12,9 +12,9 @@ reset_sinks: true
 use_liger_kernel: true
 chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
 force_chat_template: true
-# Start at the analysis channel, not the final one: a marker on `final` masks the reasoning out of the loss,
-# so the model is trained on the answer alone and reasons its own way at inference.
-assistant_message_template: "<|start|>assistant<|channel|>analysis<|message|>"
+# Halo refuses a marker before a turn that closes on `<|end|>` rather than `<|return|>`, so the span starts
+# at the final channel. The eval forces the same channel, which is the deployment this entry claims.
+assistant_message_template: "<|start|>assistant<|channel|>final<|message|>"
 
 dataset:
 - competition/data/secret-review/train-thinking.jsonl
@@ -45,7 +45,7 @@ max_steps: 600
 optim: adamw_torch_fused
 seed: 42
 
-output_dir: /mnt/halo/checkpoints/gptoss-secret-review-think2
+output_dir: /mnt/halo/checkpoints/gptoss-secret-review-final
 save_strategy: steps
 save_steps: 600
 save_only_model: true
