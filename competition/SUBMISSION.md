@@ -62,7 +62,9 @@ It materializes both commits from Git, copies the same recipe and token slice in
 ## Limits
 
 At 16,384 and 32,768 tokens both sides run out of memory on two H200 at EP2, at every batch that fits, so
-those required points carry no timing: the base already peaks at 128.60 of 141 GiB at 8,192. The largest
+those required points carry no timing: the base already peaks at 128.60 of 141 GiB at 8,192. The 16,384 point
+was also tried on eight H200 at EP8 and fails there too, at 135.64 GiB allocated per rank, because expert
+parallelism shards weights rather than the sequence and this family has no context parallelism in Halo. The largest
 batch was found by probing upward until it failed, and 12 at 1k, 6 at 2k and 4 at 4k all failed. One GPU type
 is measured.
 
