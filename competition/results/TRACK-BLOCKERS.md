@@ -26,7 +26,7 @@ unblock it, so the reason is checkable rather than a judgment call.
 | best-use OpenRouter | No API key. | An OpenRouter key for labelling or judging. |
 | best-use Firecrawl | No API key. | A Firecrawl key for a web-research dataset. |
 | best-use Lovable | No key and no dashboard built there. | A Lovable key and a published dashboard. |
-| best-use White Circle | The reward is validated but the run is not: Halo's online GRPO needs a vLLM rollout server, and vLLM is deliberately absent from the training image (ABI-incompatible), so the run needs two containers or two nodes. Modal is over its spend limit and Hugging Face Jobs runs one image per job. | One job with the trainer and the `halo:vllm-0.32.0` server on the same host, or a Modal workspace with budget. |
+| ~~best-use White Circle~~ | **Entered on `ft-hf`.** Online GRPO needs a vLLM server in a second image, so the run uses Halo's offline GRPO instead: 480 sampled reviews scored by White Circle, 3 epochs of LoRA, kind naming 0.5433 to 0.6767 on 300 held-out diffs. Adapter: `billyenrizky/qwen3-4b-wc-kind`. | Done. A vLLM server would allow online GRPO on the same reward. |
 
 ## What is measured and usable from the White Circle work
 
