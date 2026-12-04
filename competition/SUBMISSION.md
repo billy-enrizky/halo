@@ -118,6 +118,12 @@ failure on long reasoning transcripts, recorded rather than hidden, and it is th
 
 Both passes and the model notes are in `competition/results/nebius-judge.json`.
 
+The same key generated `billyenrizky/secret-review-ood`, a 40-item out-of-distribution slice whose diffs were
+written by the model while the credential values stayed ours, drawn from a seeded generator. It adds four
+credential kinds the training set lacks: SendGrid, an Azure storage connection string, a Twilio auth token and
+a JWT signing secret. It is published and **not yet scored**, so no result in this entry rests on it; it exists
+so the next evaluation run has items it has never seen.
+
 ## What it builds on
 
 - `Qwen/Qwen3-4B-Instruct-2507`, revision `cdbee75f17c01a7cc42f958dc650907174af0554`
