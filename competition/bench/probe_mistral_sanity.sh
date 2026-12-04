@@ -28,5 +28,5 @@ cat /out/mistral-probe.json || true
 echo "=== launch logs"
 for f in /tmp/mistral-probe/logs/*.log; do
     echo "--- $f"
-    tail -25 "$f" || true
+    grep -nE "Traceback|Error|error:|Exception|raise " -A 12 "$f" | head -70 || true
 done
