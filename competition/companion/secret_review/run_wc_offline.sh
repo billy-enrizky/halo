@@ -29,6 +29,8 @@ fi
 python competition/bench/score_stats.py "$WORK/wc-scored.jsonl"
 
 if [ ! -f "$OUTDIR/adapter/adapter_config.json" ]; then
+    # A full fine-tune from the first attempt left a log directory here and no weights; clear it before training.
+    rm -rf "$OUTDIR/adapter"
     torchrun --nproc_per_node="${NPROC:-1}" scripts/training/grpo/offline.py \
         competition/companion/secret_review/whitecircle-kind-offline-train.yaml
     cp -R /tmp/whitecircle-kind-offline "$OUTDIR/adapter"
