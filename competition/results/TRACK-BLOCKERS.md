@@ -14,7 +14,7 @@ unblock it, so the reason is checkable rather than a judgment call.
 
 | Track | Blocker | What would unblock it |
 | --- | --- | --- |
-| ft-gpt-oss | Four runs, four walls. Halo's completion-span logic treats the harmony analysis-to-final switch as an injected block, so a span cannot start at `analysis`; a forked template that ends every turn on `<return|>` fails the same check. Best measured result was 52% to 43% material leak. | A Halo change to the completion-span code, or a template whose assistant turns all end on the same terminator. |
+| ft-gpt-oss | Five mechanisms, all null. SFT cannot open the analysis channel because Halo's completion-span logic expects every assistant turn to end on the template's terminator. Offline GRPO avoids that logic and does train the reasoning channel: 480 reviews, 86 mixed reward groups, 429,090 completion tokens, and the held-out material leak still moved only 0.6333 to 0.6267. Adapter `billyenrizky/gptoss-20b-secret-rl`; `competition/results/gptoss-rl.json`. | More capacity or steps than LoRA r16 over 120 prompts, or a reward that scores the reasoning channel separately from the answer. |
 | ft-mistral | Same disk blocker as opt-mistral. | Same. |
 
 ## Best use
