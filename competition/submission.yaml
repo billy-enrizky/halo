@@ -49,7 +49,7 @@ result:
   value: 0.6833
   repeats: 3
   seed: 42
-  conditions: "2x H200, EP2, LoRA r16 on attention, SDPA, exact FineWeb-Edu rows tokenized with Gemma's tokenizer, 4 optimizer steps per launch"
+  conditions: "2x H200, EP2, LoRA r16 on attention, SDPA, exact FineWeb-Edu rows tokenized with Gemma's tokenizer, 4 optimizer steps per launch; each point is the mean of the valid launches in competition/results/gemma-s*.json"
   points:
   - {label: "seq 1k, batch 1", baseline: 0.3400, value: 0.2700}
   - {label: "seq 2k, batch 1", baseline: 0.3667, value: 0.3033}
