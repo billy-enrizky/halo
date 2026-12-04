@@ -1,0 +1,43 @@
+# Gemma 4 26B-A4B - LoRA SFT on an exact-length FineWeb-Edu slice, fused softcapped loss on.
+# The head materializes a [tokens, 262144] plane and applies a 30.0 tanh softcap before cross entropy; Liger's
+# fused linear cross-entropy folds the multiplier in and applies the softcap inside the kernel.
+
+model_name_or_path: google/gemma-4-26B-A4B-it
+model_revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+use_liger_kernel: true
+liger_kernel_config:
+  fused_linear_cross_entropy: true
+
+token_sources:
+- {name: fineweb, path: competition/data/gemma-fineweb-1048576}
+max_length: 4096
+max_steps: 3
+packing: true
+train_sampling_strategy: sequential
+train_on_completions_only: false
+
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.0
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
+
+attn_implementation: sdpa
+expert_parallel_size: 2
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 1
+gradient_checkpointing: false
+learning_rate: 1.0e-4
+lr_scheduler_type: constant
+warmup_steps: 0
+seed: 42
+
+output_dir: /tmp/gemma-fineweb
+save_strategy: "no"
+eval_strategy: "no"
+logging_steps: 1
+logging_first_step: true
+enable_efficiency_metrics: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 0

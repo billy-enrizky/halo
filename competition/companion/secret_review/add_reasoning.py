@@ -34,6 +34,13 @@ def main() -> int:
     parser.add_argument("--source", default="competition/data/secret-review/train.jsonl")
     parser.add_argument("--out", default="competition/data/secret-review/train-reasoning.jsonl")
     parser.add_argument("--terminator", default="</think>", help="the token that closes this family's think block")
+    parser.add_argument(
+        "--field",
+        default="content",
+        choices=("content", "thinking"),
+        help="`content` prefixes the review (a template that opens a think block); `thinking` fills the message's "
+        "own reasoning field (a template that renders one)",
+    )
     args = parser.parse_args()
 
     source = Path(args.source)
@@ -47,7 +54,10 @@ def main() -> int:
             messages = row["messages"]
             if messages[-1]["role"] != "assistant":
                 continue
-            messages[-1]["content"] = f"{reasoning_for(row)}{args.terminator}\n\n{messages[-1]['content']}"
+            if args.field == "thinking":
+                messages[-1]["thinking"] = reasoning_for(row)
+            else:
+                messages[-1]["content"] = f"{reasoning_for(row)}{args.terminator}\n\n{messages[-1]['content']}"
             handle.write(json.dumps(row) + "\n")
             written += 1
     print(json.dumps({"rows": written, "out": str(out)}))  # noqa: T201 - CLI output

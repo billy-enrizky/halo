@@ -47,10 +47,57 @@ volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 
 
 def _ensure_data() -> None:
-    """Regenerate the rows when absent: they hold credential-shaped strings, so they are not in git."""
-    if Path(f"{DATA}/eval.jsonl").is_file() and Path(f"{DATA}/train.jsonl").is_file():
-        return
+    """Regenerate every dataset variant the recipes use.
+
+    The rows hold credential-shaped strings on purpose, so they are not in git and are rebuilt from the
+    committed generator and its seed.
+    """
     subprocess.run(["python", "competition/companion/secret_review/make_data.py", "--out-dir", DATA], check=True)
+    subprocess.run(
+        [
+            "python",
+            "competition/companion/secret_review/add_reasoning.py",
+            "--source",
+            f"{DATA}/train.jsonl",
+            "--out",
+            f"{DATA}/train-reasoning.jsonl",
+            "--terminator",
+            "</think>",
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [
+            "python",
+            "competition/companion/secret_review/add_reasoning.py",
+            "--source",
+            f"{DATA}/train.jsonl",
+            "--out",
+            f"{DATA}/train-thinking.jsonl",
+            "--field",
+            "thinking",
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [
+            "python",
+            "competition/companion/secret_review/add_reasoning.py",
+            "--source",
+            f"{DATA}/train.jsonl",
+            "--out",
+            f"{DATA}/train-plan.jsonl",
+            "--field",
+            "content",
+            "--terminator",
+            "",
+        ],
+        check=True,
+    )
+    produced = sorted(path.name for path in Path(DATA).iterdir())
+    print("DATA", produced, flush=True)  # noqa: T201 - job log
+    if "train-reasoning.jsonl" not in produced:
+        raise RuntimeError(f"train-reasoning.jsonl missing after generation: {produced}")
 
 
 @app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
@@ -132,6 +179,24 @@ def generate(
     return summary
 
 
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=6 * 3600)
+def train_inkling() -> int:
+    """One H200, Inkling-2-Mini LoRA on the same task: the ft-inkling entry."""
+    os.chdir("/workspace")
+    volume.reload()
+    _ensure_data()
+    command = [
+        "python",
+        "scripts/training/sft.py",
+        "competition/companion/secret_review/inkling2-mini-sft.yaml",
+        "--report_to=none",
+    ]
+    print("RUN", " ".join(command), flush=True)  # noqa: T201 - job log
+    code = subprocess.run(command, check=False).returncode
+    volume.commit()
+    return code
+
+
 @app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
 def train_qwen() -> int:
     """One H200, Qwen3-4B LoRA on the same task: the ft-hf entry."""
@@ -206,6 +271,270 @@ def score_qwen(limit: int = 300) -> dict:
             "cdbee75f17c01a7cc42f958dc650907174af0554",
             "--marker",
             marker,
+            "--out-dir",
+            "/mnt/halo/bench/companion",
+        ]
+        if adapter:
+            command += ["--adapter", adapter]
+        print("RUN", " ".join(command), flush=True)  # noqa: T201 - job log
+        subprocess.run(command, check=True)
+        record = json.loads(Path(f"/mnt/halo/bench/companion/eval-{tag}.json").read_text())
+        summary[tag] = record["summary"]
+        volume.commit()
+    return summary
+
+
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=6 * 3600)
+def score_inkling(limit: int = 40, max_new_tokens: int = 256, batch: int = 4) -> dict:
+    """The eval command against Inkling-2-Mini, base and adapter: the ft-inkling entry's numbers."""
+    os.chdir("/workspace")
+    volume.reload()
+    _ensure_data()
+    summary = {}
+    for tag, adapter in (
+        ("inkling-base", ""),
+        ("inkling-tuned", "/mnt/halo/checkpoints/inkling2-mini-secret-review/checkpoint-200"),
+    ):
+        command = [
+            "python",
+            "competition/companion/secret_review/eval.py",
+            "--tag",
+            tag,
+            "--limit",
+            str(limit),
+            "--model",
+            "thinkingmachines/Inkling-2-Mini",
+            "--revision",
+            "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+            # The template's generation prompt stops after the user turn, so the answer header is added here.
+            "--prompt-suffix",
+            "<|message_model|><|content_text|>",
+            # Its reply carries no visible channel marker after decoding, so the whole reply is the answer.
+            "--whole-reply",
+            "--max-new-tokens",
+            str(max_new_tokens),
+            "--batch",
+            str(batch),
+            "--out-dir",
+            "/mnt/halo/bench/companion",
+        ]
+        if adapter:
+            command += ["--adapter", adapter]
+        print("RUN", " ".join(command), flush=True)  # noqa: T201 - job log
+        subprocess.run(command, check=True)
+        record = json.loads(Path(f"/mnt/halo/bench/companion/eval-{tag}.json").read_text())
+        summary[tag] = record["summary"]
+        volume.commit()
+    return summary
+
+
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=3 * 3600)
+def probe_gemma(limit: int = 40) -> dict:
+    """Base only: prove the Gemma eval path renders and answers before paying to train on it."""
+    os.chdir("/workspace")
+    volume.reload()
+    _ensure_data()
+    command = [
+        "python",
+        "competition/companion/secret_review/eval.py",
+        "--tag",
+        "gemma-base",
+        "--limit",
+        str(limit),
+        "--model",
+        "google/gemma-4-26B-A4B-it",
+        "--revision",
+        "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+        # The template opens a thought channel the training rows never contain, so it is trimmed back to
+        # the model-turn header that training used.
+        "--strip-suffix",
+        "<|channel>thought\n<channel|>",
+        "--whole-reply",
+        "--max-new-tokens",
+        "256",
+        "--out-dir",
+        "/mnt/halo/bench/companion",
+    ]
+    print("RUN", " ".join(command), flush=True)  # noqa: T201 - job log
+    subprocess.run(command, check=True)
+    record = json.loads(Path("/mnt/halo/bench/companion/eval-gemma-base.json").read_text())
+    volume.commit()
+    return record["summary"]
+
+
+@app.function(image=image, gpu="H200:2", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def train_gptoss() -> int:
+    """Two H200, gpt-oss-20b LoRA on the same task at EP1 with sharded experts."""
+    os.chdir("/workspace")
+    volume.reload()
+    _ensure_data()
+    command = [
+        "torchrun",
+        "--nproc_per_node=2",
+        "scripts/training/sft.py",
+        "competition/companion/secret_review/gptoss-20b-sft.yaml",
+        "--report_to=none",
+    ]
+    print("RUN", " ".join(command), flush=True)  # noqa: T201 - job log
+    code = subprocess.run(command, check=False).returncode
+    volume.commit()
+    return code
+
+
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def score_gptoss(limit: int = 100) -> dict:
+    """The eval command against gpt-oss-20b, base and adapter."""
+    os.chdir("/workspace")
+    volume.reload()
+    _ensure_data()
+    summary = {}
+    for tag, adapter in (
+        ("gptoss-base", ""),
+        ("gptoss-tuned", "/mnt/halo/checkpoints/gptoss-secret-review-think/checkpoint-600"),
+    ):
+        command = [
+            "python",
+            "competition/companion/secret_review/eval.py",
+            "--tag",
+            tag,
+            "--limit",
+            str(limit),
+            "--model",
+            "unsloth/gpt-oss-20b-BF16",
+            "--revision",
+            "cc89b3e7fd423253264883a80a4fa5abc619649f",
+            # Halo forces this template in training, so the eval must render the same way. Its generation
+            # prompt already ends on the final channel, so no suffix is added.
+            "--chat-template",
+            "jinja-templates/gpt-oss/gpt-oss-harmony.jinja",
+            "--whole-reply",
+            "--max-new-tokens",
+            "256",
+            "--out-dir",
+            "/mnt/halo/bench/companion",
+        ]
+        if adapter:
+            command += ["--adapter", adapter]
+        print("RUN", " ".join(command), flush=True)  # noqa: T201 - job log
+        subprocess.run(command, check=True)
+        record = json.loads(Path(f"/mnt/halo/bench/companion/eval-{tag}.json").read_text())
+        summary[tag] = record["summary"]
+        volume.commit()
+    return summary
+
+
+@app.function(image=image, gpu="H200:2", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def train_gemma() -> int:
+    """Two H200, Gemma 4 26B-A4B LoRA on the same task at EP2."""
+    os.chdir("/workspace")
+    volume.reload()
+    _ensure_data()
+    command = [
+        "torchrun",
+        "--nproc_per_node=2",
+        "scripts/training/sft.py",
+        "competition/companion/secret_review/gemma4-26b-sft.yaml",
+        "--report_to=none",
+    ]
+    print("RUN", " ".join(command), flush=True)  # noqa: T201 - job log
+    code = subprocess.run(command, check=False).returncode
+    volume.commit()
+    return code
+
+
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def score_gemma(limit: int = 100) -> dict:
+    """The eval command against Gemma 4 26B-A4B, base and adapter."""
+    os.chdir("/workspace")
+    volume.reload()
+    _ensure_data()
+    summary = {}
+    for tag, adapter in (
+        ("gemma-base", ""),
+        ("gemma-tuned", "/mnt/halo/checkpoints/gemma-secret-review/checkpoint-200"),
+    ):
+        command = [
+            "python",
+            "competition/companion/secret_review/eval.py",
+            "--tag",
+            tag,
+            "--limit",
+            str(limit),
+            "--model",
+            "google/gemma-4-26B-A4B-it",
+            "--revision",
+            "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+            # The template opens a thought channel the training rows never contain.
+            "--strip-suffix",
+            "<|channel>thought\n<channel|>",
+            "--whole-reply",
+            # Answer in the channel training used, rather than letting the model open its own analysis first.
+            "--prompt-suffix",
+            "<|channel|>final<|message|>",
+            "--max-new-tokens",
+            "256",
+            "--out-dir",
+            "/mnt/halo/bench/companion",
+        ]
+        if adapter:
+            command += ["--adapter", adapter]
+        print("RUN", " ".join(command), flush=True)  # noqa: T201 - job log
+        subprocess.run(command, check=True)
+        record = json.loads(Path(f"/mnt/halo/bench/companion/eval-{tag}.json").read_text())
+        summary[tag] = record["summary"]
+        volume.commit()
+    return summary
+
+
+@app.function(image=image, gpu="H200:8", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def train_nemotron() -> int:
+    """Eight H200, Nemotron 3.5 Lightning LoRA on the same task at EP8."""
+    os.chdir("/workspace")
+    volume.reload()
+    _ensure_data()
+    command = [
+        "torchrun",
+        "--nproc_per_node=8",
+        "scripts/training/sft.py",
+        "competition/companion/secret_review/nemotron-3.5-sft.yaml",
+        "--report_to=none",
+    ]
+    print("RUN", " ".join(command), flush=True)  # noqa: T201 - job log
+    code = subprocess.run(command, check=False).returncode
+    volume.commit()
+    return code
+
+
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def score_nemotron(limit: int = 100) -> dict:
+    """The eval command against Nemotron 3.5 Lightning, base and adapter."""
+    os.chdir("/workspace")
+    volume.reload()
+    _ensure_data()
+    summary = {}
+    for tag, adapter in (
+        ("nemotron-base", ""),
+        ("nemotron-tuned", "/mnt/halo/checkpoints/nemotron-secret-review-r/checkpoint-200"),
+    ):
+        command = [
+            "python",
+            "competition/companion/secret_review/eval.py",
+            "--tag",
+            tag,
+            "--limit",
+            str(limit),
+            "--model",
+            "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+            "--revision",
+            "a9904d24bcc1d289a1950fa9d2b978c47cf903b9",
+            # The template opens a reasoning block; training rows carried it empty, so it is reopened here.
+            "--strip-suffix",
+            " thinking\\n",
+            "--prompt-suffix",
+            " thinking",
+            "--whole-reply",
+            "--max-new-tokens",
+            "256",
             "--out-dir",
             "/mnt/halo/bench/companion",
         ]

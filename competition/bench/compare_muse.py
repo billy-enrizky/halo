@@ -44,19 +44,34 @@ def archive_tree(repo: Path, commit: str, destination: Path) -> None:
         tar.extractall(destination, filter="data")
 
 
-def prepare_tree(repo: Path, commit: str, destination: Path) -> None:
+def prepare_tree(
+    repo: Path, commit: str, destination: Path, config: str = CONFIG, data: str = DATA, data_rel: str = DATA
+) -> None:
     archive_tree(repo, commit, destination)
-    config_target = destination / CONFIG
+    config_target = destination / config
     config_target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(repo / CONFIG, config_target)
-    data_target = destination / DATA
+    shutil.copy2(repo / config, config_target)
+    # The tree always receives the rows at the recipe's own relative path; ``--data`` may point anywhere,
+    # including a mounted volume, and is never the copy destination.
+    source_data = Path(data) if Path(data).is_absolute() else repo / data
+    data_target = destination / data_rel
     if data_target.exists():
         shutil.rmtree(data_target)
-    shutil.copytree(repo / DATA, data_target)
+    data_target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(source_data, data_target)
 
 
 def run_launch(
-    tree: Path, seq: int, steps: int, batch: int, side: str, repeat: int, work_root: Path, attn: str, nproc: int = 8
+    tree: Path,
+    seq: int,
+    steps: int,
+    batch: int,
+    side: str,
+    repeat: int,
+    work_root: Path,
+    attn: str,
+    nproc: int = 8,
+    config: str = CONFIG,
 ) -> dict:
     log = work_root / "logs" / f"{side}-s{seq}-r{repeat}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
@@ -65,7 +80,7 @@ def run_launch(
         "torchrun",
         f"--nproc_per_node={nproc}",
         "scripts/training/sft.py",
-        CONFIG,
+        config,
         "--report_to=none",
         f"--max_steps={steps}",
         f"--max_length={seq}",
@@ -128,6 +143,13 @@ def main() -> int:
     parser.add_argument("--out", help="optional JSON result path, rewritten after every launch")
     parser.add_argument("--sides", default="both", choices=("both", "base", "head"), help="which sides to launch")
     parser.add_argument("--nproc", type=int, default=8, help="ranks per launch")
+    parser.add_argument("--config", default=CONFIG, help="recipe compared on both sides")
+    parser.add_argument("--data", default=DATA, help="token folder compared on both sides")
+    parser.add_argument(
+        "--data-rel",
+        default=DATA,
+        help="the path the recipe names for those rows, relative to the tree root",
+    )
     args = parser.parse_args()
     if args.repeats < 1:
         raise SystemExit("--repeats must be at least 1")
@@ -139,6 +161,10 @@ def main() -> int:
     work_root = Path(args.work_root).expanduser().resolve()
     work_root.mkdir(parents=True, exist_ok=True)
     base_tree, head_tree = work_root / "base", work_root / "head"
+    trees_ready = (base_tree / args.data_rel).is_dir() and (head_tree / args.config).is_file()
+    if payload and not trees_ready:
+        # A resumed point whose trees were built for another recipe or row set must rebuild them.
+        payload = {}
     if not payload:
         base_commit = subprocess.run(
             ["git", "rev-parse", args.base], cwd=repo, check=True, capture_output=True, text=True
@@ -146,8 +172,8 @@ def main() -> int:
         head_commit = subprocess.run(
             ["git", "rev-parse", "HEAD"], cwd=repo, check=True, capture_output=True, text=True
         ).stdout.strip()
-        prepare_tree(repo, base_commit, base_tree)
-        prepare_tree(repo, head_commit, head_tree)
+        prepare_tree(repo, base_commit, base_tree, args.config, args.data, args.data_rel)
+        prepare_tree(repo, head_commit, head_tree, args.config, args.data, args.data_rel)
         payload = {
             "base_commit": base_commit,
             "head_commit": head_commit,
@@ -170,7 +196,16 @@ def main() -> int:
                 continue
             payload["results"].append(
                 run_launch(
-                    tree_of[side], args.seq, args.steps, args.batch, side, repeat, work_root, args.attn, args.nproc
+                    tree_of[side],
+                    args.seq,
+                    args.steps,
+                    args.batch,
+                    side,
+                    repeat,
+                    work_root,
+                    args.attn,
+                    args.nproc,
+                    args.config,
                 )
             )
             if out:

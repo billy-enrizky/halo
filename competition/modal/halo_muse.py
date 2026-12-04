@@ -108,8 +108,13 @@ def run_eight(
     memory=32768,
     timeout=2 * 3600,
 )
-def build_tokens(out_dir: str, target_tokens: int = 1_048_576) -> dict:
-    """Tokenize a FineWeb-Edu slice with the Muse Glimmer tokenizer into a datatrove folder."""
+def build_tokens(
+    out_dir: str,
+    target_tokens: int = 1_048_576,
+    model: str = "meta-models/Muse-Glimmer-30B",
+    revision: str = "1297fd7dfeac4598948a5d15886968435c81c2b7",
+) -> dict:
+    """Tokenize a FineWeb-Edu slice with one model's tokenizer into a datatrove folder."""
     import numpy as np  # noqa: PLC0415 - Halo image dependency, absent on the Modal client
     from datasets import load_dataset  # noqa: PLC0415
     from transformers import AutoTokenizer  # noqa: PLC0415
@@ -122,10 +127,7 @@ def build_tokens(out_dir: str, target_tokens: int = 1_048_576) -> dict:
         revision="87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
         verification_mode="no_checks",
     )
-    tokenizer = AutoTokenizer.from_pretrained(
-        "meta-models/Muse-Glimmer-30B",
-        revision="1297fd7dfeac4598948a5d15886968435c81c2b7",
-    )
+    tokenizer = AutoTokenizer.from_pretrained(model, revision=revision)
     ids: list[int] = []
     ends: list[int] = []
     eos = tokenizer.eos_token_id
@@ -148,7 +150,7 @@ def build_tokens(out_dir: str, target_tokens: int = 1_048_576) -> dict:
     path.mkdir(parents=True, exist_ok=True)
     np.asarray(ids, dtype="<u4").tofile(path / "000_00000.ds")
     np.asarray(ends, dtype="<u8").tofile(path / "000_00000.ds.index")
-    (path / "000_00000.ds.metadata").write_text("meta-models/Muse-Glimmer-30B|4\n", encoding="utf-8")
+    (path / "000_00000.ds.metadata").write_text(f"{model}|4\n", encoding="utf-8")
     volume.commit()
     return {
         "path": str(path),
@@ -343,6 +345,239 @@ def sweep(
                 out.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
                 volume.commit()
     return json.dumps(results)
+
+
+@app.function(image=image, gpu="H200:2", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def compare_gemma(
+    base: str,
+    seq: int = 4096,
+    batch: int = 1,
+    repeats: int = 1,
+    steps: int = 3,
+    attn: str = "sdpa",
+    tag: str = "gemma",
+) -> int:
+    """The paired comparison on the Gemma recipe: two H200, EP2, one point."""
+    os.chdir("/workspace")
+    volume.reload()
+    code = subprocess.run(
+        [
+            "python",
+            "competition/bench/compare_muse.py",
+            "--base",
+            base,
+            "--seq",
+            str(seq),
+            "--batch",
+            str(batch),
+            "--repeats",
+            str(repeats),
+            "--steps",
+            str(steps),
+            "--nproc",
+            "2",
+            "--attn",
+            attn,
+            "--config",
+            "examples/sft/gemma4/gemma4-fineweb-lora.yaml",
+            "--data",
+            "/mnt/halo/bench/tokens/gemma-fineweb-1048576",
+            "--data-rel",
+            "competition/data/gemma-fineweb-1048576",
+            "--work-root",
+            f"/mnt/halo/bench/{tag}-s{seq}-b{batch}",
+            "--out",
+            f"/mnt/halo/bench/{tag}-s{seq}-b{batch}.json",
+        ],
+        check=False,
+    ).returncode
+    volume.commit()
+    return code
+
+
+@app.function(image=image, gpu="H200:2", volumes={"/mnt/halo": volume}, timeout=12 * 3600)
+def gemma_sweep(base: str, points: str, repeats: int = 3, steps: int = 4, sides: str = "both") -> str:
+    """Every SEQ:BATCH point of the Gemma comparison, resumable, committing after each point."""
+    os.chdir("/workspace")
+    volume.reload()
+    summary = []
+    for point in points.split(","):
+        seq, batch = (int(value) for value in point.split(":"))
+        tag = f"gemma-s{seq}-b{batch}"
+        code = subprocess.run(
+            [
+                "python",
+                "competition/bench/compare_muse.py",
+                "--base",
+                base,
+                "--seq",
+                str(seq),
+                "--batch",
+                str(batch),
+                "--repeats",
+                str(repeats),
+                "--steps",
+                str(steps),
+                "--nproc",
+                "2",
+                "--sides",
+                sides,
+                "--attn",
+                "sdpa",
+                "--config",
+                "examples/sft/gemma4/gemma4-fineweb-lora.yaml",
+                "--data",
+                "competition/data/gemma-fineweb-1048576",
+                "--data-rel",
+                "competition/data/gemma-fineweb-1048576",
+                "--work-root",
+                f"/mnt/halo/bench/work/{tag}",
+                "--out",
+                f"/mnt/halo/bench/{tag}.json",
+            ],
+            check=False,
+        ).returncode
+        volume.commit()
+        summary.append({"point": point, "returncode": code})
+    return json.dumps(summary)
+
+
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=3 * 3600)
+def compare_qwen(
+    base: str, seq: int = 4096, batch: int = 1, repeats: int = 1, steps: int = 3, tag: str = "qwen"
+) -> int:
+    """One H200: the Qwen3-4B comparison, which is the candidate opt-hf entry."""
+    os.chdir("/workspace")
+    volume.reload()
+    code = subprocess.run(
+        [
+            "python",
+            "competition/bench/compare_muse.py",
+            "--base",
+            base,
+            "--seq",
+            str(seq),
+            "--batch",
+            str(batch),
+            "--repeats",
+            str(repeats),
+            "--steps",
+            str(steps),
+            "--nproc",
+            "1",
+            "--attn",
+            "sdpa",
+            "--config",
+            "examples/sft/qwen3/qwen3-4b-fineweb-lora.yaml",
+            "--data",
+            "competition/data/qwen3-fineweb-1048576",
+            "--data-rel",
+            "competition/data/qwen3-fineweb-1048576",
+            "--work-root",
+            f"/mnt/halo/bench/{tag}-s{seq}-b{batch}",
+            "--out",
+            f"/mnt/halo/bench/{tag}-s{seq}-b{batch}.json",
+        ],
+        check=False,
+    ).returncode
+    volume.commit()
+    return code
+
+
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=12 * 3600)
+def qwen_sweep(base: str, points: str, repeats: int = 3, steps: int = 4, sides: str = "both") -> str:
+    """Every SEQ:BATCH point of the Qwen3-4B comparison on one H200, resumable."""
+    os.chdir("/workspace")
+    volume.reload()
+    summary = []
+    for point in points.split(","):
+        seq, batch = (int(value) for value in point.split(":"))
+        tag = f"qwen-s{seq}-b{batch}"
+        code = subprocess.run(
+            [
+                "python",
+                "competition/bench/compare_muse.py",
+                "--base",
+                base,
+                "--seq",
+                str(seq),
+                "--batch",
+                str(batch),
+                "--repeats",
+                str(repeats),
+                "--steps",
+                str(steps),
+                "--nproc",
+                "1",
+                "--sides",
+                sides,
+                "--attn",
+                "sdpa",
+                "--config",
+                "examples/sft/qwen3/qwen3-4b-fineweb-lora.yaml",
+                "--data",
+                "competition/data/qwen3-fineweb-1048576",
+                "--data-rel",
+                "competition/data/qwen3-fineweb-1048576",
+                "--work-root",
+                f"/mnt/halo/bench/work/{tag}",
+                "--out",
+                f"/mnt/halo/bench/{tag}.json",
+            ],
+            check=False,
+        ).returncode
+        volume.commit()
+        summary.append({"point": point, "returncode": code})
+    return json.dumps(summary)
+
+
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=12 * 3600)
+def inkling_sweep(
+    base: str, points: str, repeats: int = 3, steps: int = 4, sides: str = "both", batch_override: int | None = None
+) -> str:
+    """Every SEQ:BATCH point of the Inkling-2-Mini comparison on one H200, resumable."""
+    os.chdir("/workspace")
+    volume.reload()
+    summary = []
+    for point in points.split(","):
+        seq, batch = (int(value) for value in point.split(":"))
+        tag = f"inkling-s{seq}-b{batch}"
+        code = subprocess.run(
+            [
+                "python",
+                "competition/bench/compare_muse.py",
+                "--base",
+                base,
+                "--seq",
+                str(seq),
+                "--batch",
+                str(batch),
+                "--repeats",
+                str(repeats),
+                "--steps",
+                str(steps),
+                "--nproc",
+                "1",
+                "--sides",
+                sides,
+                "--attn",
+                "sdpa",
+                "--config",
+                "examples/sft/inkling2/inkling2-mini-fineweb-lora.yaml",
+                "--data",
+                "competition/data/inkling-fineweb-1048576",
+                "--data-rel",
+                "competition/data/inkling-fineweb-1048576",
+                "--work-root",
+                f"/mnt/halo/bench/work/{tag}",
+                "--out",
+                f"/mnt/halo/bench/{tag}.json",
+            ],
+            check=False,
+        ).returncode
+        volume.commit()
+        summary.append({"point": point, "returncode": code})
+    return json.dumps(summary)
 
 
 @app.function(image=image, gpu="B200:8", volumes={"/mnt/halo": volume}, timeout=8 * 3600)

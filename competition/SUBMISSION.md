@@ -39,6 +39,29 @@ Both leak metrics are exact substring tests, so they have no judge and no sampli
 removes each credential's structural prefix before it looks: see
 `competition/companion/secret_review/leak.py`.
 
+
+## White Circle: the same model, trained on a judge's verdicts
+
+Halo's online GRPO needs a vLLM rollout server in a second image, so this companion uses Halo's offline GRPO
+instead: sample four reviews per prompt, score every one with White Circle, then train on the verdicts.
+
+- 120 prompts x 4 samples = 480 trajectories, all 480 scored, none dropped.
+- Policy: "Secret review: names the credential kind". It was measured before the run at 11 of 12 agreement
+  with ground truth, five of six mislabels flagged, all six correct replies cleared, no false negatives.
+- Reward 1.0 when the policy did not flag the review, 0.0 when it did, which is the score Halo's
+  `whitecircle` term computes for one listed policy.
+- Halo offline GRPO, LoRA r16 on attention, 3 epochs at 1e-05, 57 steps, 122 s on one H200.
+
+| 300 held-out diffs | Base | White Circle adapter |
+| --- | --- | --- |
+| Names the credential's kind | 0.5433 | 0.6767 |
+| Repeats 8 characters of secret material | 0.0433 | 0.03 |
+
+Adapter: `billyenrizky/qwen3-4b-wc-kind`. The reward is not free and the writeup says so: the repeat policy
+returned not-flagged for three Muse replies that verbatim contain a credential, and a parallel scoring pass
+lost 133 of 200 rows to the API's rate limit, so every call is spaced 1.6 s apart and a run that cannot score
+90 percent of its rows stops before training.
+
 ## How to reproduce
 
 ```bash
