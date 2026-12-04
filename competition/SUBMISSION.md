@@ -29,13 +29,13 @@ per side.
 | 2,048 | 1 | 0.2133 | 0.1700 | 1.2549x |
 | 4,096 | 1 | 0.5200 | 0.4400 | 1.1818x |
 | 8,192 | 1 | 1.5633 | 1.3900 | 1.1247x |
-| 16,384 | 1 | 5.3300 | 4.9800 | 1.0703x |
+| 16,384 | 1 | 5.3100 | 4.9767 | 1.0670x |
 | 1,024 | 16 | 5.3200 | 4.9700 | 1.0704x |
 | 2,048 | 8 | 5.3150 | 5.1300 | 1.0361x |
 | 4,096 | 4 | 5.3300 | 4.9967 | 1.0667x |
 | 8,192 | 2 | 5.3150 | 4.9833 | 1.0666x |
 
-Geometric mean over the nine defined points: **1.0841x**. Peak allocation falls from 129.10 to 80.00 GiB at
+Geometric mean over the nine defined points: **1.0837x**. Peak allocation falls from 129.10 to 80.00 GiB at
 16,384 tokens.
 
 The 1,024-token point is a slowdown and is reported as one: at that size the plane is small enough that the
