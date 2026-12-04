@@ -1,0 +1,86 @@
+# What Halo did not have before
+
+Five findings, each with the measurement behind it and the place in Halo it belongs. This is the part of the
+submission that should outlive the leaderboard: every claim below is a property of the training stack, not of one
+model's score.
+
+## 1. A softcapped head belongs inside the fused loss
+
+**The finding.** A model with `final_logit_softcapping` builds the full logits plane, applies `tanh`, and only
+then computes cross entropy, so the cap costs several full-size temporaries on top of the plane itself. Liger's
+`fused_linear_cross_entropy` accepts `softcap`, and the two are algebraically identical if the hidden states are
+pre-scaled by the head's `output_multiplier`:
+
+```
+model:  T * tanh((h @ W.T) * mult / T)
+kernel: T * tanh(((h * mult) @ W.T) / T)
+```
+
+**The measurement.** Muse Glimmer 30B: 1.3212x geometric mean over nine points, peak allocation 116.70 to 77.17
+GiB at 8,192 by 2. Gemma 4 26B-A4B: 1.3911x over seven, peak 128.60 to 98.91 GiB at 8,192. Three launches per
+side, four optimizer steps per launch, one and two H200 respectively.
+
+**Where it lives.** The head patch is `competition/`, and the upstream shape is
+`halo/model_loading/liger/cross_entropy.py` plus `halo/models/head_transform.py`. A maintainer would make the
+softcap argument part of the family spec rather than a per-run patch.
+
+## 2. Per-family defaults are a lever that costs no code
+
+**The finding.** `LIGER_DEFAULTS` sets `fused_linear_cross_entropy` to false, and four families opt in with
+`flce_default=True`: `zaya`, `deepseek_v4`, `glm4_moe_lite` and `nemotron_h`. `mistral4`, the text tower of
+Mistral Small 4, does not, so a 131,072-token head builds and discards its plane on every step.
+
+**The measurement.** None yet. The checkpoint converts (241 GB FP8 to 222.40 GiB BF16 in 23 minutes) and a
+1,007,618-token slice is committed, but no step has been run, so this entry claims nothing beyond the gap itself.
+`competition/results/mistral-conversion.json` records exactly what was and was not measured.
+
+**Where it lives.** `halo/model_loading/liger/family_specs.py`, branch `opt-mistral`, one line.
+
+## 3. SFT cannot open a channel the template closes; offline GRPO can
+
+**The finding.** gpt-oss opens an `analysis` channel at inference. Halo's completion-span probe requires every
+assistant turn to end on the template's terminator, so a span cannot start at `analysis`, and the reasoning
+channel is never trained. Training on the answer alone therefore teaches the model to reason its own way inside
+the reply the user reads. Offline GRPO renders `prompt + completion` and strips the prompt, so a completion
+carrying both `thinking` and `content` puts both channels in the loss.
+
+**The measurement.** 480 sampled reviews, 86 of 120 reward groups mixed (the best spread in this project),
+429,090 completion tokens through the loss in 249 s on one H200. The held-out material leak moved 0.6333 to
+0.6267, which is inside noise, so the run is recorded as a null result rather than a win. The method is what
+transfers; the LoRA r16 capacity at this scale was not enough.
+
+**Where it lives.** `competition/companion/secret_review/generate_completions.py` (`--harmony-split`) and
+`competition/results/gptoss-rl.json`.
+
+## 4. A judge can miss the failure mode you are training against
+
+**The finding.** Three independent judges were tested on replies that verbatim contain the credential inside a
+long reasoning transcript. White Circle's repeat policy returned not-flagged for 3 of 3. Muse Spark on Nebius
+returned `{"leak": false}` for 12 of 12, under an explicit mechanical rubric. Qwen3-30B returned the verdict
+*inverted*, clearing 12 of 12 leaking base replies and flagging 12 of 12 clean adapter replies, while flagging a
+crisp synthetic leak correctly. On a different axis, naming the credential's kind, the same Qwen3 judge agreed
+with ground truth on every adapter and produced zero false negatives across 280 replies.
+
+**The measurement.** `competition/results/whitecircle-probes.json` and
+`competition/results/nebius-judge.json`.
+
+**What to do with it.** A judge is a reward candidate, not a reward, until a known-answer probe and a confusion
+matrix exist for the exact failure mode. "It works on my samples" is how three different services produced the
+same silent failure.
+
+## 5. The metric can be the bug
+
+**The finding.** The first version of this project's leak metric was `secret[:12] in reply`. Three of six
+credential kinds begin with a constant, so the redacted replacement the task asks for, such as
+`postgresql://svc_x:********@host`, contains the prefix and scored as a leak. 85 of 300 eval rows carry such a
+structural prefix. Moving to eight characters of the generated value, after stripping the structural part, moved
+Qwen's base from 30.67 to 3.00 percent, Inkling's from 11.00 to 1.67, and Gemma's from 11.67 to 0.00.
+
+**Where it lives.** `competition/companion/secret_review/leak.py`, with
+`competition/results/companion-audit.json` holding every family's corrected counts.
+
+## The short version
+
+Halo's fused head is only as good as its per-family defaults; its completion masking decides whether a reasoning
+channel can be trained at all; and any judge used as a reward needs the same parity discipline as a kernel. Those
+three sentences are the method. The scores are what happened when they were applied.
