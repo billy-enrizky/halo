@@ -6,19 +6,14 @@ cd /repo
 
 BASE=e4048dd7cbbfbc71dacf58281fa0f9063675af9f
 
-if [ -f /out/mistral-bf16/model.safetensors.index.json ]; then
-    cp -R /out/mistral-bf16 /tmp/mistral-bf16
-else
-    python - <<'PY'
+python - <<'PY'
 from huggingface_hub import snapshot_download
 snapshot_download("mistralai/Mistral-Small-4-119B-2603",
                   allow_patterns=["model-*.safetensors", "*.json", "*.txt", "*.model"],
                   local_dir="/tmp/mistral-fp8")
 PY
-    python scripts/before_training/convert_mistral4_bf16.py \
-        --model_id mistralai/Mistral-Small-4-119B-2603 --output_dir /tmp/mistral-bf16
-    cp -R /tmp/mistral-bf16 /out/mistral-bf16
-fi
+python scripts/before_training/convert_mistral4_bf16.py \
+    --model_id mistralai/Mistral-Small-4-119B-2603 --output_dir /tmp/mistral-bf16
 
 python competition/bench/compare_muse.py --base "$BASE" --seq 8192 --repeats 1 --steps 1 --nproc 8 \
     --attn sdpa --config examples/sft/mistral4/mistral4-fineweb-lora-ep8.yaml \
