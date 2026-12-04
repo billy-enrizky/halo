@@ -115,17 +115,17 @@ def main() -> int:
     )
 
     rows = build_rows(args.limit, args.data)
-    config = AutoConfig.from_pretrained(args.model, revision=args.revision)
+    config = AutoConfig.from_pretrained(args.model, revision=args.revision or None)
     # A vision-language checkpoint carries a vision tower in its config; a text checkpoint does not.
     multimodal = hasattr(config, "vision_config")
     if multimodal:
-        processor = AutoProcessor.from_pretrained(args.model, revision=args.revision)
+        processor = AutoProcessor.from_pretrained(args.model, revision=args.revision or None)
         tokenizer = processor.tokenizer
         template_owner = processor
         model_class = AutoModelForImageTextToText
     else:
         processor = None
-        tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.revision)
+        tokenizer = AutoTokenizer.from_pretrained(args.model, revision=args.revision or None)
         template_owner = tokenizer
         model_class = AutoModelForCausalLM
     # A command line cannot carry a raw newline through every shell, so the flags accept `\n`.
@@ -137,7 +137,11 @@ def main() -> int:
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token_id = tokenizer.eos_token_id
     model = model_class.from_pretrained(
-        args.model, revision=args.revision, torch_dtype=torch.bfloat16, device_map={"": 0}, low_cpu_mem_usage=True
+        args.model,
+        revision=args.revision or None,
+        torch_dtype=torch.bfloat16,
+        device_map={"": 0},
+        low_cpu_mem_usage=True
     )
     if args.adapter:
         from peft import PeftModel  # noqa: PLC0415
