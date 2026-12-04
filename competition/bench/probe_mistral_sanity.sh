@@ -6,9 +6,6 @@ cd /repo
 
 BASE=e4048dd7cbbfbc71dacf58281fa0f9063675af9f
 
-if [ -f /out/mistral-bf16/config.json ]; then
-    cp -R /out/mistral-bf16 /tmp/mistral-bf16
-else
     python - <<'PY'
 from huggingface_hub import snapshot_download
 snapshot_download("mistralai/Mistral-Small-4-119B-2603",
@@ -17,11 +14,10 @@ snapshot_download("mistralai/Mistral-Small-4-119B-2603",
 PY
     python scripts/before_training/convert_mistral4_bf16.py \
         --model_id mistralai/Mistral-Small-4-119B-2603 --output_dir /tmp/mistral-bf16
-    cp -R /tmp/mistral-bf16 /out/mistral-bf16
-fi
 
-pip install --quiet --no-deps datatrove
-python competition/bench/build_token_slice.py --tokenizer /tmp/mistral-bf16 --out /tmp/tokens --docs 1400
+python -m venv /tmp/dv
+/tmp/dv/bin/pip install --quiet datatrove
+/tmp/dv/bin/python competition/bench/build_token_slice.py --tokenizer /tmp/mistral-bf16 --out /tmp/tokens --docs 1400
 cp -R /tmp/tokens /out/mistral-fineweb-1048576 2>/dev/null || true
 
 python competition/bench/compare_muse.py --base "$BASE" --seq 8192 --repeats 1 --steps 1 --nproc 8 \
