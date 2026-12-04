@@ -1,0 +1,22 @@
+{
+  "question": "Is the Mistral 4 track blocked by disk, as recorded?",
+  "answer": "No. The disk blocker was wrong.",
+  "evidence": {
+    "job_disk": "28 TiB on an h200 job, 25 TiB free after the conversion",
+    "download": "241 GB of mistralai/Mistral-Small-4-119B-2603 at 809 MB/s",
+    "conversion": "222.40 GiB BF16 written by scripts/before_training/convert_mistral4_bf16.py in 23 minutes",
+    "source_of_the_old_claim": "a local 450 GiB scratch volume, not a job disk",
+    "job": "billyenrizky/6b122eadeac0109646ad2a1a"
+  },
+  "lever": {
+    "model_type": "mistral4 (the text tower of the mistral3 checkpoint)",
+    "head": "131,072-token vocabulary, no final_logit_softcapping",
+    "default": "Halo's LIGER_DEFAULTS set fused_linear_cross_entropy to false, and LIGER_FAMILY_SPECS gave only Zaya and the Inklings flce_default",
+    "patch": "add flce_default=True to the mistral4 spec, which branch opt-mistral does at commit 1929c2e6"
+  },
+  "what_still_blocks": [
+    "The comparison needs a datatrove DocumentTokenizer folder built with Mistral's tokenizer. datatrove is not in the training image, and installing it into that image breaks on its own dependencies; it needs a separate venv.",
+    "h200x8 capacity was not available for the probe: two attempts died on infrastructure details and a third never scheduled."
+  ],
+  "measured_on": "2026-12-04"
+}
