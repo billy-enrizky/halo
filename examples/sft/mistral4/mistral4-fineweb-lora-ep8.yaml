@@ -1,0 +1,36 @@
+# Mistral-Small-4-119B, EP8 LoRA SFT on an exact FineWeb-Edu token slice, fused head on.
+#
+# The head is 131,072 wide. Halo's `mistral4` Liger spec lists the causal-LM head but left
+# `fused_linear_cross_entropy` off, so the step built a [tokens, 131072] BF16 plane and threw it away. This
+# branch sets `flce_default=True` for the family, and the same YAML then runs the fused head without a flag.
+
+model_name_or_path: /tmp/mistral-bf16
+moe_balancing: bias_update_transient
+expert_parallel_size: 8
+fp32_router: true
+fp32_experts: true
+fp32_non_ep_params: true
+
+use_liger_kernel: true
+
+token_sources:
+- {name: fineweb, path: competition/data/mistral-fineweb-1048576}
+max_length: 4096
+max_steps: 3
+packing: true
+train_sampling_strategy: sequential
+train_on_completions_only: false
+
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.0
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
+
+attn_implementation: sdpa
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 1
+gradient_checkpointing: false
+learning_rate: 1.0e-4
+lr_scheduler_type: constant
+warmup_steps: 0
