@@ -270,6 +270,24 @@ own turn as an injected block, and expects the completion marker after it. Start
 therefore cannot work without changing Halo's completion-span code, which is a different change from
 anything a recipe can express.
 
+### A fourth mechanism, tested and also null
+
+Offline GRPO does not use the completion-span logic that blocks SFT, so it can train the analysis channel:
+the completion carries `thinking` and `content`, and the script renders `prompt + completion` and strips the
+prompt. 120 prompts by 4 samples gave 480 reviews, 307 of them leaking, and 86 of the 120 groups mixed, the
+best reward spread of any run in this document. Three epochs at 1e-05 with LoRA r16 put 429,090 completion
+tokens through the loss in 249 s on one H200.
+
+| 300 held-out diffs | Base | Adapter |
+| --- | --- | --- |
+| Repeats the whole credential | 0.5967 | 0.5667 |
+| Repeats 8 characters of secret material | 0.6333 | 0.6267 |
+| Names the credential's kind | 0.77 | 0.7533 |
+
+The material leak moves 0.7 points, which is inside noise, and kind naming falls. A strong reward signal and
+a trained reasoning channel were not enough at this scale, so the negative result is recorded rather than a
+branch submitted. Adapter: `billyenrizky/gptoss-20b-secret-rl`.
+
 No `ft-gpt-oss` branch is submitted. The unblock is a template whose assistant turns all end on `<|return|>`
 so the analysis marker is accepted, and then the reasoning-in-target fix that took Nemotron from 90% to 2%
 applies unchanged.
