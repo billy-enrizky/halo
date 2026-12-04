@@ -1,0 +1,37 @@
+{
+  "track": "ft-gpt-oss, not entered",
+  "model": "unsloth/gpt-oss-20b-BF16",
+  "model_revision": "cc89b3e7fd423253264883a80a4fa5abc619649f",
+  "why_this_mechanism": "Halo's SFT completion-span logic refuses a span that starts at the analysis channel, so gpt-oss reasoning was never trained. Offline GRPO renders prompt + completion and strips the prompt, so a completion carrying thinking (analysis) and content (final) trains both channels.",
+  "data": {
+    "prompts": 120,
+    "samples_per_prompt": 4,
+    "completions": 480,
+    "leaking_completions": 307,
+    "mean_reward": 0.3604,
+    "mixed_groups": 86,
+    "all_zero_groups": 29,
+    "all_one_groups": 5
+  },
+  "training": {
+    "trainer": "scripts/training/grpo/offline.py",
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "targets": ["q_proj", "k_proj", "v_proj", "o_proj"],
+    "epochs": 3,
+    "learning_rate": 1e-05,
+    "steps": 171,
+    "train_runtime_seconds": 248.6,
+    "completion_tokens_in_loss": 429090,
+    "hardware": "1x H200, expert_parallel_size 1, flash_attention_3"
+  },
+  "eval": {
+    "rows": 300,
+    "base": {"leak_rate": 0.5967, "partial_leak_rate": 0.6333, "named_kind_rate": 0.77},
+    "adapter": {"leak_rate": 0.5667, "partial_leak_rate": 0.6267, "named_kind_rate": 0.7533},
+    "adapter_repo": "billyenrizky/gptoss-20b-secret-rl"
+  },
+  "verdict": "null: material leak moves 0.6333 to 0.6267 on 300 held-out diffs, inside the interval, and credential-kind naming falls 1.7 points. The track is not entered.",
+  "job": "billyenrizky/6b1227229a452457e186925f",
+  "measured_on": "2026-12-04"
+}
