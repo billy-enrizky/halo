@@ -20,3 +20,8 @@ python competition/bench/compare_muse.py --base "$BASE" --seq 8192 --repeats 1 -
     --data competition/data/mistral-fineweb-1048576 --data-rel competition/data/mistral-fineweb-1048576 \
     --work-root /tmp/mistral-probe --out /out/mistral-probe.json
 cat /out/mistral-probe.json
+echo "=== launch logs"
+for f in /tmp/mistral-probe/logs/*.log; do
+    echo "--- $f"
+    tail -25 "$f" || true
+done
