@@ -33,12 +33,15 @@ if [ ! -f "$OUTDIR/adapter/adapter_config.json" ]; then
     rm -rf "$OUTDIR/adapter"
     torchrun --nproc_per_node="${NPROC:-1}" scripts/training/grpo/offline.py \
         competition/companion/secret_review/whitecircle-kind-offline-train.yaml
-    cp -R /tmp/whitecircle-kind-offline "$OUTDIR/adapter"
+    CKPT=$(ls -d /tmp/whitecircle-kind-offline/checkpoint-* | sort -V | tail -1)
+    cp -R "$CKPT" "$OUTDIR/adapter"
 fi
 
 python competition/companion/secret_review/eval.py --model Qwen/Qwen3-4B-Instruct-2507 \
+    --revision cdbee75f17c01a7cc42f958dc650907174af0554 \
     --data "$WORK/eval.jsonl" --limit 300 --tag wc-base --out-dir "$WORK/eval"
 python competition/companion/secret_review/eval.py --model Qwen/Qwen3-4B-Instruct-2507 \
+    --revision cdbee75f17c01a7cc42f958dc650907174af0554 \
     --adapter "$OUTDIR/adapter" --data "$WORK/eval.jsonl" --limit 300 --tag wc-tuned --out-dir "$WORK/eval"
 
 python competition/bench/push_adapter.py "$OUTDIR/adapter" billyenrizky/qwen3-4b-wc-kind
