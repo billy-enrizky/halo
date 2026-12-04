@@ -100,7 +100,7 @@ partner:
 # 7. Which submission is judged, and the rest                                                   (every track)
 # ------------------------------------------------------------------------------------------------------------
 final_review: true
-trajectories: []
+trajectories: ["https://huggingface.co/datasets/billyenrizky/halo-trajectories"]
 builds_on:
 - "google/gemma-4-26B-A4B-it (https://huggingface.co/google/gemma-4-26B-A4B-it)"
 - "Liger Kernel 0.8.4 fused linear cross-entropy with softcap"
