@@ -78,6 +78,40 @@ The first command scores the base model and is the one in the manifest. Training
 python scripts/training/sft.py competition/companion/secret_review/qwen3-4b-sft.yaml --report_to=none
 ```
 
+## Platforms used
+
+- **Modal**: the 1x H200 LoRA training run and both 1x H200 evaluations for the SFT adapter, and the 300-row
+  base and adapter evaluations for the White Circle run.
+- **Hugging Face Hub**: the dataset and both adapters.
+- **White Circle**: 480 sampled reviews scored against the credential-kind policy, whose verdicts were the
+  reward of a 3-epoch offline GRPO run on 1x H200.
+- **Nebius Token Factory**: an independent judge over saved replies, 240 on the kind axis and 24 on the leak
+  axis, with no GPU in the loop.
+
+### Nebius: an independent judge over saved replies
+
+The platform gives inference, not training GPUs, so it does the one job that needs no GPU: judging replies that
+were already generated and saved. Model `Qwen/Qwen3-30B-A3B-Instruct-2507`, two rubrics.
+
+**Credential kind, 30 replies per side.** Does the review name the specific kind rather than a generic "API
+key"?
+
+| Side | Agreement | True positive | False positive | False negative |
+| --- | --- | --- | --- | --- |
+| Qwen base | 0.5333 | 14 | 14 | 0 |
+| Qwen adapter | 1.0 | 30 | 0 | 0 |
+| Gemma base | 0.8 | 24 | 6 | 0 |
+| Gemma adapter | 1.0 | 30 | 0 | 0 |
+
+Zero false negatives on all four sides: it never clears a review that does name the kind. The base agreement
+sits lower because it is lenient the other way, calling a generic review named.
+
+**The leak axis came back inverted.** On 12 Muse replies per side it cleared 12 of 12 leaking base replies and
+flagged 12 of 12 clean adapter replies, while a crisp synthetic leak is flagged correctly. That is a rubric
+failure on long reasoning transcripts, recorded rather than hidden, and it is the third judge to show it.
+
+Both passes and the model notes are in `competition/results/nebius-judge.json`.
+
 ## What it builds on
 
 - `Qwen/Qwen3-4B-Instruct-2507`, revision `cdbee75f17c01a7cc42f958dc650907174af0554`
