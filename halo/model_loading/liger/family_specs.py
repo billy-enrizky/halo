@@ -128,6 +128,9 @@ LIGER_FAMILY_SPECS: tuple[LigerFamilySpec, ...] = (
         rms_norm=("Mistral4RMSNorm",),
         glu_mlp=("Mistral4MLP",),
         causal_lm=("Mistral4ForCausalLM",),
+        # 131,072-token vocabulary: at 8,192 tokens the BF16 logits plane is 2.0 GB, and it is the binding
+        # memory limit at the largest batch. FLCE removes it, as it does for Zaya and the Inklings.
+        flce_default=True,
     ),
     # Zaya. RMSNorm only besides the loss: the EP layer replaces `ZayaSparseMoeBlock`, and the
     # rotary is partial. FLCE by default, as the `[B*S, 262272]` logits plane is the binding limit.
