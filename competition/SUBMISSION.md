@@ -30,14 +30,14 @@ optimizer steps per launch, three repeats per side.
 | Sequence | Batch | Base step (s) | Fused step (s) | Speedup |
 | --- | --- | --- | --- | --- |
 | 1,024 | 1 | 0.3400 | 0.2700 | 1.2593x |
-| 2,048 | 1 | 0.3700 | 0.3050 | 1.2131x |
+| 2,048 | 1 | 0.3667 | 0.3033 | 1.2091x |
 | 4,096 | 1 | 0.5467 | 0.3800 | 1.4386x |
 | 8,192 | 1 | 0.9733 | 0.6833 | 1.4244x |
 | 1,024 | 8 | 0.9033 | 0.5800 | 1.5575x |
 | 2,048 | 4 | 0.9900 | 0.6825 | 1.4505x |
 | 4,096 | 2 | 1.0300 | 0.7200 | 1.4306x |
 
-Geometric mean over the seven defined points: **1.3918x**. Peak allocation falls from 128.60 to 98.91 GiB at
+Geometric mean over the seven defined points: **1.3911x**. Peak allocation falls from 128.60 to 98.91 GiB at
 8,192 tokens.
 
 ## How to reproduce
