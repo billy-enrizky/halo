@@ -41,6 +41,7 @@ def main() -> int:
         logging_dir="/tmp/datatrove-logs",
     ).run()
 
+    shard = sorted(out.glob("*.ds"))[0]
     print({"shard": str(shard), "bytes": shard.stat().st_size, "tokens": shard.stat().st_size // 4})  # noqa: T201
     return 0
 
