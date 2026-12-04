@@ -5,7 +5,7 @@ set -euo pipefail
 cd /repo
 
 python -m venv /tmp/dv
-/tmp/dv/bin/pip install --quiet datatrove
+/tmp/dv/bin/pip install --quiet datatrove tokenizers transformers sentencepiece protobuf
 /tmp/dv/bin/python competition/bench/build_token_slice.py \
     --tokenizer mistralai/Mistral-Small-4-119B-2603 \
     --out /tmp/tokens --docs 1400
