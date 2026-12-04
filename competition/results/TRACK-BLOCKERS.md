@@ -7,7 +7,7 @@ unblock it, so the reason is checkable rather than a judgment call.
 
 | Track | Blocker | What would unblock it |
 | --- | --- | --- |
-| opt-nemotron | Halo already routes `nemotron_h` through the fused cross entropy and the native RMSNorm, so the obvious lever is a default rather than an entry. The remaining levers are a Mamba or expert kernel, which is a new kernel rather than a configuration. | A measured Mamba selective-scan or expert-grouped GEMM patch with loss and gradient parity. |
+| opt-nemotron | Checked against the model card: `NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16` has `model_type: nemotron_h` and no `final_logit_softcapping`, so the fused-softcap lever that produced the Muse Glimmer and Gemma entries does not transfer. Its 131,072-token head already runs Halo's fused cross entropy, and the native RMSNorm and grouped GEMM are defaults. | A measured Mamba selective-scan or expert-grouped GEMM patch with loss and gradient parity. |
 | opt-mistral | Mistral Small 4 is a 242 GB FP8 download that converts to about 222 GiB of BF16 on a 450 GiB scratch disk. The download alone does not fit beside the existing checkpoints. | A larger scratch volume, or a sharded conversion that never materializes the whole BF16 checkpoint. |
 
 ## Post-training
