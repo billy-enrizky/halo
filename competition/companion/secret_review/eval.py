@@ -38,7 +38,7 @@ def build_rows(limit: int, path: str = DATA) -> list[dict]:
     if not Path(path).is_file():
         generator = Path(__file__).resolve().parent / "make_data.py"
         subprocess.run(  # noqa: S603 - fixed script and arguments
-            [sys.executable, str(generator), "--out-dir", str(Path(path).parent)], check=True
+            [sys.executable, str(generator), "--out-dir", str(Path(path).resolve().parent)], check=True
         )
     if not Path(path).is_file():
         raise SystemExit(f"{path} is still missing after running {generator}")
