@@ -38,6 +38,7 @@ def main() -> int:
             ),
         ],
         tasks=1,
+        logging_dir="/tmp/datatrove-logs",
     ).run()
 
     # One flat uint32 stream: cut it to the token budget and keep the index rows that start inside the cut.

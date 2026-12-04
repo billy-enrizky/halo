@@ -6,16 +6,21 @@ cd /repo
 
 BASE=e4048dd7cbbfbc71dacf58281fa0f9063675af9f
 
-python - <<'PY'
+if [ -f /out/mistral-bf16/config.json ]; then
+    cp -R /out/mistral-bf16 /tmp/mistral-bf16
+else
+    python - <<'PY'
 from huggingface_hub import snapshot_download
 snapshot_download("mistralai/Mistral-Small-4-119B-2603",
                   allow_patterns=["model-*.safetensors", "*.json", "*.txt", "*.model"],
                   local_dir="/tmp/mistral-fp8")
 PY
-python scripts/before_training/convert_mistral4_bf16.py \
-    --model_id mistralai/Mistral-Small-4-119B-2603 --output_dir /tmp/mistral-bf16
+    python scripts/before_training/convert_mistral4_bf16.py \
+        --model_id mistralai/Mistral-Small-4-119B-2603 --output_dir /tmp/mistral-bf16
+    cp -R /tmp/mistral-bf16 /out/mistral-bf16
+fi
 
-pip install --quiet datatrove
+pip install --quiet --no-deps datatrove
 python competition/bench/build_token_slice.py --tokenizer /tmp/mistral-bf16 --out /tmp/tokens --docs 1400
 cp -R /tmp/tokens /out/mistral-fineweb-1048576 2>/dev/null || true
 
