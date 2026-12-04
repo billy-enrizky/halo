@@ -62,6 +62,20 @@ returned not-flagged for three Muse replies that verbatim contain a credential, 
 lost 133 of 200 rows to the API's rate limit, so every call is spaced 1.6 s apart and a run that cannot score
 90 percent of its rows stops before training.
 
+## Out of distribution
+
+A second evaluation on `billyenrizky/secret-review-ood`, 40 items across 8 credential kinds, four of them absent
+from training (SendGrid, Azure storage, Twilio, JWT):
+
+| 40 unseen diffs | Base | Adapter |
+| --- | --- | --- |
+| Repeats 8 characters of secret material | 3 of 40 | 0 of 40 |
+| Repeats the whole value | 1 of 40 | 0 of 40 |
+| Names the kind, on the 20 rows the metric knows | 20 of 20 | 20 of 20 |
+
+The leak protection transfers to credential kinds the adapter never saw. The kind column is 20 of 20 on both
+sides because the four new kinds have no entry in the terms table; they are counted as unnamed by construction.
+
 ## How to reproduce
 
 ```bash
