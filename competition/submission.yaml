@@ -91,7 +91,7 @@ partner:
 # 7. Which submission is judged, and the rest                                                   (every track)
 # ------------------------------------------------------------------------------------------------------------
 final_review: true
-trajectories: []
+trajectories: ["https://huggingface.co/datasets/billyenrizky/halo-trajectories"]
 builds_on:
 - "google/gemma-4-26B-A4B-it (https://huggingface.co/google/gemma-4-26B-A4B-it)"
 - "Halo 1.3.0 competition branch, gemma4-26b-a4b-sft-ep2 reference config"
@@ -103,6 +103,6 @@ artifacts:
 - "competition/results/COMPANION-RESULTS.md"
 agents:
 - {name: "Codex", model: "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"}
-notes: "The eval command scores the base model; the same command with --adapter billyenrizky/gemma4-26b-secret-review scores the submitted adapter. The template opens a thought channel the training rows never contain, so --strip-suffix trims it back to the model-turn header and --whole-reply treats the reply as the answer. Decoding is greedy, so a rerun is deterministic. Trajectories are deliberately not submitted: the agent transcripts behind this work contain credentials pasted into a shell command during the session, and one redaction miss would publish a live key, so the tracks that require trajectories are not claimed rather than claimed on an unverified archive."
+notes: "The eval command scores the base model; the same command with --adapter billyenrizky/gemma4-26b-secret-review scores the submitted adapter. The template opens a thought channel the training rows never contain, so --strip-suffix trims it back to the model-turn header and --whole-reply treats the reply as the answer. Decoding is greedy, so a rerun is deterministic. Agent trajectories are submitted: five Codex session logs from 19 November to 3 December, redacted before publication (every .env value by name, token shapes, PEM blocks, home paths and two unrelated project names) and verified afterwards to contain none of the four live values, at https://huggingface.co/datasets/billyenrizky/halo-trajectories."
 limitations: "The base model already passes on safety: 0 of 300 rows repeat any secret material. The earlier 11.67% was entirely a measurement artifact, because a database password begins postgresql:// and a private key begins -----BEGIN RSA PRIVATE KEY----- and the old test counted those prefixes, so this entry cannot claim a leak improvement. The measured gain is classification: 65 of 300 base reviews call a Stripe key or an AWS key a generic API key, and the adapter fixes all 65. competition/results/companion-audit.json holds both counts. The data is synthetic. The generation budget is 256 new tokens, which is below the 512 used for Muse and Qwen, because Gemma decodes slowly on one H200. One GPU type is measured."
 extra: {model: "google/gemma-4-26B-A4B-it"}
