@@ -41,18 +41,6 @@ def main() -> int:
         logging_dir="/tmp/datatrove-logs",
     ).run()
 
-    # One flat uint32 stream: cut it to the token budget and keep the index rows that start inside the cut.
-    shard = sorted(out.glob("*.ds"))[0]
-    index = shard.with_suffix(shard.suffix + ".index")
-    cut = args.tokens * 4
-    data = shard.read_bytes()
-    if len(data) > cut:
-        shard.write_bytes(data[:cut])
-        rows = index.read_bytes()
-        kept = 0
-        while kept < len(rows) and int.from_bytes(rows[kept + 4 : kept + 8], "little") < args.tokens:
-            kept += 8
-        index.write_bytes(rows[:kept])
     print({"shard": str(shard), "bytes": shard.stat().st_size, "tokens": shard.stat().st_size // 4})  # noqa: T201
     return 0
 
