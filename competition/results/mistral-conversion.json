@@ -20,13 +20,23 @@
   ],
   "measured_on": "2026-12-04",
   "slice": {
-    "built_on": "a cpu-upgrade job, 40 seconds, datatrove in its own venv",
-    "first_attempt": "truncating the .ds to 4 MiB left the .index ending past the cut, and Halo refused the folder: 'index does not end at the 1048576 tokens ... its last document ends at 1509843'",
-    "fix": "keep the whole tokenized file; the slice is whatever the documents produce",
-    "tokenizer_only": "datatrove needs the tokenizer, not the 222 GiB checkpoint, so this never belongs on a GPU job"
+    "built_on": "cpu-upgrade job, 53 seconds, datatrove in its own venv",
+    "tokens": 1007618,
+    "bytes": 4030472,
+    "tokenizer_stamp": "mistralai/Mistral-Small-4-119B-2603|4",
+    "bug_found": "the first build truncated the .ds to 4 MiB and left the .index ending at 1,509,843 tokens; Halo refused the folder with 'index does not end at the 1048576 tokens'",
+    "fix": "keep the whole tokenized file and size the document count instead (970 documents gives 1,007,618 tokens)"
   },
   "remaining_work": [
-    "Rebuild the slice without truncation (CPU, about a minute) and commit it.",
-    "Run one 8-GPU probe: convert, then one step at 8192 on each side. Every probe so far failed before the step for an infrastructure reason, never for a model reason."
+    "One 8-GPU job: convert the checkpoint (23 min) and run one step at 8192 on each side.",
+    "If the ratio is real, sweep the eleven points."
+  ],
+  "probe_history": [
+    "read-only repo mount for datatrove logs",
+    "datatrove imported without its dependencies under --no-deps",
+    "datatrove without pyarrow",
+    "the index mismatch above",
+    "no h200x8 capacity",
+    "cancelled by the platform during the third conversion shard, 23 minutes in"
   ]
 }
