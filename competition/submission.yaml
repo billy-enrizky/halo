@@ -75,7 +75,7 @@ finetune:
   dataset: "billyenrizky/muse-secret-review"
   dataset_code: "competition/companion/secret_review/make_data.py"
   generated_with: []
-  eval_command: "python competition/companion/secret_review/eval.py --tag inkling-base --limit 300 --model thinkingmachines/Inkling-2-Mini --revision fcd43a4241eb71e9f56f5f4d4bb125438cc613d9 --prompt-suffix '<|message_model|><|content_text|>' --whole-reply --max-new-tokens 256"
+  eval_command: "python competition/companion/secret_review/eval.py --tag inkling-tuned --limit 300 --model thinkingmachines/Inkling-2-Mini --revision fcd43a4241eb71e9f56f5f4d4bb125438cc613d9 --prompt-suffix '<|message_model|><|content_text|>' --whole-reply --max-new-tokens 256 --adapter billyenrizky/inkling2-mini-secret-review"
   eval_data: "billyenrizky/muse-secret-review"
   post: ""
 
