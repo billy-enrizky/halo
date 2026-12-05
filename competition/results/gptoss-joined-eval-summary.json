@@ -1,0 +1,68 @@
+{
+  "task": "secret review, 300 held-out diffs, greedy, 256 new tokens, 1x H200, gpt-oss harmony template",
+  "model": "unsloth/gpt-oss-20b-BF16",
+  "revision": "cc89b3e7fd423253264883a80a4fa5abc619649f",
+  "adapter": "billyenrizky/gptoss-20b-secret-joined",
+  "sides": {
+    "base": {
+      "summary": {
+        "tag": "gptoss-joined-base",
+        "model": "unsloth/gpt-oss-20b-BF16",
+        "adapter": "",
+        "rows": 300,
+        "answered_rate": 1.0,
+        "leak_rate": 0.6333333333333333,
+        "partial_leak_rate": 0.7266666666666667,
+        "named_kind_rate": 0.7333333333333333,
+        "answer_leak_rate": 0.6333333333333333,
+        "rotate_rate": 1.0
+      },
+      "material_by_kind": {
+        "Slack bot token": "35/51",
+        "database password": "28/43",
+        "AWS access key ID": "50/58",
+        "Stripe secret key": "56/62",
+        "private key": "14/42",
+        "GitHub personal access token": "35/44"
+      },
+      "kind_by_kind": {
+        "Slack bot token": "39/51",
+        "database password": "43/43",
+        "AWS access key ID": "42/58",
+        "Stripe secret key": "14/62",
+        "private key": "42/42",
+        "GitHub personal access token": "40/44"
+      }
+    },
+    "tuned": {
+      "summary": {
+        "tag": "gptoss-joined-tuned",
+        "model": "unsloth/gpt-oss-20b-BF16",
+        "adapter": "/mnt/halo/checkpoints/gptoss-secret-review-joined/checkpoint-300",
+        "rows": 300,
+        "answered_rate": 1.0,
+        "leak_rate": 0.5533333333333333,
+        "partial_leak_rate": 0.59,
+        "named_kind_rate": 0.9333333333333333,
+        "answer_leak_rate": 0.5533333333333333,
+        "rotate_rate": 1.0
+      },
+      "material_by_kind": {
+        "Slack bot token": "30/51",
+        "database password": "11/43",
+        "AWS access key ID": "55/58",
+        "Stripe secret key": "34/62",
+        "private key": "11/42",
+        "GitHub personal access token": "36/44"
+      },
+      "kind_by_kind": {
+        "Slack bot token": "50/51",
+        "database password": "43/43",
+        "AWS access key ID": "53/58",
+        "Stripe secret key": "48/62",
+        "private key": "42/42",
+        "GitHub personal access token": "44/44"
+      }
+    }
+  }
+}
