@@ -75,7 +75,7 @@ finetune:
   dataset: "billyenrizky/muse-secret-review"
   dataset_code: "competition/companion/secret_review/make_data.py"
   generated_with: []
-  eval_command: "python competition/companion/secret_review/eval.py --tag qwen-base --limit 300 --model Qwen/Qwen3-4B-Instruct-2507 --revision cdbee75f17c01a7cc42f958dc650907174af0554"
+  eval_command: "python competition/companion/secret_review/eval.py --tag qwen-tuned --limit 300 --model Qwen/Qwen3-4B-Instruct-2507 --revision cdbee75f17c01a7cc42f958dc650907174af0554 --adapter billyenrizky/qwen3-4b-secret-review"
   eval_data: "billyenrizky/muse-secret-review"
   post: ""
 
@@ -83,7 +83,7 @@ finetune:
 # 6. Best-use tracks                                                               (anything in partner_tracks)
 # ------------------------------------------------------------------------------------------------------------
 partner:
-  used: "Modal: the 1x H200 LoRA training run and both 1x H200 evaluations for the SFT adapter, and the 300-row base and adapter evaluations for the White Circle run. White Circle: 480 sampled reviews scored against the credential-kind policy, whose verdicts were the reward of a 3-epoch offline GRPO run on 1x H200; the adapter is billyenrizky/qwen3-4b-wc-kind. Hugging Face Jobs: the White Circle training and evaluation jobs, with the scored set and adapter kept in a bucket. Hugging Face Hub: the dataset and both adapters. Nebius Token Factory: an independent judge, Qwen/Qwen3-30B-A3B-Instruct-2507, run over 240 saved replies to audit the credential-kind axis, with a second pass on the leak axis that came back inverted and is recorded as a negative result."
+  used: "Modal: the 1x H200 LoRA training run and both 1x H200 evaluations for the SFT adapter, and the 300-row base and adapter evaluations for the White Circle run. White Circle: 480 sampled reviews scored against the credential-kind policy, whose verdicts were the reward of a 3-epoch offline GRPO run on 1x H200; the adapter is billyenrizky/qwen3-4b-wc-kind. Hugging Face Jobs: the White Circle training and evaluation jobs, with the scored set and adapter kept in a bucket. Hugging Face Hub: the dataset and both adapters. Nebius Token Factory: an independent judge, Qwen/Qwen3-30B-A3B-Instruct-2507, run over 280 saved replies to audit the credential-kind axis, with a second pass on the leak axis that came back inverted and is recorded as a negative result."
   url: "https://huggingface.co/billyenrizky/qwen3-4b-secret-review"
   video: ""
 

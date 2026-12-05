@@ -7,7 +7,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 - Track: ft-hf
 - Model: Qwen/Qwen3-4B-Instruct-2507, Halo's own `qwen3-4b` reference checkpoint
-- Best-use tracks: modal
+- Best-use tracks: modal, white-circle, nebius
 - Team lead: @billy-enrizky
 - Branch of the public fork that holds the final code: ft-hf
 
@@ -99,7 +99,7 @@ python scripts/training/sft.py competition/companion/secret_review/qwen3-4b-sft.
 - **Hugging Face Hub**: the dataset and both adapters.
 - **White Circle**: 480 sampled reviews scored against the credential-kind policy, whose verdicts were the
   reward of a 3-epoch offline GRPO run on 1x H200.
-- **Nebius Token Factory**: an independent judge over saved replies, 240 on the kind axis and 24 on the leak
+- **Nebius Token Factory**: an independent judge over saved replies, 280 on the kind axis and 24 on the leak
   axis, with no GPU in the loop.
 
 ### Nebius: an independent judge over saved replies
