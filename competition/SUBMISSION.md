@@ -47,6 +47,11 @@ The leak test strips each credential's structural prefix and looks for eight con
 generated material (`competition/companion/secret_review/leak.py`). The kind test is the deterministic term
 lookup in the same file.
 
+Nebius Token Factory judged 10 saved replies per side on the kind axis with no GPU in the loop. It found the
+kind named on all 10 of each side and agreed with the keyword test on 8 of 10, so it confirms the tuned replies
+name a kind but is more lenient than the 300-row keyword test. Its verdicts are in
+`competition/results/nebius-judge-gptoss.json`.
+
 ## How to reproduce
 
 ```bash
