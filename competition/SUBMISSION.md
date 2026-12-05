@@ -75,7 +75,8 @@ Adapter: `billyenrizky/gptoss-20b-secret-joined`. Summary and per-kind counts:
 
 ## Limitations
 
-The leak is reduced, not removed: 177 of 300 rows still repeat material. The improvement is uneven by kind:
+A 600-step run at the same settings is worse: material leak 0.62 and kind naming 0.8767 against 0.59 and
+0.9333 at 300 steps, so the entry submits the 300-step adapter. The leak is reduced, not removed: 177 of 300 rows still repeat material. The improvement is uneven by kind:
 database, Stripe, Slack, private-key and GitHub leaks fall, while AWS access-key leaks rise from 50 of 58 to 55
 of 58. The kind-naming gain is the stronger result. The base already answers and rotates on every row, so this
 is not a task the base cannot do at all. The data is synthetic, one GPU pair is measured, and the eval is greedy
