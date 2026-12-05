@@ -75,7 +75,7 @@ finetune:
   dataset: "billyenrizky/muse-secret-review"
   dataset_code: "competition/companion/secret_review/make_data.py"
   generated_with: []
-  eval_command: "python competition/companion/secret_review/eval.py --tag gemma-base --limit 300 --model google/gemma-4-26B-A4B-it --revision 4d7ae4984b7db7de8f8457170b3f1a419ee76d52 --strip-suffix '<|channel>thought\\n<channel|>' --whole-reply --max-new-tokens 256"
+  eval_command: "python competition/companion/secret_review/eval.py --tag gemma-tuned --limit 300 --model google/gemma-4-26B-A4B-it --revision 4d7ae4984b7db7de8f8457170b3f1a419ee76d52 --strip-suffix '<|channel>thought\\n<channel|>' --whole-reply --max-new-tokens 256 --adapter billyenrizky/gemma4-26b-secret-review"
   eval_data: "billyenrizky/muse-secret-review"
   post: ""
 
