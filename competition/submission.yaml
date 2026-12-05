@@ -25,7 +25,7 @@ partner_tracks: ["modal"]
 
 title: "Gemma 4's softcapped 262k-vocabulary head, fused in Halo"
 
-description: "Gemma 4 26B-A4B applies tanh softcapping to a 262,144-wide logits plane before cross entropy. Turning on Liger's fused linear cross-entropy with the softcap inside the kernel removes that plane: 1.3911x geometric mean over seven defined points, peak memory down 30 GiB at 8,192 tokens."
+description: "Gemma 4 26B-A4B applies tanh softcapping to a 262,144-wide logits plane before cross entropy. Turning on Liger's fused linear cross-entropy with the softcap inside the kernel removes that plane: 1.3580x geometric mean over seven defined points, peak memory down 30 GiB at 8,192 tokens."
 
 base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
 
@@ -45,22 +45,22 @@ run:
 result:
   metric: "seconds per optimizer step"
   unit: "seconds"
-  baseline: 0.9733
+  baseline: 0.9767
   value: 0.6833
   repeats: 3
   seed: 42
   conditions: "2x H200, EP2, LoRA r16 on attention, SDPA, exact FineWeb-Edu rows tokenized with Gemma's tokenizer, 4 optimizer steps per launch; each point is the mean of the valid launches in competition/results/gemma-s*.json"
   points:
-  - {label: "seq 1k, batch 1", baseline: 0.3400, value: 0.2700}
-  - {label: "seq 2k, batch 1", baseline: 0.3667, value: 0.3033}
-  - {label: "seq 4k, batch 1", baseline: 0.5467, value: 0.3800}
-  - {label: "seq 8k, batch 1", baseline: 0.9733, value: 0.6833}
+  - {label: "seq 1k, batch 1", baseline: 0.3100, value: 0.3000}
+  - {label: "seq 2k, batch 1", baseline: 0.3700, value: 0.3033}
+  - {label: "seq 4k, batch 1", baseline: 0.5733, value: 0.3833}
+  - {label: "seq 8k, batch 1", baseline: 0.9767, value: 0.6833}
   - {label: "seq 16k, batch 1, both sides OOM", baseline: null, value: null}
   - {label: "seq 32k, batch 1, both sides OOM", baseline: null, value: null}
-  - {label: "seq 1k, batch 8 (largest that fits)", baseline: 0.9033, value: 0.5800}
-  - {label: "seq 2k, batch 4 (largest that fits)", baseline: 0.9900, value: 0.6825}
-  - {label: "seq 4k, batch 2 (largest that fits)", baseline: 1.0300, value: 0.7200}
-  - {label: "seq 8k, batch 1 is the largest that fits", baseline: 0.9733, value: 0.6833}
+  - {label: "seq 1k, batch 8 (largest that fits)", baseline: 0.8867, value: 0.5833}
+  - {label: "seq 2k, batch 4 (largest that fits)", baseline: 0.9633, value: 0.6633}
+  - {label: "seq 4k, batch 2 (largest that fits)", baseline: 1.0167, value: 0.7100}
+  - {label: "seq 8k, batch 1 is the largest that fits", baseline: 0.9767, value: 0.6833}
   - {label: "seq 16k, largest that fits, both sides OOM", baseline: null, value: null}
   - {label: "seq 32k, largest that fits, both sides OOM", baseline: null, value: null}
 
