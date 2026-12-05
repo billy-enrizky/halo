@@ -8,21 +8,21 @@ unblock it, so the reason is checkable rather than a judgment call.
 | Track | Blocker | What would unblock it |
 | --- | --- | --- |
 | opt-nemotron | Checked against the model card: `NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16` has `model_type: nemotron_h` and no `final_logit_softcapping`, so the fused-softcap lever that produced the Muse Glimmer and Gemma entries does not transfer. Its 131,072-token head already runs Halo's fused cross entropy, and the native RMSNorm and grouped GEMM are defaults. | A measured Mamba selective-scan or expert-grouped GEMM patch with loss and gradient parity. |
-| opt-mistral | **The disk blocker was wrong.** A job disk is 28 TiB, the 241 GB FP8 download runs at 809 MB/s, and the conversion writes 222.40 GiB in 23 minutes (`competition/results/mistral-conversion.json`). The lever is real too: `mistral4` leaves `fused_linear_cross_entropy` off by default, unlike Zaya and the Inklings, so its 131,072-token head builds a plane Halo could remove. Branch `opt-mistral` holds the patch and the recipe. | One 8-GPU job that converts, builds the datatrove token slice in a separate venv, and runs the sweep. Two probe attempts died on infrastructure details (a read-only log dir, then datatrove's dependencies) and a third did not schedule. |
+| opt-mistral | **The lever is not reachable.** The disk blocker was wrong (28 TiB disk, 241 GB download at 809 MB/s, 222.40 GiB conversion in 23 minutes, `competition/results/mistral-conversion.json`), and `mistral4` does leave `fused_linear_cross_entropy` off by default. But the checkpoint loads as the `mistral3` multimodal wrapper, and `halo/model_loading/liger/dispatch.py` forces the fused loss off under a wrapper head by design: the `Mistral4ForCausalLM` the patch targets is never instantiated by `Mistral3ForConditionalGeneration`. At 119B with 6B active, the logits plane is also a small fraction of the step, so the Gemma-style gain would not transfer. Branch `opt-mistral` holds a patch that is a no-op on the wrapper. | A wrapper-level fused forward for `Mistral3ForConditionalGeneration` with loss parity, or a text-only BF16 export that loads as `Mistral4ForCausalLM`, plus the ~$180 the full EP8 reference sweep needs. |
 
 ## Post-training
 
 | Track | Blocker | What would unblock it |
 | --- | --- | --- |
 | ft-gpt-oss | Five mechanisms, all null. SFT cannot open the analysis channel because Halo's completion-span logic expects every assistant turn to end on the template's terminator. Offline GRPO avoids that logic and does train the reasoning channel: 480 reviews, 86 mixed reward groups, 429,090 completion tokens, and the held-out material leak still moved only 0.6333 to 0.6267. Adapter `billyenrizky/gptoss-20b-secret-rl`; `competition/results/gptoss-rl.json`. | More capacity or steps than LoRA r16 over 120 prompts, or a reward that scores the reasoning channel separately from the answer. |
-| ft-mistral | Same mistaken disk blocker as opt-mistral. The model converts; what is missing is the token slice and 8-GPU time. | The same job as opt-mistral, then a companion pass on the converted checkpoint. |
+| ~~ft-mistral~~ | **Entered.** The post-training track does not need the 119B checkpoint: Mistral Small 24B (`mistralai/Mistral-Small-24B-Instruct-2501`, 23.57B dense, Apache 2.0) trains on one H200 in 297.6 s. Credential-kind naming goes from 177 of 300 to 300 of 300, secret material from 2 of 300 to 0 of 300. Adapter `billyenrizky/mistral-24b-secret-review`; Nebius judge agrees on 30 of 30 adapter replies. | Done. |
 
 ## Best use
 
 | Track | Blocker | What would unblock it |
 | --- | --- | --- |
 | best-use Baseten | No API key in the environment, and no run was made there. | A Baseten key; a rollout sandbox for the companion's agentic runs. |
-| best-use Nebius | No API key. | A Nebius Token Factory key for generation or judging. |
+| ~~best-use Nebius~~ | **Entered.** Token Factory judged saved replies for `ft-hf` (280 on the kind axis, 24 on the leak axis), generated the 40-item out-of-distribution slice, and judged 60 replies for `ft-mistral` (30 base, 30 adapter). No GPU in the loop. | Done. |
 | best-use OpenRouter | No API key. | An OpenRouter key for labelling or judging. |
 | best-use Firecrawl | No API key. | A Firecrawl key for a web-research dataset. |
 | best-use Lovable | No key and no dashboard built there. | A Lovable key and a published dashboard. |
