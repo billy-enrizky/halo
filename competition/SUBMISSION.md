@@ -29,15 +29,15 @@ optimizer steps per launch, three repeats per side.
 
 | Sequence | Batch | Base step (s) | Fused step (s) | Speedup |
 | --- | --- | --- | --- | --- |
-| 1,024 | 1 | 0.3400 | 0.2700 | 1.2593x |
-| 2,048 | 1 | 0.3667 | 0.3033 | 1.2091x |
-| 4,096 | 1 | 0.5467 | 0.3800 | 1.4386x |
-| 8,192 | 1 | 0.9733 | 0.6833 | 1.4244x |
-| 1,024 | 8 | 0.9033 | 0.5800 | 1.5575x |
-| 2,048 | 4 | 0.9900 | 0.6825 | 1.4505x |
-| 4,096 | 2 | 1.0300 | 0.7200 | 1.4306x |
+| 1,024 | 1 | 0.3100 | 0.3000 | 1.0333x |
+| 2,048 | 1 | 0.3700 | 0.3033 | 1.2198x |
+| 4,096 | 1 | 0.5733 | 0.3833 | 1.4957x |
+| 8,192 | 1 | 0.9767 | 0.6833 | 1.4293x |
+| 1,024 | 8 | 0.8867 | 0.5833 | 1.5200x |
+| 2,048 | 4 | 0.9633 | 0.6633 | 1.4523x |
+| 4,096 | 2 | 1.0167 | 0.7100 | 1.4319x |
 
-Geometric mean over the seven defined points: **1.3911x**. Peak allocation falls from 128.60 to 98.91 GiB at
+Geometric mean over the seven defined points: **1.3580x**. Peak allocation falls from 128.50 to 98.92 GiB at
 8,192 tokens.
 
 ## How to reproduce
@@ -62,7 +62,7 @@ It materializes both commits from Git, copies the same recipe and token slice in
 ## Limits
 
 At 16,384 and 32,768 tokens both sides run out of memory on two H200 at EP2, at every batch that fits, so
-those required points carry no timing: the base already peaks at 128.60 of 141 GiB at 8,192. The 16,384 point
+those required points carry no timing: the base already peaks at 128.50 of 141 GiB at 8,192. The 16,384 point
 was also tried on eight H200 at EP8 and fails there too, at 135.64 GiB allocated per rank, because expert
 parallelism shards weights rather than the sequence and this family has no context parallelism in Halo. The largest
 batch was found by probing upward until it failed, and 12 at 1k, 6 at 2k and 4 at 4k all failed. One GPU type
