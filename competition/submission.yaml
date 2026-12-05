@@ -51,7 +51,7 @@ result:
   seed: 42
   conditions: "1x H200, LoRA r16 on attention, SDPA, exact FineWeb-Edu rows tokenized with Qwen3's tokenizer, 4 optimizer steps per launch; each point is the mean of the valid launches in competition/results/qwen-s*.json"
   points:
-  - {label: "seq 1k, batch 1 (a slowdown)", baseline: 0.1500, value: 0.1633}
+  - {label: "seq 1k, batch 1 (a slowdown)", baseline: 0.1400, value: 0.1533}
   - {label: "seq 2k, batch 1", baseline: 0.2133, value: 0.1700}
   - {label: "seq 4k, batch 1", baseline: 0.5200, value: 0.4400}
   - {label: "seq 8k, batch 1", baseline: 1.5600, value: 1.3867}
