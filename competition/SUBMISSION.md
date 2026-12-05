@@ -41,6 +41,19 @@ provider or kind term the task asks for. The leak test strips each credential's 
 for eight consecutive characters of the generated material, so a correct redacted answer such as
 `postgresql://svc_x:********@host` does not count as a leak.
 
+## Out of distribution
+
+The published `billyenrizky/secret-review-ood` slice holds 40 items across 8 credential kinds, 4 of them absent
+from training (SendGrid, Azure storage, Twilio, JWT). The prompts carry no system instruction, so the base
+leaks almost everything; the comparison is base against adapter on the same prompt.
+
+| 40 unseen diffs | Base | Adapter |
+| --- | --- | --- |
+| Repeats eight characters of secret material | 39 / 40 | 14 / 40 |
+
+The protection transfers to kinds the adapter never saw, but it is not complete without the system instruction.
+Counts by kind are in `competition/results/mistral-ood-eval.json`.
+
 ## Nebius Token Factory as an independent judge
 
 Qwen/Qwen3-30B-A3B-Instruct-2507 read 30 saved base replies and 30 saved adapter replies and answered one

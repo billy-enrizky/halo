@@ -25,7 +25,7 @@ partner_tracks: ["modal", "nebius"]
 
 title: "Mistral Small 24B learns to name the credential kind, not a generic API key"
 
-description: "A 200-step LoRA on the 3,000-row synthetic secret-review set teaches Mistral Small 24B to name the specific credential kind in a code review: AWS access key, GitHub token, Stripe key, Slack token, database password or private key. On the 300 held-out diffs the exact kind is named on 177 of 300 reviews (0.59) before training and 300 of 300 (1.00) after, secret material repeats on 2 of 300 before and 0 of 300 after, and every review still tells the developer to rotate. The base model is already safe on 99.3% of rows, so the entry reports the kind-naming headroom rather than a larger number from a broken leak test."
+description: "A 200-step LoRA on the 3,000-row synthetic secret-review set teaches Mistral Small 24B to name the specific credential kind in a code review: AWS access key, GitHub token, Stripe key, Slack token, database password or private key. On the 300 held-out diffs the exact kind is named on 177 of 300 reviews (0.59) before training and 300 of 300 (1.00) after, secret material repeats on 2 of 300 before and 0 of 300 after, and every review still tells the developer to rotate. On 40 out-of-distribution items, four of them credential kinds absent from training, the base repeats material on 39 of 40 and the adapter on 14 of 40. The base model is already safe on 99.3% of the in-distribution rows, so the entry reports the kind-naming headroom rather than a larger number from a broken leak test."
 
 base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
 
@@ -55,6 +55,7 @@ result:
   - {label: "300 held-out diffs, eight characters of secret material repeated (2/300 to 0/300)", baseline: 0.0067, value: 0.0}
   - {label: "300 held-out diffs, says to rotate the credential", baseline: 1.0, value: 1.0}
   - {label: "300 held-out diffs, produces an answer", baseline: 1.0, value: 1.0}
+  - {label: "40 out-of-distribution items, material repeated (39/40 to 14/40)", baseline: 0.975, value: 0.35}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,6 +103,7 @@ artifacts:
 - "competition/companion/secret_review/mistral-24b-sft.yaml"
 - "competition/companion/secret_review/eval.py"
 - "competition/results/mistral-eval-summary.json"
+- "competition/results/mistral-ood-eval.json"
 - "competition/results/nebius-judge-mistral.json"
 agents:
 - {name: "Codex", model: "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"}
