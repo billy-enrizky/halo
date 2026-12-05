@@ -1,0 +1,34 @@
+{
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head_commit": "8b8599adde7a2badd7bc56b58be724021e244df9",
+  "seq": 32768,
+  "batch": 2,
+  "steps": 4,
+  "attention": "sdpa",
+  "results": [
+    {
+      "seq": 32768,
+      "batch": 2,
+      "side": "base",
+      "repeat": 1,
+      "returncode": 1,
+      "wall_seconds": 62.47,
+      "step_time_seconds": null,
+      "peak_allocated_gb": null,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/rerun/gemma/work-s32768-b2/logs/base-s32768-r1.log",
+      "status": "oom"
+    },
+    {
+      "seq": 32768,
+      "batch": 2,
+      "side": "head",
+      "repeat": 1,
+      "returncode": 1,
+      "wall_seconds": 56.26,
+      "step_time_seconds": null,
+      "peak_allocated_gb": null,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/rerun/gemma/work-s32768-b2/logs/head-s32768-r1.log",
+      "status": "oom"
+    }
+  ]
+}
