@@ -1,0 +1,34 @@
+{
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head_commit": "02a4b1f45440a70212cc7bf7fd6b0d9fc243e531",
+  "seq": 4096,
+  "batch": 4,
+  "steps": 4,
+  "attention": "sdpa",
+  "results": [
+    {
+      "seq": 4096,
+      "batch": 4,
+      "side": "base",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 57.64,
+      "step_time_seconds": 5.31,
+      "peak_allocated_gb": 129.1,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/rerun/qwen/work-s4096-b4/logs/base-s4096-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 4096,
+      "batch": 4,
+      "side": "head",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 54.22,
+      "step_time_seconds": 4.97,
+      "peak_allocated_gb": 80.0,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/rerun/qwen/work-s4096-b4/logs/head-s4096-r1.log",
+      "status": "ok"
+    }
+  ]
+}

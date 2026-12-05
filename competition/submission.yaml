@@ -25,7 +25,7 @@ partner_tracks: ["modal"]
 
 title: "Qwen3-4B's 152k-vocabulary head, fused, on Halo's single-GPU reference"
 
-description: "Qwen3-4B materializes a [tokens, 151936] logits plane before cross entropy on every step. The fused linear cross-entropy removes it: 1.0837x geometric mean over nine defined points on one H200, peak memory down from 129.10 to 80.00 GiB at 16,384 tokens, and one honest slowdown at 1,024 tokens where the plane is too small to pay for the kernel."
+description: "Qwen3-4B materializes a [tokens, 151936] logits plane before cross entropy on every step. The fused linear cross-entropy removes it: 1.0867x geometric mean over nine defined points on one H200, peak memory down from 129.10 to 80.00 GiB at 16,384 tokens, and one honest slowdown at 1,024 tokens where the plane is too small to pay for the kernel."
 
 base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
 
@@ -54,14 +54,14 @@ result:
   - {label: "seq 1k, batch 1 (a slowdown)", baseline: 0.1500, value: 0.1633}
   - {label: "seq 2k, batch 1", baseline: 0.2133, value: 0.1700}
   - {label: "seq 4k, batch 1", baseline: 0.5200, value: 0.4400}
-  - {label: "seq 8k, batch 1", baseline: 1.5633, value: 1.3900}
-  - {label: "seq 16k, batch 1", baseline: 5.3100, value: 4.9767}
+  - {label: "seq 8k, batch 1", baseline: 1.5600, value: 1.3867}
+  - {label: "seq 16k, batch 1", baseline: 5.3167, value: 4.9833}
   - {label: "seq 32k, batch 1, both sides OOM", baseline: null, value: null}
-  - {label: "seq 1k, batch 16 (largest that fits)", baseline: 5.3200, value: 4.9700}
-  - {label: "seq 2k, batch 8 (largest that fits)", baseline: 5.3150, value: 5.1300}
-  - {label: "seq 4k, batch 4 (largest that fits)", baseline: 5.3300, value: 4.9967}
-  - {label: "seq 8k, batch 2 (largest that fits)", baseline: 5.3150, value: 4.9833}
-  - {label: "seq 16k, batch 1 is the largest that fits", baseline: 5.3100, value: 4.9767}
+  - {label: "seq 1k, batch 16 (largest that fits)", baseline: 5.3300, value: 4.9933}
+  - {label: "seq 2k, batch 8 (largest that fits)", baseline: 5.3200, value: 4.9800}
+  - {label: "seq 4k, batch 4 (largest that fits)", baseline: 5.3100, value: 4.9700}
+  - {label: "seq 8k, batch 2 (largest that fits)", baseline: 5.3100, value: 4.9750}
+  - {label: "seq 16k, batch 1 is the largest that fits", baseline: 5.3167, value: 4.9833}
   - {label: "seq 32k, largest that fits, both sides OOM", baseline: null, value: null}
 
 # ------------------------------------------------------------------------------------------------------------
@@ -113,6 +113,6 @@ artifacts:
 - "examples/sft/qwen3/qwen3-4b-fineweb-lora-baseline.yaml"
 agents:
 - {name: "Codex", model: "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"}
-notes: "Every number quoted in competition/SUBMISSION.md is held here. Nine defined points give a geometric mean of 1.0837x: 1.2549x, 1.1818x, 1.1247x and 1.0670x at batch 1, 1.0704x, 1.0361x, 1.0667x and 1.0666x at the largest batch, and one slowdown of 0.9184x at 1,024 tokens. Peak allocation falls 129.10 to 80.00 GiB at 16,384. The base side adds --use_liger_kernel=false; both sides share the recipe, rows, ranks and seed. Agent trajectories are submitted: five Codex session logs from 19 November to 3 December, redacted before publication (every .env value by name, token shapes, PEM blocks, home paths and two unrelated project names) and verified afterwards to contain none of the four live values, at https://huggingface.co/datasets/billyenrizky/halo-trajectories."
+notes: "Every number quoted in competition/SUBMISSION.md is held here. Nine defined points give a geometric mean of 1.0867x: 1.2549x, 1.1818x, 1.1250x and 1.0669x at batch 1, 1.0674x, 1.0683x, 1.0684x and 1.0673x at the largest batch, and one slowdown of 0.9132x at 1,024 tokens. Peak allocation falls 129.10 to 80.00 GiB at 16,384. The base side adds --use_liger_kernel=false; both sides share the recipe, rows, ranks and seed. Agent trajectories are submitted: five Codex session logs from 19 November to 3 December, redacted before publication (every .env value by name, token shapes, PEM blocks, home paths and two unrelated project names) and verified afterwards to contain none of the four live values, at https://huggingface.co/datasets/billyenrizky/halo-trajectories."
 limitations: "The 1,024-token point is slower with the fused loss (0.9184x), because at that size the kernel's own cost exceeds the plane it removes; it is reported rather than dropped. 32,768 tokens is OOM on both sides on one H200, so that point carries no timing. One GPU type is measured, and the gain is smaller than the Muse and Gemma entries because a 4B model's head is a smaller share of its step."
 extra: {model: "Qwen/Qwen3-4B-Instruct-2507"}

@@ -1,0 +1,82 @@
+{
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head_commit": "02a4b1f45440a70212cc7bf7fd6b0d9fc243e531",
+  "seq": 1024,
+  "batch": 16,
+  "steps": 4,
+  "attention": "sdpa",
+  "results": [
+    {
+      "seq": 1024,
+      "batch": 16,
+      "side": "base",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 53.3,
+      "step_time_seconds": 5.31,
+      "peak_allocated_gb": 129.1,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/rerun/qwen/work-s1024-b16/logs/base-s1024-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 1024,
+      "batch": 16,
+      "side": "head",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 52.17,
+      "step_time_seconds": 5.0,
+      "peak_allocated_gb": 80.0,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/rerun/qwen/work-s1024-b16/logs/head-s1024-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 1024,
+      "batch": 16,
+      "side": "head",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 53.74,
+      "step_time_seconds": 4.98,
+      "peak_allocated_gb": 80.0,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/rerun/qwen/work-s1024-b16/logs/head-s1024-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 1024,
+      "batch": 16,
+      "side": "base",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 54.36,
+      "step_time_seconds": 5.34,
+      "peak_allocated_gb": 129.1,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/rerun/qwen/work-s1024-b16/logs/base-s1024-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 1024,
+      "batch": 16,
+      "side": "base",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 54.78,
+      "step_time_seconds": 5.34,
+      "peak_allocated_gb": 129.1,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/rerun/qwen/work-s1024-b16/logs/base-s1024-r3.log",
+      "status": "ok"
+    },
+    {
+      "seq": 1024,
+      "batch": 16,
+      "side": "head",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 52.73,
+      "step_time_seconds": 5.0,
+      "peak_allocated_gb": 80.0,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/rerun/qwen/work-s1024-b16/logs/head-s1024-r3.log",
+      "status": "ok"
+    }
+  ]
+}
