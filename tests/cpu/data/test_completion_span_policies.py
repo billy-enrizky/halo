@@ -8,6 +8,7 @@ import pytest
 import torch
 
 from halo.data.completion_spans import (
+    JOINED_SPAN_POLICY,
     PADDED_SPAN_POLICY,
     SELF_DISTILL_SPAN_POLICY,
     SpanBounds,
@@ -232,3 +233,16 @@ def test_extra_ignore_ids_inside_a_span_stay_masked(span_policy):
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-v"]))
+
+
+def test_joined_policy_trains_analysis_and_final_as_one_span():
+    """The gpt-oss shape: M1 opens the assistant turn, the analysis runs to an untracked END, the final channel opens
+    at M1 M2, and the turn closes at EOS. The bounded collator no-ops the analysis span; joined runs one span from
+    the analysis opener through the final channel to the terminator."""
+    row = [U, M1, A, END, M1, M2, A, EOS]
+
+    bounded = resolve_completion_spans(row, [M1], frozenset({EOS}), bound_by_next_start=True)
+    joined = resolve_completion_spans(row, [M1], frozenset({EOS}), **JOINED_SPAN_POLICY)
+
+    assert bounded == ([1, 4], [-1, 7])
+    assert joined == ([1], [7])

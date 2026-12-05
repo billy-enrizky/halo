@@ -59,6 +59,13 @@ class ConversationRenderArguments(ValidatedConfig):
             "user message."
         },
     )
+    completion_span_policy: str = field(
+        default="bounded",
+        metadata={
+            "help": "bounded (default) or joined. joined lets one completion span run across the chat template's "
+            "analysis-to-final switch, so a reasoning channel and its answer train as one span (gpt-oss harmony)."
+        },
+    )
     interleaved_thinking: bool = field(
         default=False,
         metadata={
@@ -73,6 +80,10 @@ class ConversationRenderArguments(ValidatedConfig):
         owner = type(self).__name__
         # The rows are rendered from this column, and a null would reach the loader as no column to check.
         require_text(owner, conversation_field=self.conversation_field)
+        if self.completion_span_policy not in ("bounded", "joined"):
+            raise ValueError(
+                f"{owner}: completion_span_policy={self.completion_span_policy!r}; expected 'bounded' or 'joined'."
+            )
         if self.assistant_message_template is not None and not self.train_on_completions_only:
             raise ValueError(
                 f"{owner}: assistant_message_template marks the completions train_on_completions_only trains on, and "

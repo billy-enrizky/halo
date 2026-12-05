@@ -29,6 +29,14 @@ PADDED_SPAN_POLICY: dict[str, bool] = {
 }
 # Packed rows carry no trailing pad, so only there may a terminator-less turn end at the last position.
 PACKED_SPAN_POLICY: dict[str, bool] = {**PADDED_SPAN_POLICY, "eos_fallback_to_end": True}
+# One span runs from the marker through the template's own analysis-to-final switch to the turn's terminator, so a
+# reasoning channel and its answer train as one span. gpt-oss: the marker opens the analysis channel, `<|end|>` is
+# not an eos, and `<|return|>` closes the turn.
+JOINED_SPAN_POLICY: dict[str, bool] = {
+    "include_marker": True,
+    "bound_by_next_start": False,
+    "eos_fallback_to_end": False,
+}
 SELF_DISTILL_SPAN_POLICY: dict[str, bool] = {
     "include_marker": False,
     "bound_by_next_start": False,

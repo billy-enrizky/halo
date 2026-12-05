@@ -199,6 +199,7 @@ def _flat_text_collator(
         keeps_packed_rows=parallelism_config.pp_size > 1,
         allow_cross_document_linear_attention=args.allow_cross_document_linear_attention,
         emit_varlen_one_document=True,
+        completion_span_policy=args.completion_span_policy,
     )
 
 

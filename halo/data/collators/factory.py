@@ -12,7 +12,12 @@ from halo.data.collators.padded import (
     DataCollatorForCompletionOnlyLM,
     DataCollatorForLanguageModelingWithVarlen,
 )
-from halo.data.completion_spans import PACKED_SPAN_POLICY, PADDED_SPAN_POLICY, reject_untrainable_text_completions
+from halo.data.completion_spans import (
+    JOINED_SPAN_POLICY,
+    PACKED_SPAN_POLICY,
+    PADDED_SPAN_POLICY,
+    reject_untrainable_text_completions,
+)
 from halo.data.turn_markers import resolve_eos_token_ids
 from halo.models.attention.selection import effective_attn_implementation, is_flash_attn_implementation
 from halo.models.segment_markers import segment_markers_for
@@ -38,6 +43,7 @@ def select_data_collator(
     allow_cross_document_linear_attention: bool = False,
     per_device_eval_batch_size: int = 0,
     emit_varlen_one_document: bool = False,
+    completion_span_policy: str = "bounded",
 ):
     """The collator matching the config, ``None`` for TRL's own; raises on a combination no collator can serve.
     ``model_config`` and ``generation_config`` supply the eos set that ends assistant turns (GLM-4's role-marker
@@ -62,18 +68,23 @@ def select_data_collator(
         pad_to_multiple_of=pad_to_multiple_of,
     )
     markers = segment_markers_for(model_config)
+    if completion_span_policy == "joined":
+        span_policy = JOINED_SPAN_POLICY
+    else:
+        span_policy = PACKED_SPAN_POLICY if packing or padding_free else PADDED_SPAN_POLICY
     completion_kwargs = {
         "response_prompt_template": assistant_message_template,
         "tokenizer": tokenizer,
         "train_on_last_assistant_only": train_on_last_assistant_only,
         "eos_token_ids": resolve_eos_token_ids(tokenizer, model_config, generation_config),
+        "span_policy": span_policy,
     }
     if train_on_completions_only:
         reject_untrainable_text_completions(
             tokenizer,
             assistant_message_template,
             completion_kwargs["eos_token_ids"],
-            PACKED_SPAN_POLICY if packing or padding_free else PADDED_SPAN_POLICY,
+            span_policy,
             "select_data_collator",
         )
     last_only = ", last-only" if train_on_last_assistant_only else ""
