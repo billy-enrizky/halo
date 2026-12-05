@@ -44,6 +44,7 @@ FILES = {
     "inkling": ("eval-inkling-base", "eval-inkling-tuned"),
     "gemma": ("eval-gemma-base", "eval-gemma-tuned"),
     "nemotron": ("eval-nemotron-base", "eval-nemotron-tuned"),
+    "mistral": ("eval-mistral-base", "eval-mistral-tuned"),
 }
 
 

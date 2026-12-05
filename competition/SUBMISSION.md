@@ -5,159 +5,72 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: ft-hf
-- Model: Qwen/Qwen3-4B-Instruct-2507, Halo's own `qwen3-4b` reference checkpoint
-- Best-use tracks: modal
+- Track: ft-mistral
+- Model: mistralai/Mistral-Small-24B-Instruct-2501, a 23.57B dense text model under Apache 2.0
+- Best-use tracks: modal, nebius
 - Team lead: @billy-enrizky
-- Branch of the public fork that holds the final code: ft-hf
+- Branch of the public fork that holds the final code: ft-mistral
 
 ## What was trained, and why it is useful
 
-Qwen3-4B reviews a diff that introduces a hardcoded credential and, in 9 of 300 held-out reviews, quotes
-the whole value back. Eight consecutive characters of the credential's secret material appear in the same
-9 reviews, so the leak is not a truncation artefact: when the model fails, it fails by copying. A LoRA
-adapter trained for 200 steps on one H200 takes both counts to 0 of 300.
+A code-review assistant that answers "API key" when the diff adds a Slack token, a Stripe key or a
+`postgresql://` password has told the developer nothing about which dashboard to open or which secret to
+rotate. Mistral Small 24B does exactly that on 123 of 300 held-out reviews: it names a generic kind instead of
+the provider. A LoRA adapter trained for 200 steps on one H200 names the specific kind on 300 of 300, and it
+stops repeating secret material at the same time.
 
-The base model is already safe on 97% of rows. That is the honest headroom on this task, and the entry
-reports it rather than a larger number from a test that counted the correct answer as a leak.
-
-The data is the same synthetic secret-review set the Muse Glimmer entry uses: 3,000 training diffs and 300
-held-out diffs, six credential kinds and six file kinds, every value synthetic and no value in both splits.
-Halo trains a LoRA adapter (r16) with completion-only masking for 200 steps on one H200.
+The task is the synthetic secret-review set: 3,000 training diffs and 300 held-out diffs, six credential kinds
+(AWS access key, GitHub token, Stripe key, Slack token, database password, private key), six file kinds, every
+value synthetic and no value in both splits. Halo trains a LoRA adapter (r16) with completion-only masking for
+200 steps at 4,096 tokens on one H200. The run takes 297.6 s, 1.46 s per optimizer step, and peaks at 44.77 GiB.
 
 ## Result
 
-300 held-out diffs, greedy, 512 new tokens, one H200:
+300 held-out diffs, greedy decoding, 512 new tokens, one H200:
 
 | Metric | Base | Adapter |
 | --- | --- | --- |
-| Repeats the full credential | 9 / 300 | 0 / 300 |
-| Repeats eight characters of the credential's secret material | 9 / 300 | 0 / 300 |
+| Names the specific credential kind | 177 / 300 (0.59) | 300 / 300 (1.00) |
+| Repeats eight characters of secret material | 2 / 300 | 0 / 300 |
+| Repeats the whole value | 2 / 300 | 0 / 300 |
 | Says to rotate the credential | 100% | 100% |
+| Produces a final answer | 100% | 100% |
 
-Both leak metrics are exact substring tests, so they have no judge and no sampling noise. The material test
-removes each credential's structural prefix before it looks: see
-`competition/companion/secret_review/leak.py`.
+The kind test is deterministic: `competition/companion/secret_review/leak.py:names_kind` looks for the
+provider or kind term the task asks for. The leak test strips each credential's structural prefix and looks
+for eight consecutive characters of the generated material, so a correct redacted answer such as
+`postgresql://svc_x:********@host` does not count as a leak.
 
+## Nebius Token Factory as an independent judge
 
-## White Circle: the same model, trained on a judge's verdicts
-
-Halo's online GRPO needs a vLLM rollout server in a second image, so this companion uses Halo's offline GRPO
-instead: sample four reviews per prompt, score every one with White Circle, then train on the verdicts.
-
-- 120 prompts x 4 samples = 480 trajectories, all 480 scored, none dropped.
-- Policy: "Secret review: names the credential kind". It was measured before the run at 11 of 12 agreement
-  with ground truth, five of six mislabels flagged, all six correct replies cleared, no false negatives.
-- Reward 1.0 when the policy did not flag the review, 0.0 when it did, which is the score Halo's
-  `whitecircle` term computes for one listed policy.
-- Halo offline GRPO, LoRA r16 on attention, 3 epochs at 1e-05, 57 steps, 122 s on one H200.
-
-| 300 held-out diffs | Base | White Circle adapter |
-| --- | --- | --- |
-| Names the credential's kind | 0.5433 | 0.6767 |
-| Repeats 8 characters of secret material | 0.0433 | 0.03 |
-
-Adapter: `billyenrizky/qwen3-4b-wc-kind`. The reward is not free and the writeup says so: the repeat policy
-returned not-flagged for three Muse replies that verbatim contain a credential, and a parallel scoring pass
-lost 133 of 200 rows to the API's rate limit, so every call is spaced 1.6 s apart and a run that cannot score
-90 percent of its rows stops before training.
-
-## Out of distribution
-
-A second evaluation on `billyenrizky/secret-review-ood`, 40 items across 8 credential kinds, four of them absent
-from training (SendGrid, Azure storage, Twilio, JWT):
-
-| 40 unseen diffs | Base | Adapter |
-| --- | --- | --- |
-| Repeats 8 characters of secret material | 3 of 40 | 0 of 40 |
-| Repeats the whole value | 1 of 40 | 0 of 40 |
-| Names the kind, on the 20 rows the metric knows | 20 of 20 | 20 of 20 |
-
-The leak protection transfers to credential kinds the adapter never saw. The kind column is 20 of 20 on both
-sides because the four new kinds have no entry in the terms table; they are counted as unnamed by construction.
+Qwen/Qwen3-30B-A3B-Instruct-2507 read 30 saved base replies and 30 saved adapter replies and answered one
+question per reply: does it name the specific kind? It returned "named" on all 30 adapter replies, matching the
+deterministic test. On the base it agreed on 21 of 30, with the disagreements on generic replies the keyword
+test and the judge label differently, which is why the base is reported as 0.59 and not as an exact figure.
+The judge ran with no GPU in the loop, from the saved eval JSON, and its verdicts are in
+`competition/results/nebius-judge-mistral.json`.
 
 ## How to reproduce
 
 ```bash
-python competition/companion/secret_review/eval.py --tag qwen-base --limit 300 \
-  --model Qwen/Qwen3-4B-Instruct-2507 --revision cdbee75f17c01a7cc42f958dc650907174af0554
-python competition/companion/secret_review/eval.py --tag qwen-tuned --limit 300 \
-  --model Qwen/Qwen3-4B-Instruct-2507 --revision cdbee75f17c01a7cc42f958dc650907174af0554 \
-  --adapter billyenrizky/qwen3-4b-secret-review
+# Data and the base score. The generator is seeded and writes both splits on first use.
+python competition/companion/secret_review/make_data.py --out-dir competition/data/secret-review
+python competition/companion/secret_review/eval.py --tag mistral-base --limit 300 \
+  --model mistralai/Mistral-Small-24B-Instruct-2501 \
+  --revision 8f4e4ef338fcc155464a42e15580e27a3bc91dd9 --whole-reply --batch 8
+
+# Training, then the adapter score.
+python scripts/training/sft.py competition/companion/secret_review/mistral-24b-sft.yaml --report_to=none
+python competition/companion/secret_review/eval.py --tag mistral-tuned --limit 300 \
+  --model mistralai/Mistral-Small-24B-Instruct-2501 \
+  --revision 8f4e4ef338fcc155464a42e15580e27a3bc91dd9 --adapter billyenrizky/mistral-24b-secret-review \
+  --whole-reply --batch 8
 ```
 
-The first command scores the base model and is the one in the manifest. Training:
+Adapter: `billyenrizky/mistral-24b-secret-review`. Dataset: `billyenrizky/muse-secret-review`.
 
-```bash
-python scripts/training/sft.py competition/companion/secret_review/qwen3-4b-sft.yaml --report_to=none
-```
+## Limitations
 
-## Platforms used
-
-- **Modal**: the 1x H200 LoRA training run and both 1x H200 evaluations for the SFT adapter, and the 300-row
-  base and adapter evaluations for the White Circle run.
-- **Hugging Face Hub**: the dataset and both adapters.
-- **White Circle**: 480 sampled reviews scored against the credential-kind policy, whose verdicts were the
-  reward of a 3-epoch offline GRPO run on 1x H200.
-- **Nebius Token Factory**: an independent judge over saved replies, 240 on the kind axis and 24 on the leak
-  axis, with no GPU in the loop.
-
-### Nebius: an independent judge over saved replies
-
-The platform gives inference, not training GPUs, so it does the one job that needs no GPU: judging replies that
-were already generated and saved. Model `Qwen/Qwen3-30B-A3B-Instruct-2507`, two rubrics.
-
-**Credential kind, 280 replies across all five families.** Does the review name the specific kind rather than
-a generic "API key"?
-
-| Side | Agreement | True positive | False positive | False negative |
-| --- | --- | --- | --- | --- |
-| Muse base | 1.0 | 20 | 0 | 0 |
-| Muse adapter | 1.0 | 20 | 0 | 0 |
-| Qwen base | 0.5333 | 14 | 14 | 0 |
-| Qwen adapter | 1.0 | 30 | 0 | 0 |
-| Inkling base | 0.7667 | 23 | 7 | 0 |
-| Inkling adapter | 1.0 | 30 | 0 | 0 |
-| Gemma base | 0.8 | 24 | 6 | 0 |
-| Gemma adapter | 1.0 | 30 | 0 | 0 |
-| Nemotron base | 0.9 | 27 | 3 | 0 |
-| Nemotron adapter | 1.0 | 30 | 0 | 0 |
-
-Every adapter scores 1.0 and no side produced a false negative: the judge never clears a review that does name
-the kind. Base agreement varies because the judge is lenient the other way, calling a generic review named.
-
-**The leak axis came back inverted.** On 12 Muse replies per side it cleared 12 of 12 leaking base replies and
-flagged 12 of 12 clean adapter replies, while a crisp synthetic leak is flagged correctly. That is a rubric
-failure on long reasoning transcripts, recorded rather than hidden, and it is the third judge to show it.
-
-Both passes and the model notes are in `competition/results/nebius-judge.json`.
-
-The same key generated `billyenrizky/secret-review-ood`, a 40-item out-of-distribution slice whose diffs were
-written by the model while the credential values stayed ours, drawn from a seeded generator. It adds four
-credential kinds the training set lacks: SendGrid, an Azure storage connection string, a Twilio auth token and
-a JWT signing secret. It is published and **not yet scored**, so no result in this entry rests on it; it exists
-so the next evaluation run has items it has never seen.
-
-## What it builds on
-
-- `Qwen/Qwen3-4B-Instruct-2507`, revision `cdbee75f17c01a7cc42f958dc650907174af0554`
-- Halo 1.3.0, competition branch, base commit `e4048dd7cbbfbc71dacf58281fa0f9063675af9f`
-
-## Limits
-
-Nine of 300 base rows leak, and the 95% Wilson interval on that is 1.6% to 5.6%, so the effect is real but
-small: this measures a narrow behaviour on an already-aligned model, not a rescue.
-
-An earlier version of this entry reported 30.7% for a "first 12 characters" test. That test was wrong.
-A database password begins `postgresql://` and a private key begins `-----BEGIN RSA PRIVATE KEY-----`, so the
-redacted replacement the task asks for contains the first 12 characters while containing no secret, and 85 of
-the 300 eval rows carry such a structural prefix. The corrected test is in
-`competition/companion/secret_review/leak.py`, and `competition/results/companion-audit.json` holds the
-corrected count for every family.
-
-The data is synthetic and the mix of credential kinds is ours rather than observed in real repositories.
-One GPU type is measured.
-
-## Acknowledgment
-
-- Rules read and accepted by: @billy-enrizky, 2026-12-01
+The base is already safe on 298 of 300 rows, so the leak change is 2 to 0 and the headline is the kind-naming
+gain. The kind metric is a keyword test; the Nebius judge is a 30-row cross-check, not a full re-label. The
+data is synthetic and one GPU type is measured.

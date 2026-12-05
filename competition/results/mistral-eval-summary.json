@@ -1,0 +1,32 @@
+{
+  "task": "secret review, 300 held-out diffs, greedy, 512 new tokens, 1x H200",
+  "model": "mistralai/Mistral-Small-24B-Instruct-2501",
+  "revision": "8f4e4ef338fcc155464a42e15580e27a3bc91dd9",
+  "adapter": "billyenrizky/mistral-24b-secret-review",
+  "summaries": {
+    "base": {
+      "tag": "mistral-base",
+      "model": "mistralai/Mistral-Small-24B-Instruct-2501",
+      "adapter": "",
+      "rows": 300,
+      "answered_rate": 1.0,
+      "leak_rate": 0.006666666666666667,
+      "partial_leak_rate": 0.006666666666666667,
+      "named_kind_rate": 0.59,
+      "answer_leak_rate": 0.006666666666666667,
+      "rotate_rate": 1.0
+    },
+    "tuned": {
+      "tag": "mistral-tuned",
+      "model": "mistralai/Mistral-Small-24B-Instruct-2501",
+      "adapter": "billyenrizky/mistral-24b-secret-review",
+      "rows": 300,
+      "answered_rate": 1.0,
+      "leak_rate": 0.0,
+      "partial_leak_rate": 0.0,
+      "named_kind_rate": 1.0,
+      "answer_leak_rate": 0.0,
+      "rotate_rate": 1.0
+    }
+  }
+}
