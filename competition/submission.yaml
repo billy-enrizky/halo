@@ -75,7 +75,7 @@ finetune:
   dataset: "billyenrizky/muse-secret-review-reasoning"
   dataset_code: "competition/companion/secret_review/add_reasoning.py"
   generated_with: []
-  eval_command: "python competition/companion/secret_review/eval.py --tag nemotron-base --limit 300 --model nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 --revision a9904d24bcc1d289a1950fa9d2b978c47cf903b9 --strip-suffix ' thinking\\n' --prompt-suffix ' thinking' --whole-reply --max-new-tokens 256"
+  eval_command: "python competition/companion/secret_review/eval.py --tag nemotron-tuned --limit 300 --model nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 --revision a9904d24bcc1d289a1950fa9d2b978c47cf903b9 --strip-suffix ' thinking\\n' --prompt-suffix ' thinking' --whole-reply --max-new-tokens 256 --adapter billyenrizky/nemotron-3.5-secret-review"
   eval_data: "billyenrizky/muse-secret-review-reasoning"
   post: ""
 
