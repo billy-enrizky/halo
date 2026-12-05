@@ -74,7 +74,7 @@ finetune:
   dataset: "billyenrizky/muse-secret-review"
   dataset_code: "competition/companion/secret_review/make_data.py"
   generated_with: []
-  eval_command: "python competition/companion/secret_review/eval.py --tag base --limit 300"
+  eval_command: "python competition/companion/secret_review/eval.py --tag muse-tuned --limit 300 --adapter billyenrizky/muse-glimmer-secret-review"
   eval_data: "billyenrizky/muse-secret-review"
   post: ""
 
