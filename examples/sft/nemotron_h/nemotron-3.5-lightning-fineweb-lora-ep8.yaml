@@ -1,0 +1,42 @@
+# Nemotron 3.5 Lightning - EP8 LoRA SFT on an exact FineWeb-Edu token slice, for the opt-nemotron comparison.
+# The scan runs through Halo's per-group chunk scan; the head branch scopes TF32 to the scan's fp32 contractions.
+
+model_name_or_path: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
+moe_balancing: bias_update
+expert_parallel_size: 8
+fp32_grad_reduce: true
+
+use_liger_kernel: true
+
+token_sources:
+- {name: fineweb, path: competition/data/nemotron-fineweb-1048576}
+max_length: 4096
+max_steps: 3
+packing: true
+train_sampling_strategy: sequential
+train_on_completions_only: false
+
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj, in_proj, out_proj, up_proj, down_proj]
+merge_expert_lora_on_save: false
+
+attn_implementation: sdpa
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 1
+gradient_checkpointing: false
+learning_rate: 1.0e-4
+lr_scheduler_type: constant
+warmup_steps: 0
+seed: 42
+
+output_dir: /tmp/nemotron-fineweb
+save_strategy: "no"
+eval_strategy: "no"
+logging_steps: 1
+logging_first_step: true
+enable_efficiency_metrics: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 0

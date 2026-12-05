@@ -2,8 +2,10 @@
 document, and the two values no serving engine reads the way upstream's trainer does. Idempotent; a moved upstream
 signature fails loud. The composite's head accessors, which change no forward, are set at import."""
 
+import contextlib
 import functools
 import logging
+import os
 from types import ModuleType
 from typing import NamedTuple
 
@@ -67,6 +69,24 @@ def _resolve_row_layout(seq_idx: torch.Tensor) -> _RowLayout:
 _row_layout = TensorMemo(_resolve_row_layout)
 
 
+@contextlib.contextmanager
+def _scan_tf32():
+    """TF32 for the scan's fp32 contractions when ``HALO_NEMOTRON_SCAN_TF32`` is on, restoring the run's precision.
+
+    The scan is 58% of the Lightning step and its matmuls run in fp32 at about 69 TFLOP/s. TF32 keeps every operand
+    and every state fp32 while the contractions use the tensor cores; a one-layer probe at 8,192 tokens measures
+    1.14x on the scan with an output rel L2 of 1.6e-4 and a gradient rel L2 of 4.9e-4."""
+    if os.environ.get("HALO_NEMOTRON_SCAN_TF32", "").strip().lower() not in {"1", "true", "yes", "on"}:
+        yield
+        return
+    previous = torch.get_float32_matmul_precision()
+    torch.set_float32_matmul_precision("high")
+    try:
+        yield
+    finally:
+        torch.set_float32_matmul_precision(previous)
+
+
 def _grouped_chunk_scan(hidden_states, dt, A, B, C, chunk_size, D, dt_bias, initial_states, dt_softplus, dt_limit):
     """Upstream's chunk scan, with the state contractions per group, as a group's heads share B and C and upstream
     copies them per head. Letters as upstream's: batch, chunk, l and s positions in a chunk, head, p head_dim, n state;
@@ -92,33 +112,34 @@ def _grouped_chunk_scan(hidden_states, dt, A, B, C, chunk_size, D, dt_bias, init
     A = A.permute(0, 3, 1, 2)
     A_cumsum = torch.cumsum(A, dim=-1)
 
-    L = torch.exp(nemotron_modeling.segment_sum(A))
-    G = torch.einsum("bclgn,bcsgn->bclsg", C, B)
-    M = G.repeat_interleave(heads_per_group, dim=-1) * L.permute(0, 2, 3, 4, 1)
-    del G, L
-    y_diag = torch.einsum("bclsh,bcshp->bclhp", M, x)
-    del M
+    with _scan_tf32():
+        L = torch.exp(nemotron_modeling.segment_sum(A))
+        G = torch.einsum("bclgn,bcsgn->bclsg", C, B)
+        M = G.repeat_interleave(heads_per_group, dim=-1) * L.permute(0, 2, 3, 4, 1)
+        del G, L
+        y_diag = torch.einsum("bclsh,bcshp->bclhp", M, x)
+        del M
 
-    decay = torch.exp(A_cumsum[:, :, :, -1:] - A_cumsum).permute(0, 2, 3, 1)[..., None]
-    x_decay = (x * decay).reshape(batch, chunks, chunk_size, groups, heads_per_group, head_dim)
-    states = torch.einsum("bclgn,bclgqp->bcgqpn", B, x_decay).reshape(batch, chunks, heads, head_dim, state_size)
-    del x_decay
+        decay = torch.exp(A_cumsum[:, :, :, -1:] - A_cumsum).permute(0, 2, 3, 1)[..., None]
+        x_decay = (x * decay).reshape(batch, chunks, chunk_size, groups, heads_per_group, head_dim)
+        states = torch.einsum("bclgn,bclgqp->bcgqpn", B, x_decay).reshape(batch, chunks, heads, head_dim, state_size)
+        del x_decay
 
-    previous = (
-        torch.zeros_like(states[:, :1])
-        if initial_states is None
-        else initial_states[:, None].to(dtype=states.dtype, device=states.device)
-    )
-    decay_chunk = nemotron_modeling.segment_sum(F.pad(A_cumsum[:, :, :, -1], (1, 0)))
-    joined = torch.cat([previous, states], dim=1)
-    new_states = torch.einsum("bzch,bzhpn->bchpn", torch.exp(decay_chunk).transpose(1, 3), joined)
-    states, final_state = new_states[:, :-1], new_states[:, -1]
+        previous = (
+            torch.zeros_like(states[:, :1])
+            if initial_states is None
+            else initial_states[:, None].to(dtype=states.dtype, device=states.device)
+        )
+        decay_chunk = nemotron_modeling.segment_sum(F.pad(A_cumsum[:, :, :, -1], (1, 0)))
+        joined = torch.cat([previous, states], dim=1)
+        new_states = torch.einsum("bzch,bzhpn->bchpn", torch.exp(decay_chunk).transpose(1, 3), joined)
+        states, final_state = new_states[:, :-1], new_states[:, -1]
 
-    grouped_states = states.reshape(batch, chunks, groups, heads_per_group, head_dim, state_size)
-    y_off = (
-        torch.einsum("bclgn,bcgqpn->bclgqp", C, grouped_states).reshape(batch, chunks, chunk_size, heads, head_dim)
-        * torch.exp(A_cumsum).permute(0, 2, 3, 1)[..., None]
-    )
+        grouped_states = states.reshape(batch, chunks, groups, heads_per_group, head_dim, state_size)
+        y_off = (
+            torch.einsum("bclgn,bcgqpn->bclgqp", C, grouped_states).reshape(batch, chunks, chunk_size, heads, head_dim)
+            * torch.exp(A_cumsum).permute(0, 2, 3, 1)[..., None]
+        )
 
     output = (y_diag + y_off).reshape(batch, -1, heads, head_dim) + residual
     return (output[:, :length] if pad_size > 0 else output), final_state
