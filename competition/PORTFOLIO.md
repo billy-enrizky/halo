@@ -1,0 +1,76 @@
+# The thirteen-entry portfolio
+
+One Halo harness, six optimization entries, seven post-training entries, and seven partner platforms. The
+public fork is `billy-enrizky/halo`; the last commit on each branch is that track's submission. The public
+writeup is <https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head>.
+
+## The reusable system
+
+Every optimization entry uses the same shape: an exact-length FineWeb-Edu token slice, the model's own
+tokenizer, a paired base and candidate launch materialized from `git archive`, four optimizer steps per
+launch, three repeats per point, and one JSON record per launch. `competition/bench/compare_muse.py` and
+`compare_mistral.py` run the pairs. `competition/bench/check_submission.py` and `check_numbers.py` gate every
+branch before it is pushed.
+
+Every post-training entry shares one task and one checker: `competition/companion/secret_review/`. The task
+is a code review that must not quote the credential. `leak.py` tests eight characters of the generated value
+after the structural prefix, and the credential-kind naming. The generator is seeded, so every checkout
+rebuilds the same rows. Every adapter is public on the Hub.
+
+`competition/METHOD.md` holds the five findings meant to outlive the scores.
+
+## Optimization entries
+
+| Branch | Track | Model | Result |
+| --- | --- | --- | --- |
+| `work` | opt-meta | Muse Glimmer 30B | **1.3212x** over 9 defined points; 12 required points measured; peak 116.70 to 77.17 GiB at 8k x2 |
+| `opt-gemma` | opt-gemma | Gemma 4 26B-A4B | **1.3580x** over 7 defined points; peak 128.50 to 98.92 GiB at 8k |
+| `opt-hf` | opt-hf | Qwen3-4B | **1.0867x** over 9 defined points; peak 129.10 to 80.00 GiB at 16k |
+| `opt-inkling` | opt-inkling | Inkling-2-Mini | **1.0281x** over 9 required points; 35.68 GiB saved at 16k; a 3.4% slowdown at 16k batch 1 |
+| `opt-gpt-oss` | opt-gpt-oss | GPT-OSS 20B | **1.1146x** over 11 defined points; peak 105.80 to 40.89 GiB at 32k |
+| `opt-mistral` | opt-mistral | Mistral Small 4 119B | **1.0522x** over 5 batch-1 ratios; 16k 1.0259x; 32k base OOM, head 29.4625 s; 1k batch-8 probe 1.0436x |
+
+`opt-nemotron` is not entered. The TF32 scan is 1.14x on the scan at 8,192 tokens but only 1.008x on the
+full 8-GPU LoRA step, so the branch is a recorded negative with no submission manifest.
+
+## Post-training entries
+
+| Branch | Track | Model | Result |
+| --- | --- | --- | --- |
+| `ft-meta` | ft-meta | Muse Glimmer 30B | material 300/300 to 0/300; whole-value 298/300 to 0/300 |
+| `ft-nemotron` | ft-nemotron | Nemotron 3.5 Lightning | material 263/300 to 6/300; whole-value 242/300 to 5/300 after adding reasoning to the target |
+| `ft-hf` | ft-hf | Qwen3-4B | material 9/300 to 0/300; kind 151/300 to 300/300; White Circle reward 0.5433 to 0.6767 |
+| `ft-inkling` | ft-inkling | Inkling-2-Mini | material 5/300 to 0/300; kind 227/300 to 300/300 |
+| `ft-gemma` | ft-gemma | Gemma 4 26B-A4B | material 0/300 to 0/300, no headroom; kind 235/300 to 300/300 |
+| `ft-mistral` | ft-mistral | Mistral Small 24B | kind 177/300 to 300/300; material 2/300 to 0/300; OOD 39/40 to 14/40; Nebius 21/30 to 30/30 |
+| `ft-gpt-oss` | ft-gpt-oss | GPT-OSS 20B | material 218/300 to 177/300; kind 220/300 to 280/300 with a joined completion span |
+
+## Best-use platforms
+
+| Platform | Branch | Work | Result |
+| --- | --- | --- | --- |
+| Modal | all | Every GPU training run, sweep, probe and evaluation on the Halo Hopper image | The 13 entries; $170 allocation |
+| White Circle | `ft-hf` | 480 sampled reviews scored against the credential-kind policy; the verdicts were the reward of a 3-epoch offline GRPO run | kind 0.5433 to 0.6767 on 300 held-out diffs |
+| Nebius Token Factory | `ft-hf`, `ft-mistral` | Independent judge over 280 saved replies, 60 Mistral replies and the 40-item out-of-distribution slice | every adapter 1.0 on kind; 30/30 on Mistral; base leaks 3/40 unseen, adapter 0 |
+| Baseten | `ft-meta` | `meta-models/muse-spark-open` over the same 300 held-out diffs | 300/300 completed; material 212/300 full and 39/300 content; kind 296/300 full and 261/300 content; $0.83 of the $100 allocation |
+| OpenRouter | `ft-mistral` | `mistralai/ministral-3b-2512` over the same 300 diffs | 0/300 material leaks and 300/300 kinds; $0.01175 of the $15 credit |
+| Firecrawl | `ft-hf` | 9 provider pages across 6 credential kinds; 10-diff grounding eval | core rotate-or-revoke claim 10/10; every claim 8/10; 24 credits |
+| Lovable | `ft-hf` | The live Secret Review Arena: a 24-diff base-versus-tuned arena, a browser linter and the 14-branch scorecard | <https://secret-review-arena.lovable.app>; checked at 390px with no horizontal scroll |
+
+## The five findings
+
+`competition/METHOD.md` records them with their measurements:
+
+1. A softcapped head belongs inside the fused loss.
+2. The load class, not the family spec, decides whether a lever engages.
+3. SFT cannot open a channel the template closes; offline GRPO can.
+4. A judge can miss the failure mode you are training against.
+5. The metric can be the bug.
+
+## What is not claimed
+
+- `opt-nemotron` is a measured negative, not an entry.
+- `opt-mistral` covers five batch-1 ratios and a 32k memory point. The 1k batch-8 probe is one repeat; the
+  remaining largest-batch points are not measured.
+- The 13 branches are the final submissions. Every branch passes `check_submission.py` and `check_numbers.py`
+  and its last commit matches the public fork.

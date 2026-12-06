@@ -4,6 +4,9 @@ Published: <https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head>
 
 Team lead: @billy-enrizky
 
+The combined thirteen-entry portfolio, with the branch map and every partner platform, is
+`competition/PORTFOLIO.md`.
+
 ## What this is
 
 Muse Glimmer is Meta's 30B dense vision-language model: 52 text layers, a 202,048-token vocabulary, an
