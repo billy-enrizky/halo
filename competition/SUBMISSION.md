@@ -72,6 +72,18 @@ A 10-diff grounding eval asks whether each review's rotation advice is supported
 core rotate-or-revoke claim is grounded in 10 of 10 reviews; every claim is grounded in 8 of 10. The two gaps
 are secret-store distribution steps that the provider pages do not document, not errors in the reviews.
 
+## Lovable: the live Secret Review Arena
+
+The app is live at **https://secret-review-arena.lovable.app**. It is a static single page that fetches
+`dashboard_data.json` from the public Space and renders:
+
+- a base-versus-tuned diff arena over 24 held-out diffs, with material, kind and rotation badges;
+- a paste-a-reply linter that runs the same eight-character material test and kind terms in the browser;
+- the 14-branch scorecard, the six partner platforms and the reproduce commands.
+
+It was built and published on Lovable (Pro workspace, 100 credits) and checked at a 390px viewport with no body
+horizontal scroll. The build and publish are recorded in `competition/results/lovable.md`.
+
 ## Out of distribution
 
 A second evaluation on `billyenrizky/secret-review-ood`, 40 items across 8 credential kinds, four of them absent

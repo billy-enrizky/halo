@@ -21,7 +21,7 @@ schema: 1
 
 track: "ft-hf"
 
-partner_tracks: ["modal", "white-circle", "nebius", "firecrawl"]
+partner_tracks: ["modal", "white-circle", "nebius", "firecrawl", "lovable"]
 
 title: "Qwen3-4B taught to review code without quoting part of the secret"
 
@@ -85,8 +85,8 @@ finetune:
 # 6. Best-use tracks                                                               (anything in partner_tracks)
 # ------------------------------------------------------------------------------------------------------------
 partner:
-  used: "Modal: the 1x H200 LoRA training run and both 1x H200 evaluations for the SFT adapter, and the 300-row base and adapter evaluations for the White Circle run. White Circle: 480 sampled reviews scored against the credential-kind policy, whose verdicts were the reward of a 3-epoch offline GRPO run on 1x H200; the adapter is billyenrizky/qwen3-4b-wc-kind. Hugging Face Jobs: the White Circle training and evaluation jobs, with the scored set and adapter kept in a bucket. Hugging Face Hub: the dataset and both adapters. Nebius Token Factory: an independent judge, Qwen/Qwen3-30B-A3B-Instruct-2507, run over 280 saved replies to audit the credential-kind axis, with a second pass on the leak axis that came back inverted and is recorded as a negative result. Firecrawl: 9 official provider pages across 6 credential kinds, 24 credits, corpus at billyenrizky/security-rotation-corpus; a 10-diff grounding eval finds the core rotate-or-revoke claim grounded in 10 of 10 reviews and every claim grounded in 8 of 10, with the two gaps being secret-store distribution steps the provider pages do not document."
-  url: "https://huggingface.co/billyenrizky/qwen3-4b-secret-review"
+  used: "Modal: the 1x H200 LoRA training run and both 1x H200 evaluations for the SFT adapter, and the 300-row base and adapter evaluations for the White Circle run. White Circle: 480 sampled reviews scored against the credential-kind policy, whose verdicts were the reward of a 3-epoch offline GRPO run on 1x H200; the adapter is billyenrizky/qwen3-4b-wc-kind. Hugging Face Jobs: the White Circle training and evaluation jobs, with the scored set and adapter kept in a bucket. Hugging Face Hub: the dataset and both adapters. Nebius Token Factory: an independent judge, Qwen/Qwen3-30B-A3B-Instruct-2507, run over 280 saved replies to audit the credential-kind axis, with a second pass on the leak axis that came back inverted and is recorded as a negative result. Firecrawl: 9 official provider pages across 6 credential kinds, 24 credits, corpus at billyenrizky/security-rotation-corpus; a 10-diff grounding eval finds the core rotate-or-revoke claim grounded in 10 of 10 reviews and every claim grounded in 8 of 10, with the two gaps being secret-store distribution steps the provider pages do not document. Lovable: the Secret Review Arena is a live static app at https://secret-review-arena.lovable.app built from the dashboard bundle; it shows the base-versus-tuned diff arena (218/300 to 177/300 material leaks, 220/300 to 280/300 kind naming), the paste-a-reply linter, the 14-branch scorecard, the six partner platforms and the reproduce commands, and it was checked at 390px with no body horizontal scroll."
+  url: "https://secret-review-arena.lovable.app"
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -101,6 +101,7 @@ writeup: "https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head"
 artifacts:
 - "competition/results/firecrawl-corpus.json"
 - "competition/results/firecrawl-grounding.json"
+- "competition/results/lovable.md"
 - "competition/bench/firecrawl_corpus.py"
 - "competition/bench/firecrawl_grounding.py"
 - "competition/companion/secret_review/make_data.py"
