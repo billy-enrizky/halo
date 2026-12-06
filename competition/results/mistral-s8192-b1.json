@@ -1,0 +1,75 @@
+{
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head_commit": "e13941a51c5bdf1724c90e271fa983bfb19ddd24",
+  "seq": 8192,
+  "batch": 1,
+  "steps": 4,
+  "attention": "sdpa",
+  "results": [
+    {
+      "seq": 8192,
+      "batch": 1,
+      "side": "base",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 115.13,
+      "step_time_seconds": 10.9575,
+      "peak_allocated_gb": null,
+      "loss": 1.841,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s8192-b1/logs/base-s8192-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 1,
+      "side": "head",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 95.47,
+      "step_time_seconds": 5.3075,
+      "peak_allocated_gb": null,
+      "loss": 1.84,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s8192-b1/logs/head-s8192-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 1,
+      "side": "head",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 89.93,
+      "step_time_seconds": 5.1975,
+      "peak_allocated_gb": null,
+      "loss": 1.84,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s8192-b1/logs/head-s8192-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 1,
+      "side": "base",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 92.61,
+      "step_time_seconds": 5.4425,
+      "peak_allocated_gb": null,
+      "loss": 1.841,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s8192-b1/logs/base-s8192-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 1,
+      "side": "base",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 93.41,
+      "step_time_seconds": 5.655,
+      "peak_allocated_gb": null,
+      "loss": 1.841,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s8192-b1/logs/base-s8192-r3.log",
+      "status": "ok"
+    }
+  ]
+}

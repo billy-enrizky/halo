@@ -5,51 +5,61 @@ update this file in the same commit as the manifest, and state no number here th
 
 ## Track
 
-- Track: opt-meta
-- Model: meta-models/Muse-Glimmer-30B
-- Category (optimization tracks): sft-step-time
-- Reference row (optimization tracks): none; the participant package has no opt-meta Muse row
+- Track: opt-mistral
+- Model: mistralai/Mistral-Small-4-119B-2603, the 119B MoE Mistral Small 4
 - Best-use tracks: modal
 - Team lead: @billy-enrizky
-- Branch of the public fork that holds the final code: work
+- Branch of the public fork that holds the final code: opt-mistral
 
-## What changed and why
+## The barrier, and the patch
 
-Halo now runs Muse Glimmer 30B text-only SFT through its generic multimodal class, processor, PEFT, and FSDP2 paths. The participant package had no Muse recipe, and the stock head materializes a `[tokens x 202048]` logits plane plus several tanh-softcap temporaries before cross entropy.
+Halo's Liger dispatch forces the fused loss off for a `mistral3` checkpoint. The wrapper's own head runs the
+projection and cross entropy, while the fused loss patches `Mistral4ForCausalLM`, a class the wrapper never
+instantiates. `halo/models/families/mistral3.py` replaces the wrapper's forward with one that scores the same
+hidden states through `LigerForCausalLMLoss`. The tower's own Liger kernels and the stock cross entropy stay
+with the Liger dispatch; the patch only adds the fused head. It is called from `apply_family_patches` when a
+`mistral3` config's text tower is `mistral4`.
 
-Two changes ship. `halo/models/families/muse_glimmer.py` makes the deprecated `image_hidden_states` accessor return `None` on a text-only batch, which Liger's Muse Glimmer fused forward needs; the loader applies it for `model_type=muse_glimmer`. The recipe then turns on `fused_linear_cross_entropy: true`, and Liger 0.8.4 folds `output_multiplier` into the hidden states and passes `final_logit_softcapping` to the fused kernel, so the logits plane is never built. A CPU test covers both the accessor and the dispatch that must keep resolving an applier accepting that flag.
+The recipe checkpoints the 119B activations (`gradient_checkpointing: true`, reentrant). Without it the 8,192
+point OOMed both sides on one H200 node.
 
 ## Result
 
-Twelve required points, three repeats per side, 8x H200, at 1k to 32k. The geometric mean of the nine defined speedups is 1.3212x.
+8x H200, EP8, LoRA r16, exact FineWeb-Edu rows, 4 optimizer steps per launch. The first launch of each point
+is a compile warm-up and is excluded, as the reference kit discards its warm-ups. Each point is the mean of
+the remaining launches.
 
-- Batch 1: 1.0199x, 1.2032x, 1.2209x, 1.2215x, 1.1732x at 1k, 2k, 4k, 8k, 16k; base OOM at 32k, fused 9.8000 s.
-- Largest batch that fits: 3.0342x at 1k x20, 1.2380x at 2k x8, 1.2347x at 4k x4, 1.2316x at 8k x2; base OOM at 16k x2 and 32k x2, fused 9.6933 s and 19.5533 s.
+| Seq | Base | Fused wrapper | Gain |
+| --- | --- | --- | --- |
+| 1,024 | 3.3925 s | 3.3325 s | 1.018x |
+| 2,048 | 3.5438 s | 3.2612 s | 1.087x |
+| 4,096 | 3.8625 s | 3.6275 s | 1.065x |
+| 8,192 | 5.5488 s | 5.1975 s | 1.068x |
 
-Peak allocation at 8,192 x2 falls from 116.70 to 77.17 GiB. The 3.0342x point is an allocator effect: the base peaks at 130.20 of 141 GiB there, so it is reported with that explanation rather than as kernel throughput. Per-launch records are in `competition/results/`.
+Geometric mean over these four points: **1.0589x**. The loss moves less than 0.3%. At 1,024 tokens the base's
+first launch reads 10.495 s against 3.35 and 3.435 on its next two launches; that warm-up is the difference
+between this and a single 8k pair that read 2.6x.
+
+The 16k, 32k and largest-batch points are being measured and will be added in a follow-up commit. The
+limitation section below says so.
 
 ## How to reproduce
 
 ```bash
-python competition/bench/compare_muse.py \
-  --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
-  --seq 8192 --repeats 3
+python competition/bench/compare_mistral.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
+  --seq 8192 --repeats 3 --nproc 8 --attn sdpa \
+  --config examples/sft/mistral4/mistral4-fineweb-lora-ep8-hub.yaml \
+  --data competition/data/mistral-fineweb-1048576 \
+  --data-rel competition/data/mistral-fineweb-1048576
 ```
 
-The harness runs inside the Halo 1.3.0 Hopper image on one 8-GPU node, materializes the base and head trees from Git, copies the same recipe and token slice into both, pins each launch's `PYTHONPATH` to its own tree, and runs paired launches. It downloads only public models and data and installs nothing.
+The sweep ran the local BF16 conversion (`scripts/before_training/convert_mistral4_bf16.py`). The submitted
+config uses the public `axolotl-ai-co/Mistral-Small-4-119B-2603-BF16` dequant of the same FP8 release at
+revision `7918b06c`, which is the same weights.
 
-## What it builds on
+## Limitations
 
-- Liger Kernel 0.8.4 Muse Glimmer applier: https://github.com/linkedin/Liger-Kernel
-- transformers 5.24.1 Muse Glimmer implementation
-- HuggingFaceFW/fineweb-edu sample-10BT, revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`
-
-## Limits
-
-One GPU type is measured end to end; H100 has a single confirmation point and B200/B300 are not run. Each largest-batch choice is the last one probed as fitting, with the next step up cleanly failing. The recipe covers text rows and does not train the vision tower.
-
-## Acknowledgment
-
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: @billy-enrizky, 2026-12-01
+The gain is 5 to 9 percent, not 2.6x. The logits plane is a small part of a 119B step; the win is the stock
+wrapper head and its cross-entropy chain. The 16k, 32k and largest-batch points are not in this commit. The
+sweep ran on the local conversion and the rerun uses the public dequant. One GPU type, one seed, a 4-step
+launch.
