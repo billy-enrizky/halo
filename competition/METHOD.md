@@ -37,8 +37,9 @@ checkpoint.
 same hidden states through `LigerForCausalLMLoss`, called from `apply_family_patches` when a `mistral3` config's
 text tower is `mistral4`. On 8x H200, EP8, LoRA r16 and gradient checkpointing, the five batch-1 ratios are
 1.018x at 1,024, 1.087x at 2,048, 1.065x at 4,096, 1.072x at 8,192 and 1.026x at 16,384, a geometric mean of
-1.0532x with the loss within 0.3 percent. At 32,768 the base OOMs and the fused head fits at 29.4625 s, a
-memory point. The remaining largest-batch points are not claimed.
+1.0532x with the loss within 0.3 percent. The largest-batch points add 1.008x at 1,024x8, 1.057x at 2,048x4,
+1.041x at 4,096x2 and 1.024x at 8,192x2, for a nine-ratio mean of 1.0439x. The 16,384x2 and 32,768 batch-1
+bases OOM while the heads fit at 29.6750 and 29.4625 s; the 32,768x2 probe OOMs on both sides.
 `competition/results/mistral-s*.json`; branch `opt-mistral`.
 
 **Where it lives.** `halo/models/families/mistral3.py`, called from `apply_family_patches`. The tower's own
