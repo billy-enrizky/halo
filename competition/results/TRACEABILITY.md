@@ -2,7 +2,9 @@
 
 A judge reruns the commands, and these are the files the numbers come from. Each entry's `result.points` is
 the **mean of every valid launch** for that side in the named records: a launch whose `step_time_seconds` is
-`null` is an out-of-memory attempt and is excluded, which is how a point ends with `baseline: null`.
+`null` is an out-of-memory attempt and is excluded, which is how a point ends with `baseline: null`. The one
+exception is `opt-mistral`, where the first launch on each side is a compile warm-up and is excluded; its
+section says so.
 
 ## opt-meta (branch `work`)
 
@@ -27,13 +29,13 @@ three base launches OOMed; its head launches are 9.81, 9.78 and 9.81 s, mean 9.8
 
 ## opt-gemma (branch `opt-gemma`)
 
-Records: `gemma-s*.json`. Seven defined points, geometric mean **1.3911x**. Every point is the mean of three
+Records: `gemma-s*.json`. Seven defined points, geometric mean **1.3580x**. Every point is the mean of three
 base launches and three or four adapter launches; the 16,384 and 32,768 points are allocation failures on both
 sides at every batch that fits two H200 at EP2.
 
 ## opt-hf (branch `opt-hf`)
 
-Records: `qwen-s*.json`. Nine defined points, geometric mean **1.0837x**. The 1,024-token point is 0.9184x and
+Records: `qwen-s*.json`. Nine defined points, geometric mean **1.0867x**. The 1,024-token point is 0.9184x and
 is reported as a slowdown: at that size the plane is smaller than the kernel's own cost.
 
 ## opt-inkling (branch `opt-inkling`)
@@ -48,6 +50,13 @@ why that point reads 1.1500 against 1.1533 and why the entry leans on its memory
 Records: `gptoss-s*.json`. Eleven defined points, geometric mean **1.1146x**. Peak allocation at 32,768 tokens
 falls from 105.80 to 40.89 GiB, and the base OOMs above batch 1 there.
 
+## opt-mistral (branch `opt-mistral`)
+
+Records: `mistral-s*.json`. Four batch-1 points define the geometric mean, **1.0589x**: 1.018x at 1,024,
+1.087x at 2,048, 1.065x at 4,096 and 1.068x at 8,192, with the loss within 0.3 percent. The first launch on
+each side is a compile warm-up and is excluded; at 8,192 the base mean is over its two post-warm-up launches
+and the head over its one. The 16k, 32k and largest-batch points did not complete and are not claimed.
+
 ## Post-training entries
 
 Their evidence is a different shape: the replies are credential-shaped on purpose and are not committed. What
@@ -57,6 +66,8 @@ is committed is the generator, seeded so every checkout rebuilds the same rows, 
 
 ## How this was checked
 
-`competition/bench/check_submission.py` and `check_numbers.py` pass on all ten branches. On 2026-12-04 each
-optimization entry's `result.points` was recomputed from the JSON above and compared with the manifest: three
-values were corrected (Gemma's 2,048 batch-1 head, Qwen's two 16,384 points) and the rest already matched.
+`competition/bench/check_submission.py` and `check_numbers.py` pass on all thirteen submitted branches. On
+2026-12-04 each optimization entry's `result.points` was recomputed from the JSON above and compared with the
+manifest: three values were corrected (Gemma's 2,048 batch-1 head, Qwen's two 16,384 points) and the rest
+already matched. On 2026-12-06 the opt-mistral wrapper entry was added and the record was refreshed against
+the committed `mistral-s*.json` launches.
