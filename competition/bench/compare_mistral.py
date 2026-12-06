@@ -96,8 +96,12 @@ def run_launch(
         proc = subprocess.run(command, cwd=tree, env=environment, stdout=handle, stderr=subprocess.STDOUT, check=False)
     text = log.read_text(encoding="utf-8")
     step_time = last_metric(text, "step_time_seconds")
+    if step_time is None:
+        runtime = last_metric(text, "train_runtime")
+        if runtime is not None and steps:
+            step_time = runtime / steps
     peak = last_metric(text, "peak_allocated_gb")
-    loss = last_metric(text, "loss")
+    loss = last_metric(text, "train_loss") or last_metric(text, "loss")
     record = {
         "seq": seq,
         "batch": batch,
