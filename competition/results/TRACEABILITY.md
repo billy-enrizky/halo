@@ -54,8 +54,7 @@ falls from 105.80 to 40.89 GiB, and the base OOMs above batch 1 there.
 
 Records: `mistral-s*.json`. Five batch-1 ratios define the geometric mean, **1.0532x**: 1.018x at 1,024,
 1.087x at 2,048, 1.065x at 4,096, 1.072x at 8,192 and 1.026x at 16,384, with the loss within 0.3 percent. The
-first launch on each side is a compile warm-up and is excluded; at 8,192 the base mean is over its two
-post-warm-up launches and the head over its one. At 32,768 the base OOMs and the head runs 31.25, 29.4 and
+first launch on each side is a compile warm-up and is excluded; at 8,192 the base and head means are each over two post-warm-up launches. At 32,768 the base OOMs and the head runs 31.25, 29.4 and
 29.525 s, a 29.4625 s steady step: a memory point, not a ratio. The 1,024-token batch-8 probe is one repeat
 per side at 5.74 and 5.50 s. The remaining largest-batch points are not claimed.
 
