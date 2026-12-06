@@ -41,6 +41,7 @@ from halo.models.attention.selection import (
     verify_live_sinks_carried,
 )
 from halo.models.families.inkling2 import apply_inkling2_patches
+from halo.models.families.mistral3 import apply_mistral3_patches
 from halo.models.families.muse_glimmer import apply_muse_glimmer_patches
 from halo.models.families.nemotron_h import apply_nemotron_h_patches
 from halo.models.families.qwen4_exp.forwards import apply_qwen4_exp_patches, verify_qwen4_exp_patched
@@ -197,6 +198,13 @@ def apply_family_patches(model_config, attn_implementation: str | None) -> str |
     # Liger's Muse Glimmer fused forward reads the deprecated image accessor, which raises on a text-only batch.
     if model_type_matches(model_config, "muse_glimmer"):
         apply_muse_glimmer_patches()
+    # Else a mistral3 VLM's wrapper head runs its own projection and cross entropy over the text tower's hidden
+    # states, so Liger's fused loss (which patches Mistral4ForCausalLM) never engages. The wrapper forward scores the
+    # same states through the fused loss when labels are present; the tower's kernels are unchanged.
+    if model_type_matches(model_config, "mistral3") and model_type_matches(
+        narrow_to_text_config(model_config), "mistral4"
+    ):
+        apply_mistral3_patches()
     # Else packed documents cross the Mamba scan, autocast runs its fp32 body in bf16, the trainer clamps a time step
     # no engine clamps, and Radio's layer scale trains a value no engine reads.
     if model_type_matches(model_config, "nemotron_h"):
