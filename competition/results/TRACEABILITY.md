@@ -52,11 +52,12 @@ falls from 105.80 to 40.89 GiB, and the base OOMs above batch 1 there.
 
 ## opt-mistral (branch `opt-mistral`)
 
-Records: `mistral-s*.json`. Five batch-1 ratios define the geometric mean, **1.0532x**: 1.018x at 1,024,
-1.087x at 2,048, 1.065x at 4,096, 1.072x at 8,192 and 1.026x at 16,384, with the loss within 0.3 percent. The
-first launch on each side is a compile warm-up and is excluded; at 8,192 the base and head means are each over two post-warm-up launches. At 32,768 the base OOMs and the head runs 31.25, 29.4 and
-29.525 s, a 29.4625 s steady step: a memory point, not a ratio. The 1,024-token batch-8 probe is one repeat
-per side at 5.74 and 5.50 s. The remaining largest-batch points are not claimed.
+Records: `mistral-s*.json`. Nine defined ratios give the geometric mean, **1.0439x**. The five batch-1
+points are 1.018x at 1,024, 1.087x at 2,048, 1.065x at 4,096, 1.072x at 8,192 and 1.026x at 16,384
+(1.0532x). The largest-batch points add 1.008x at 1,024x8, 1.057x at 2,048x4, 1.041x at 4,096x2 and 1.024x
+at 8,192x2. The first launch on each side is a compile warm-up and is excluded. At 16,384x2 and 32,768 batch 1
+the bases OOM while the heads run 29.675 and 29.4625 s, memory points; the 32,768x2 probe OOMs on both sides.
+The loss is within 0.3 percent.
 
 ## Post-training entries
 
