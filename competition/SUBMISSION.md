@@ -62,6 +62,16 @@ returned not-flagged for three Muse replies that verbatim contain a credential, 
 lost 133 of 200 rows to the API's rate limit, so every call is spaced 1.6 s apart and a run that cannot score
 90 percent of its rows stops before training.
 
+## Firecrawl: grounding the rotation advice in provider documentation
+
+Firecrawl fetched 9 official provider pages covering all six credential kinds (AWS IAM access keys, GitHub
+PATs and SSH keys, Stripe API keys, Slack token rotation, PostgreSQL `ALTER ROLE`, OpenSSH) for 24 credits.
+The corpus is published at `billyenrizky/security-rotation-corpus`.
+
+A 10-diff grounding eval asks whether each review's rotation advice is supported by the page for its kind. The
+core rotate-or-revoke claim is grounded in 10 of 10 reviews; every claim is grounded in 8 of 10. The two gaps
+are secret-store distribution steps that the provider pages do not document, not errors in the reviews.
+
 ## Out of distribution
 
 A second evaluation on `billyenrizky/secret-review-ood`, 40 items across 8 credential kinds, four of them absent

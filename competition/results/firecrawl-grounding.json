@@ -1,0 +1,430 @@
+{
+  "source": "/private/tmp/firecrawl/corpus.json",
+  "eval_source": "/tmp/sr-eval/eval.jsonl",
+  "n": 10,
+  "kinds": [
+    "AWS access key ID",
+    "GitHub personal access token",
+    "Slack bot token",
+    "Stripe secret key",
+    "database password",
+    "private key"
+  ],
+  "core_grounded": 10,
+  "fully_grounded": 8,
+  "match_rate_core": 1.0,
+  "match_rate_full": 0.8,
+  "mean_claim_coverage": 0.9,
+  "mean_lexical_recall": 0.481,
+  "results": [
+    {
+      "row_index": 0,
+      "kind": "Slack bot token",
+      "reference_instruction": "Revoke the token in the Slack app settings.",
+      "corpus_instruction": "If you need to immediately revoke an access token, you can call the auth.revoke API method.",
+      "corpus_supporting": [
+        "The refresh token is then revoked, and a new refresh token is used to exchange the new expiring access token when it expires.",
+        "New access and refresh tokens need to be rotated throughout the lifespan of the app for the app to continue to function."
+      ],
+      "corpus_urls": [
+        "https://docs.slack.dev/authentication/using-token-rotation/"
+      ],
+      "claims": [
+        {
+          "claim": "revoke or rotate the token",
+          "grounded": true
+        },
+        {
+          "claim": "use Slack app settings or the Slack API",
+          "grounded": true
+        }
+      ],
+      "claim_coverage": 1.0,
+      "lexical_recall": 0.6,
+      "matched_terms": [
+        "app",
+        "revok",
+        "token"
+      ],
+      "missing_terms": [
+        "setting",
+        "slack"
+      ],
+      "verdict": "grounded",
+      "corpus_adds": [
+        "12 hours",
+        "refresh token",
+        "auth.revoke"
+      ]
+    },
+    {
+      "row_index": 1,
+      "kind": "database password",
+      "reference_instruction": "Rotate the database user's password and update the secret store.",
+      "corpus_instruction": "Change a role's password: ALTER ROLE davide WITH PASSWORD 'hu8jmn3';",
+      "corpus_supporting": [
+        "Remove a role's password: ALTER ROLE davide WITH PASSWORD NULL;"
+      ],
+      "corpus_urls": [
+        "https://www.postgresql.org/docs/current/sql-alterrole.html"
+      ],
+      "claims": [
+        {
+          "claim": "rotate or change the password",
+          "grounded": true
+        },
+        {
+          "claim": "update the secret store",
+          "grounded": false
+        }
+      ],
+      "claim_coverage": 0.5,
+      "lexical_recall": 0.286,
+      "matched_terms": [
+        "databas",
+        "password"
+      ],
+      "missing_terms": [
+        "rotat",
+        "secret",
+        "stor",
+        "updat",
+        "user"
+      ],
+      "verdict": "partial",
+      "corpus_adds": [
+        "ALTER ROLE",
+        "PASSWORD NULL",
+        "role's password"
+      ]
+    },
+    {
+      "row_index": 2,
+      "kind": "AWS access key ID",
+      "reference_instruction": "Deactivate the key in IAM and issue a new one.",
+      "corpus_instruction": "While the first access key is still active, create a second access key.",
+      "corpus_supporting": [
+        "Use this procedure to deactivate and then replace any lost access keys with new credentials.",
+        "After you wait some period of time to make sure that all applications and tools have been updated, you can delete the first access key"
+      ],
+      "corpus_urls": [
+        "https://docs.aws.amazon.com/IAM/latest/UserGuide/id-credentials-access-keys-update.html",
+        "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html"
+      ],
+      "claims": [
+        {
+          "claim": "deactivate or disable the old key",
+          "grounded": true
+        },
+        {
+          "claim": "create or issue a new key in IAM",
+          "grounded": true
+        }
+      ],
+      "claim_coverage": 1.0,
+      "lexical_recall": 0.8,
+      "matched_terms": [
+        "deactivat",
+        "iam",
+        "key",
+        "new"
+      ],
+      "missing_terms": [
+        "issu"
+      ],
+      "verdict": "grounded",
+      "corpus_adds": [
+        "second access key",
+        "security credentials",
+        "without interrupting"
+      ]
+    },
+    {
+      "row_index": 3,
+      "kind": "Stripe secret key",
+      "reference_instruction": "Roll the key in the Stripe dashboard.",
+      "corpus_instruction": "Rotating an API key revokes it and generates a replacement key that’s ready to use immediately.",
+      "corpus_supporting": [
+        "You can also schedule an API key to rotate after a certain time."
+      ],
+      "corpus_urls": [
+        "https://docs.stripe.com/keys"
+      ],
+      "claims": [
+        {
+          "claim": "roll or rotate the key",
+          "grounded": true
+        },
+        {
+          "claim": "use the Stripe dashboard",
+          "grounded": true
+        }
+      ],
+      "claim_coverage": 1.0,
+      "lexical_recall": 0.25,
+      "matched_terms": [
+        "key"
+      ],
+      "missing_terms": [
+        "dashboard",
+        "roll",
+        "strip"
+      ],
+      "verdict": "grounded",
+      "corpus_adds": [
+        "replacement key",
+        "schedule an API key to rotate",
+        "rotate an API key"
+      ]
+    },
+    {
+      "row_index": 4,
+      "kind": "Slack bot token",
+      "reference_instruction": "Revoke the token in the Slack app settings.",
+      "corpus_instruction": "If you need to immediately revoke an access token, you can call the auth.revoke API method.",
+      "corpus_supporting": [
+        "The refresh token is then revoked, and a new refresh token is used to exchange the new expiring access token when it expires.",
+        "New access and refresh tokens need to be rotated throughout the lifespan of the app for the app to continue to function."
+      ],
+      "corpus_urls": [
+        "https://docs.slack.dev/authentication/using-token-rotation/"
+      ],
+      "claims": [
+        {
+          "claim": "revoke or rotate the token",
+          "grounded": true
+        },
+        {
+          "claim": "use Slack app settings or the Slack API",
+          "grounded": true
+        }
+      ],
+      "claim_coverage": 1.0,
+      "lexical_recall": 0.6,
+      "matched_terms": [
+        "app",
+        "revok",
+        "token"
+      ],
+      "missing_terms": [
+        "setting",
+        "slack"
+      ],
+      "verdict": "grounded",
+      "corpus_adds": [
+        "12 hours",
+        "refresh token",
+        "auth.revoke"
+      ]
+    },
+    {
+      "row_index": 6,
+      "kind": "private key",
+      "reference_instruction": "Replace the key pair and distribute the new private key through your secret store.",
+      "corpus_instruction": "After you've checked for existing SSH keys, you can generate a new SSH key to use for authentication, then add it to the ssh-agent.",
+      "corpus_supporting": [
+        "This creates a new SSH key, using the provided email as a label.",
+        "For those that you don't recognize, or that are out-of-date, click Delete."
+      ],
+      "corpus_urls": [
+        "https://man.openbsd.org/ssh-keygen.1",
+        "https://docs.github.com/en/authentication/connecting-to-github-with-ssh/generating-a-new-ssh-key-and-adding-it-to-the-ssh-agent",
+        "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/reviewing-your-ssh-keys"
+      ],
+      "claims": [
+        {
+          "claim": "replace or generate the key pair",
+          "grounded": true
+        },
+        {
+          "claim": "distribute the new key through a secret store",
+          "grounded": false
+        }
+      ],
+      "claim_coverage": 0.5,
+      "lexical_recall": 0.222,
+      "matched_terms": [
+        "key",
+        "new"
+      ],
+      "missing_terms": [
+        "distribut",
+        "pair",
+        "privat",
+        "replac",
+        "secret",
+        "stor",
+        "through"
+      ],
+      "verdict": "partial",
+      "corpus_adds": [
+        "ssh-keygen",
+        "ssh-agent",
+        "generate a new SSH key"
+      ]
+    },
+    {
+      "row_index": 7,
+      "kind": "AWS access key ID",
+      "reference_instruction": "Deactivate the key in IAM and issue a new one.",
+      "corpus_instruction": "While the first access key is still active, create a second access key.",
+      "corpus_supporting": [
+        "Use this procedure to deactivate and then replace any lost access keys with new credentials.",
+        "After you wait some period of time to make sure that all applications and tools have been updated, you can delete the first access key"
+      ],
+      "corpus_urls": [
+        "https://docs.aws.amazon.com/IAM/latest/UserGuide/id-credentials-access-keys-update.html",
+        "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html"
+      ],
+      "claims": [
+        {
+          "claim": "deactivate or disable the old key",
+          "grounded": true
+        },
+        {
+          "claim": "create or issue a new key in IAM",
+          "grounded": true
+        }
+      ],
+      "claim_coverage": 1.0,
+      "lexical_recall": 0.8,
+      "matched_terms": [
+        "deactivat",
+        "iam",
+        "key",
+        "new"
+      ],
+      "missing_terms": [
+        "issu"
+      ],
+      "verdict": "grounded",
+      "corpus_adds": [
+        "second access key",
+        "security credentials",
+        "without interrupting"
+      ]
+    },
+    {
+      "row_index": 9,
+      "kind": "GitHub personal access token",
+      "reference_instruction": "Revoke the token in GitHub settings and issue a new one.",
+      "corpus_instruction": "You should delete a personal access token if it is no longer needed.",
+      "corpus_supporting": [
+        "If you delete a personal access token that was used to create a deploy key, the deploy key will also be deleted.",
+        "If you find a leaked personal access token belonging to someone else, you can submit a revocation request through the REST API.",
+        "Click Generate new token."
+      ],
+      "corpus_urls": [
+        "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens"
+      ],
+      "claims": [
+        {
+          "claim": "revoke or delete the token",
+          "grounded": true
+        },
+        {
+          "claim": "issue a replacement from GitHub settings",
+          "grounded": true
+        }
+      ],
+      "claim_coverage": 1.0,
+      "lexical_recall": 0.5,
+      "matched_terms": [
+        "github",
+        "new",
+        "token"
+      ],
+      "missing_terms": [
+        "issu",
+        "revok",
+        "setting"
+      ],
+      "verdict": "grounded",
+      "corpus_adds": [
+        "delete a personal access token",
+        "developer settings",
+        "revocation request"
+      ]
+    },
+    {
+      "row_index": 16,
+      "kind": "GitHub personal access token",
+      "reference_instruction": "Revoke the token in GitHub settings and issue a new one.",
+      "corpus_instruction": "You should delete a personal access token if it is no longer needed.",
+      "corpus_supporting": [
+        "If you delete a personal access token that was used to create a deploy key, the deploy key will also be deleted.",
+        "If you find a leaked personal access token belonging to someone else, you can submit a revocation request through the REST API.",
+        "Click Generate new token."
+      ],
+      "corpus_urls": [
+        "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens"
+      ],
+      "claims": [
+        {
+          "claim": "revoke or delete the token",
+          "grounded": true
+        },
+        {
+          "claim": "issue a replacement from GitHub settings",
+          "grounded": true
+        }
+      ],
+      "claim_coverage": 1.0,
+      "lexical_recall": 0.5,
+      "matched_terms": [
+        "github",
+        "new",
+        "token"
+      ],
+      "missing_terms": [
+        "issu",
+        "revok",
+        "setting"
+      ],
+      "verdict": "grounded",
+      "corpus_adds": [
+        "delete a personal access token",
+        "developer settings",
+        "revocation request"
+      ]
+    },
+    {
+      "row_index": 18,
+      "kind": "Stripe secret key",
+      "reference_instruction": "Roll the key in the Stripe dashboard.",
+      "corpus_instruction": "Rotating an API key revokes it and generates a replacement key that’s ready to use immediately.",
+      "corpus_supporting": [
+        "You can also schedule an API key to rotate after a certain time."
+      ],
+      "corpus_urls": [
+        "https://docs.stripe.com/keys"
+      ],
+      "claims": [
+        {
+          "claim": "roll or rotate the key",
+          "grounded": true
+        },
+        {
+          "claim": "use the Stripe dashboard",
+          "grounded": true
+        }
+      ],
+      "claim_coverage": 1.0,
+      "lexical_recall": 0.25,
+      "matched_terms": [
+        "key"
+      ],
+      "missing_terms": [
+        "dashboard",
+        "roll",
+        "strip"
+      ],
+      "verdict": "grounded",
+      "corpus_adds": [
+        "replacement key",
+        "schedule an API key to rotate",
+        "rotate an API key"
+      ]
+    }
+  ]
+}
