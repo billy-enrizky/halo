@@ -75,3 +75,4 @@ full 8-GPU LoRA step, so the branch is a recorded negative with no submission ma
   sides.
 - The 13 branches are the final submissions. Every branch passes `check_submission.py` and `check_numbers.py`
   and its last commit matches the public fork.
+- All six optimization manifests carry the twelve required points, with OOM points recorded as `null`.
