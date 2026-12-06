@@ -2,6 +2,7 @@
 
 Each row records a track that was blocked, the measurement that closed it, and what remains open.
 The only optimization track still not entered is opt-nemotron; every best-use track is now entered.
+The record named in a row lives on the branch that row names.
 
 ## Optimization
 
