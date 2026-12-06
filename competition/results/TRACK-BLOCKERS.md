@@ -25,7 +25,7 @@ unblock it, so the reason is checkable rather than a judgment call.
 | ~~best-use Nebius~~ | **Entered.** Token Factory judged saved replies for `ft-hf` (280 on the kind axis, 24 on the leak axis), generated the 40-item out-of-distribution slice, and judged 60 replies for `ft-mistral` (30 base, 30 adapter). No GPU in the loop. | Done. |
 | best-use OpenRouter | No API key. | An OpenRouter key for labelling or judging. |
 | best-use Firecrawl | No API key. | A Firecrawl key for a web-research dataset. |
-| best-use Lovable | No key and no dashboard built there. | A Lovable key and a published dashboard. |
+| ~~best-use Lovable~~ | **Entered.** The Secret Review Arena is live at https://secret-review-arena.lovable.app, built and published on the Pro workspace. It shows a 24-diff base-versus-tuned arena, a browser linter that runs the same eight-character material test, the 14-branch scorecard and the six partner platforms. `competition/results/lovable.md`. | Done. The GitHub sync is the only optional follow-up. |
 | ~~best-use White Circle~~ | **Entered on `ft-hf`.** Online GRPO needs a vLLM server in a second image, so the run uses Halo's offline GRPO instead: 480 sampled reviews scored by White Circle, 3 epochs of LoRA, kind naming 0.5433 to 0.6767 on 300 held-out diffs. Adapter: `billyenrizky/qwen3-4b-wc-kind`. | Done. A vLLM server would allow online GRPO on the same reward. |
 
 ## What is measured and usable from the White Circle work
