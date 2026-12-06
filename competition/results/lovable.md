@@ -3,7 +3,7 @@
 - Live app: https://secret-review-arena.lovable.app
 - Lovable project: https://lovable.dev/projects/8f846235-1d76-4edb-a6c2-62835b60bdc4
 - Workspace: Billy's Lovable, Pro plan, 100 monthly credits
-- Data bundle: https://billyenrizky-muse-glimmer-fused-head.static.hf.space/dashboard_data.json (68,376 bytes, CORS `*`)
+- Data bundle: https://billyenrizky-muse-glimmer-fused-head.static.hf.space/dashboard_data.json (68,399 bytes, CORS `*`)
 - Bundle source: the `ft-gpt-oss` joined pair, 300 held-out diffs, material 218/300 base and 177/300 tuned, kind 220/300 and 280/300
 
 ## What the app shows
@@ -18,7 +18,8 @@
 6. Reproduce: the commands and links to the Space, the GitHub repo and the adapter.
 
 The bundle was refreshed on 2026-12-06: Gemma's geometric mean is corrected to 1.3580x, Qwen's to 1.0867x,
-and `opt-mistral` is added at 1.0589x over four measured points.
+and `opt-mistral` is updated to 1.0522x over five batch-1 ratios, with the 32k base OOM and the fused head at
+29.4625 s.
 
 ## Verification
 
