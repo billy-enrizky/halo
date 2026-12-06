@@ -1,0 +1,36 @@
+{
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head_commit": "e13941a51c5bdf1724c90e271fa983bfb19ddd24",
+  "seq": 1024,
+  "batch": 8,
+  "steps": 4,
+  "attention": "sdpa",
+  "results": [
+    {
+      "seq": 1024,
+      "batch": 8,
+      "side": "base",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 115.62,
+      "step_time_seconds": 5.74,
+      "peak_allocated_gb": null,
+      "loss": 2.084,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s1024-b8/logs/base-s1024-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 1024,
+      "batch": 8,
+      "side": "head",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 100.37,
+      "step_time_seconds": 5.5,
+      "peak_allocated_gb": null,
+      "loss": 2.083,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s1024-b8/logs/head-s1024-r1.log",
+      "status": "ok"
+    }
+  ]
+}

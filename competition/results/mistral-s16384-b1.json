@@ -1,0 +1,88 @@
+{
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head_commit": "e13941a51c5bdf1724c90e271fa983bfb19ddd24",
+  "seq": 16384,
+  "batch": 1,
+  "steps": 4,
+  "attention": "sdpa",
+  "results": [
+    {
+      "seq": 16384,
+      "batch": 1,
+      "side": "base",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 133.92,
+      "step_time_seconds": 15.5925,
+      "peak_allocated_gb": null,
+      "loss": 2.029,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s16384-b1/logs/base-s16384-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 16384,
+      "batch": 1,
+      "side": "head",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 122.94,
+      "step_time_seconds": 10.3525,
+      "peak_allocated_gb": null,
+      "loss": 2.029,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s16384-b1/logs/head-s16384-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 16384,
+      "batch": 1,
+      "side": "head",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 126.27,
+      "step_time_seconds": 10.28,
+      "peak_allocated_gb": null,
+      "loss": 2.028,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s16384-b1/logs/head-s16384-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 16384,
+      "batch": 1,
+      "side": "base",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 121.93,
+      "step_time_seconds": 10.5425,
+      "peak_allocated_gb": null,
+      "loss": 2.029,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s16384-b1/logs/base-s16384-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 16384,
+      "batch": 1,
+      "side": "base",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 120.29,
+      "step_time_seconds": 10.675,
+      "peak_allocated_gb": null,
+      "loss": 2.029,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s16384-b1/logs/base-s16384-r3.log",
+      "status": "ok"
+    },
+    {
+      "seq": 16384,
+      "batch": 1,
+      "side": "head",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 116.7,
+      "step_time_seconds": 10.4025,
+      "peak_allocated_gb": null,
+      "loss": 2.028,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s16384-b1/logs/head-s16384-r3.log",
+      "status": "ok"
+    }
+  ]
+}
