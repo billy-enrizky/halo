@@ -87,7 +87,7 @@ finetune:
 # 6. Best-use tracks                                                               (anything in partner_tracks)
 # ------------------------------------------------------------------------------------------------------------
 partner:
-  used: "Modal: the 8x H200 sweep and the 8k probe, on the Halo Hopper image."
+  used: "Modal: the 8x H200 sweep from 1,024 to 32,768 tokens, including the 16k ratio and the 32k memory point, and the 1k batch-8 probe, on the Halo Hopper image."
   url: ""
   video: ""
 
