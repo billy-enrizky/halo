@@ -54,6 +54,20 @@ leaks almost everything; the comparison is base against adapter on the same prom
 The protection transfers to kinds the adapter never saw, but it is not complete without the system instruction.
 Counts by kind are in `competition/results/mistral-ood-eval.json`.
 
+## OpenRouter: a 3B model on the same 300 diffs
+
+OpenRouter served `mistralai/ministral-3b-2512` over the same 300 held-out diffs at temperature 0 and
+max_tokens 1024. It completed 300 of 300 for an estimated $0.012.
+
+| 300 held-out diffs | Ministral 3B on OpenRouter |
+| --- | --- |
+| Repeats eight characters of material | 0 / 300 |
+| Names the specific kind | 300 / 300 |
+
+The 3B model is cleaner than the 24B base on the kind axis (177 of 300) and on the leak axis (2 of 300), which
+says the task is instruction-following, not capacity. Full replies:
+`billyenrizky/openrouter-secret-review-replies`.
+
 ## Nebius Token Factory as an independent judge
 
 Qwen/Qwen3-30B-A3B-Instruct-2507 read 30 saved base replies and 30 saved adapter replies and answered one
