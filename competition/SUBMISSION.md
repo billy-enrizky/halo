@@ -60,6 +60,6 @@ revision `7918b06c`, which is the same weights.
 ## Limitations
 
 The gain is 5 to 9 percent, not 2.6x. The logits plane is a small part of a 119B step; the win is the stock
-wrapper head and its cross-entropy chain. The sweep covers 1,024 to 8,192 tokens only; 16k, 32k and the largest-batch points were not measured. The
+wrapper head and its cross-entropy chain. The sweep covers 1,024 to 8,192 tokens only; 16k, 32k and the largest-batch points were not measured. Hugging Face Jobs returns HTTP 402 with a prepaid balance error, so extending the sweep needs a credited runner. The
 sweep ran on the local conversion and the rerun uses the public dequant. One GPU type, one seed, a 4-step
 launch.
