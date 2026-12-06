@@ -34,11 +34,11 @@ the remaining launches.
 | 1,024 | 3.3925 s | 3.3325 s | 1.018x |
 | 2,048 | 3.5438 s | 3.2612 s | 1.087x |
 | 4,096 | 3.8625 s | 3.6275 s | 1.065x |
-| 8,192 | 5.5488 s | 5.1975 s | 1.068x |
+| 8,192 | 5.5488 s | 5.1738 s | 1.072x |
 | 16,384 | 10.6088 s | 10.3413 s | 1.026x |
 | 32,768 | OOM | 29.4625 s | memory win |
 
-Geometric mean over the five defined ratios: **1.0522x**. The 32,768 point has no ratio because the base
+Geometric mean over the five defined ratios: **1.0532x**. The 32,768 point has no ratio because the base
 OOMs and the fused head is the only side that fits. The loss moves less than 0.3%. At 1,024 tokens the base's
 first launch reads 10.495 s against 3.35 and 3.435 on its next two launches; that warm-up is the difference
 between this and a single 8k pair that read 2.6x.
@@ -67,7 +67,7 @@ is the same weights.
 
 The gain is 1.8 to 8.7 percent from 1,024 to 8,192 tokens and 2.6 percent at 16,384, not 2.6x. The logits
 plane is a small part of a 119B step; the win is the stock wrapper head and its cross-entropy chain. The 16k
-point lowers the geometric mean from 1.0589x over four points to 1.0522x over five. The 32k base OOMs while
+point lowers the geometric mean from 1.0589x over four points to 1.0532x over five. The 32k base OOMs while
 the fused head fits, so that point is a memory result. The remaining largest-batch points are not measured;
 the 1k batch-8 probe is one repeat. Hugging Face Jobs returns HTTP 402 with a prepaid balance error, so
 extending the sweep needs a credited runner. The sweep ran on the local conversion and the rerun uses the
