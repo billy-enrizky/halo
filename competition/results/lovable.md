@@ -18,7 +18,7 @@
 6. Reproduce: the commands and links to the Space, the GitHub repo and the adapter.
 
 The bundle was refreshed on 2026-12-06: Gemma's geometric mean is corrected to 1.3580x, Qwen's to 1.0867x,
-and `opt-mistral` is updated to 1.0522x over five batch-1 ratios, with the 32k base OOM and the fused head at
+and `opt-mistral` is updated to 1.0532x over five batch-1 ratios, with the 32k base OOM and the fused head at
 29.4625 s.
 
 ## Verification
