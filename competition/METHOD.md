@@ -17,24 +17,31 @@ kernel: T * tanh(((h * mult) @ W.T) / T)
 ```
 
 **The measurement.** Muse Glimmer 30B: 1.3212x geometric mean over nine points, peak allocation 116.70 to 77.17
-GiB at 8,192 by 2. Gemma 4 26B-A4B: 1.3911x over seven, peak 128.60 to 98.91 GiB at 8,192. Three launches per
+GiB at 8,192 by 2. Gemma 4 26B-A4B: 1.3580x over seven, peak 128.50 to 98.92 GiB at 8,192. Three launches per
 side, four optimizer steps per launch, one and two H200 respectively.
 
 **Where it lives.** The head patch is `competition/`, and the upstream shape is
 `halo/model_loading/liger/cross_entropy.py` plus `halo/models/head_transform.py`. A maintainer would make the
 softcap argument part of the family spec rather than a per-run patch.
 
-## 2. Per-family defaults are a lever that costs no code
+## 2. The load class, not the family spec, decides whether a lever engages
 
 **The finding.** `LIGER_DEFAULTS` sets `fused_linear_cross_entropy` to false, and four families opt in with
 `flce_default=True`: `zaya`, `deepseek_v4`, `glm4_moe_lite` and `nemotron_h`. `mistral4`, the text tower of
-Mistral Small 4, does not, so a 131,072-token head builds and discards its plane on every step.
+Mistral Small 4, does not, so a 131,072-token head builds and discards its plane on every step. Flipping the
+default is not enough: Mistral Small 4 loads as `Mistral3ForConditionalGeneration`, and the Liger dispatch
+patches `Mistral4ForCausalLM`, a class the wrapper never instantiates, so the default patch is a no-op on the
+checkpoint.
 
-**The measurement.** None yet. The checkpoint converts (241 GB FP8 to 222.40 GiB BF16 in 23 minutes) and a
-1,007,618-token slice is committed, but no step has been run, so this entry claims nothing beyond the gap itself.
-`competition/results/mistral-conversion.json` records exactly what was and was not measured.
+**The measurement.** `halo/models/families/mistral3.py` replaces the wrapper forward with one that scores the
+same hidden states through `LigerForCausalLMLoss`, called from `apply_family_patches` when a `mistral3` config's
+text tower is `mistral4`. On 8x H200, EP8, LoRA r16 and gradient checkpointing, the four batch-1 points are
+1.018x at 1,024, 1.087x at 2,048, 1.065x at 4,096 and 1.068x at 8,192, a geometric mean of 1.0589x with the
+loss within 0.3 percent. The 16k, 32k and largest-batch points did not complete and are not claimed.
+`competition/results/mistral-s*.json`; branch `opt-mistral`.
 
-**Where it lives.** `halo/model_loading/liger/family_specs.py`, branch `opt-mistral`, one line.
+**Where it lives.** `halo/models/families/mistral3.py`, called from `apply_family_patches`. The tower's own
+Liger kernels and the stock cross entropy stay with the dispatch; the patch adds only the fused head.
 
 ## 3. SFT cannot open a channel the template closes; offline GRPO can
 
@@ -81,6 +88,7 @@ Qwen's base from 30.67 to 3.00 percent, Inkling's from 11.00 to 1.67, and Gemma'
 
 ## The short version
 
-Halo's fused head is only as good as its per-family defaults; its completion masking decides whether a reasoning
-channel can be trained at all; and any judge used as a reward needs the same parity discipline as a kernel. Those
-three sentences are the method. The scores are what happened when they were applied.
+Halo's fused head is only as good as its per-family defaults, and the class that actually loads decides whether
+a default engages; its completion masking decides whether a reasoning channel can be trained at all; and any
+judge used as a reward needs the same parity discipline as a kernel. Those three sentences are the method. The
+scores are what happened when they were applied.
