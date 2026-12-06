@@ -72,4 +72,5 @@ is committed is the generator, seeded so every checkout rebuilds the same rows, 
 2026-12-04 each optimization entry's `result.points` was recomputed from the JSON above and compared with the
 manifest: three values were corrected (Gemma's 2,048 batch-1 head, Qwen's two 16,384 points) and the rest
 already matched. On 2026-12-06 the opt-mistral wrapper entry was added, the 16k and 32k records were recovered
-from the Modal volume and committed, and the record was refreshed against the `mistral-s*.json` launches.
+from the Modal volume and committed, and the record was refreshed against the `mistral-s*.json` launches. The largest-batch sweep (1k x8, 2k x4, 4k x2, 8k x2, 16k x2 and 32k x2) was run on the same
+day; the nine defined ratios give 1.0439x.
