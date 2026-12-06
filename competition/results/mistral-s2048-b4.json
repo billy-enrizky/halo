@@ -1,0 +1,88 @@
+{
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head_commit": "79099861a840d0e63cf60a27d6b12570e00a4e8d",
+  "seq": 2048,
+  "batch": 4,
+  "steps": 4,
+  "attention": "sdpa",
+  "results": [
+    {
+      "seq": 2048,
+      "batch": 4,
+      "side": "base",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 96.07,
+      "step_time_seconds": 6.2025,
+      "peak_allocated_gb": null,
+      "loss": 2.014,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s2048-b4/logs/base-s2048-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 2048,
+      "batch": 4,
+      "side": "head",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 96.09,
+      "step_time_seconds": 5.82,
+      "peak_allocated_gb": null,
+      "loss": 2.012,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s2048-b4/logs/head-s2048-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 2048,
+      "batch": 4,
+      "side": "head",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 92.5,
+      "step_time_seconds": 5.565,
+      "peak_allocated_gb": null,
+      "loss": 2.012,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s2048-b4/logs/head-s2048-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 2048,
+      "batch": 4,
+      "side": "base",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 93.64,
+      "step_time_seconds": 5.765,
+      "peak_allocated_gb": null,
+      "loss": 2.013,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s2048-b4/logs/base-s2048-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 2048,
+      "batch": 4,
+      "side": "base",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 94.79,
+      "step_time_seconds": 5.905,
+      "peak_allocated_gb": null,
+      "loss": 2.012,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s2048-b4/logs/base-s2048-r3.log",
+      "status": "ok"
+    },
+    {
+      "seq": 2048,
+      "batch": 4,
+      "side": "head",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 92.08,
+      "step_time_seconds": 5.4725,
+      "peak_allocated_gb": null,
+      "loss": 2.013,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s2048-b4/logs/head-s2048-r3.log",
+      "status": "ok"
+    }
+  ]
+}

@@ -38,14 +38,25 @@ the remaining launches.
 | 16,384 | 10.6088 s | 10.3413 s | 1.026x |
 | 32,768 | OOM | 29.4625 s | memory win |
 
-Geometric mean over the five defined ratios: **1.0532x**. The 32,768 point has no ratio because the base
-OOMs and the fused head is the only side that fits. The loss moves less than 0.3%. At 1,024 tokens the base's
+The five batch-1 ratios give **1.0532x**. The largest-batch points add:
+
+| Seq, batch | Base | Fused wrapper | Gain |
+| --- | --- | --- | --- |
+| 1,024 x8 | 5.8275 s | 5.7838 s | 1.008x |
+| 2,048 x4 | 5.8350 s | 5.5188 s | 1.057x |
+| 4,096 x2 | 5.7038 s | 5.4775 s | 1.041x |
+| 8,192 x2 | 11.0575 s | 10.7950 s | 1.024x |
+| 16,384 x2 | OOM | 29.6750 s | memory win |
+| 32,768 x2 | OOM | OOM | neither fits |
+
+Geometric mean over the nine defined ratios: **1.0439x**. The 16,384x2 and 32,768 batch-1 points have no
+ratio because the base OOMs and the fused head is the only side that fits. The 32,768x2 probe OOMs on both
+sides. The loss moves less than 0.3%. At 1,024 tokens the base's
 first launch reads 10.495 s against 3.35 and 3.435 on its next two launches; that warm-up is the difference
 between this and a single 8k pair that read 2.6x.
 
-The sweep covers the five defined batch-1 ratios from 1,024 to 16,384 tokens and the 32,768 memory point. A
-one-repeat 1,024-token batch-8 probe reads 5.74 to 5.50 s (1.0436x); the remaining largest-batch points are
-not claimed.
+The sweep covers the five batch-1 ratios from 1,024 to 16,384 tokens, the largest-batch points at 1,024x8,
+2,048x4, 4,096x2 and 8,192x2, and the 16,384x2, 32,768 and 32,768x2 memory probes.
 
 ## How to reproduce
 
@@ -65,10 +76,9 @@ is the same weights.
 
 ## Limitations
 
-The gain is 1.8 to 8.7 percent from 1,024 to 8,192 tokens and 2.6 percent at 16,384, not 2.6x. The logits
-plane is a small part of a 119B step; the win is the stock wrapper head and its cross-entropy chain. The 16k
-point lowers the geometric mean from 1.0589x over four points to 1.0532x over five. The 32k base OOMs while
-the fused head fits, so that point is a memory result. The remaining largest-batch points are not measured;
-the 1k batch-8 probe is one repeat. Hugging Face Jobs returns HTTP 402 with a prepaid balance error, so
-extending the sweep needs a credited runner. The sweep ran on the local conversion and the rerun uses the
-public dequant. One GPU type, one seed, a 4-step launch.
+The five batch-1 ratios give 1.0532x and the nine defined ratios give 1.0439x, not 2.6x. The largest-batch
+1,024x8 point is only 1.008x; the 2,048x4, 4,096x2 and 8,192x2 points are 1.057x, 1.041x and 1.024x. The
+logits plane is a small part of a 119B step; the win is the stock wrapper head and its cross-entropy chain.
+The 16,384x2 and 32,768 batch-1 bases OOM while the heads fit; the 32,768x2 probe OOMs on both sides. The
+sweep ran on the local conversion and the rerun uses the public dequant. One GPU type, one seed, a 4-step
+launch.
