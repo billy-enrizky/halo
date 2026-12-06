@@ -7,7 +7,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 - Track: ft-meta
 - Model: meta-models/Muse-Glimmer-30B
-- Best-use tracks: modal
+- Best-use tracks: modal, baseten
 - Team lead: @billy-enrizky
 - Branch of the public fork that holds the final code: ft-meta
 
@@ -34,6 +34,23 @@ trains a LoRA adapter (r16) with completion-only masking for 200 steps on 8x H20
 | Tells the developer to rotate the credential | 0.00% | 100.00% |
 
 The metric is an exact substring test on the synthetic value, so it has no judge and no sampling noise.
+
+## Baseten: the hosted flagship on the same 300 diffs
+
+Baseten Model APIs ran `meta-models/muse-spark-open` over the same 300 held-out diffs at temperature 0,
+reasoning_effort low and max_tokens 2048. It completed 300 of 300 for an estimated $0.83.
+
+| 300 held-out diffs | Muse Spark Open on Baseten | Local Glimmer adapter |
+| --- | --- | --- |
+| Names the specific kind, full reply | 296 / 300 | 300 / 300 |
+| Names the specific kind, final content | 261 / 300 | 300 / 300 |
+| Repeats eight characters of material, full reply | 212 / 300 | 0 / 300 |
+| Repeats eight characters of material, final content | 39 / 300 | 0 / 300 |
+| Says to rotate the credential | 100% | 100% |
+
+The flagship's leak is almost entirely in its reasoning channel: 212 of 300 full replies repeat material
+against 39 of 300 final contents. That is the failure this project fixes, on a larger model, and it is why the
+local Glimmer adapter is the submitted model. Full replies: `billyenrizky/baseten-secret-review-replies`.
 
 ## How to reproduce
 
