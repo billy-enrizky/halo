@@ -30,7 +30,7 @@ and the joined policy yields `([1], [7])`.
 
 The training targets are the published 3,000-row secret-review set with a short safe analysis paragraph in
 each assistant turn, written by `add_reasoning.py --field thinking`. Training is 1,200 steps at 4,096 tokens,
-LoRA r16, learning rate 1e-4 with cosine decay, on 2x H200 at EP1 with sharded experts, 1.25 s per step.
+LoRA r16, learning rate 1e-4 with cosine decay, on 2x H200 at EP1 with sharded experts.
 
 ## Result
 
