@@ -293,9 +293,7 @@ own turn as an injected block, and expects the completion marker after it. Start
 therefore cannot work without changing Halo's completion-span code, which is a different change from
 anything a recipe can express.
 
-No `ft-gpt-oss` branch is submitted. The unblock is a template whose assistant turns all end on `<|return|>`
-so the analysis marker is accepted, and then the reasoning-in-target fix that took Nemotron from 90% to 2%
-applies unchanged.
+The earlier blocker was Halo's completion-span logic. The joined-span policy in `halo/data/completion_spans.py` fixes it: the span runs from the analysis opener through the final channel to `<|return|>`, so both channels train. The submitted `ft-gpt-oss` branch is the 1,200-step adapter: material 218/300 to 135/300, whole value 190/300 to 124/300, kind 220/300 to 257/300. The 300-step control was 177/300 material and 280/300 kind, and the 600-step checkpoint 183/300 material and 263/300 kind, so the curve is not monotone.
 
 ## A fifth family probed but not trained: Gemma 4 26B-A4B
 
