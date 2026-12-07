@@ -51,6 +51,8 @@ The step count is the one real choice in this entry. The 300-step adapter measur
 kind; the 600-step checkpoint 0.61 and 0.8767; the 1,200-step point 0.45 and 0.8567; the submitted 2,400-step
 point 0.2967 and 0.8933. The curve is not monotone. Kind naming still improves on the 0.7333 base, at 0.8933.
 
+The earlier public X post records the 1,200-step point (218 to 135 material); the submitted 2,400-step adapter and this page carry 218 to 89. The public writeup linked from the manifest is the Space.
+
 Nebius Token Factory judged 10 saved replies per side from the 300-step control run on the kind axis with no GPU in the loop. It found the
 kind named on all 10 of each side and agreed with the keyword test on 8 of 10, so it confirms the tuned replies
 name a kind but is more lenient than the 300-row keyword test. Its verdicts are in
