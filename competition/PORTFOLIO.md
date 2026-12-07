@@ -28,7 +28,7 @@ rebuilds the same rows. Every adapter is public on the Hub.
 | `opt-hf` | opt-hf | Qwen3-4B | **1.0867x** over 9 defined points; peak 129.10 to 80.00 GiB at 16k |
 | `opt-inkling` | opt-inkling | Inkling-2-Mini | **1.0281x** over 9 required points; 35.68 GiB saved at 16k; a 3.4% slowdown at 16k batch 1 |
 | `opt-gpt-oss` | opt-gpt-oss | GPT-OSS 20B | **1.1156x** over 11 defined points; peak 105.80 to 40.89 GiB at 32k |
-| `opt-mistral` | opt-mistral | Mistral Small 4 119B | **1.0439x** over 9 defined ratios (1.0532x over the five batch-1 points); 1k x8 1.008x, 2k x4 1.057x, 4k x2 1.041x, 8k x2 1.024x; 16k x2 and 32k b1 base OOM, heads fit |
+| `opt-mistral` | opt-mistral | Mistral Small 4 119B | **1.0451x** over 9 defined ratios on the public BF16 checkpoint (1.0493x over the five batch-1 points); 1k x8 1.0465x, 2k x4 1.0397x, 4k x2 1.0430x, 8k x2 1.0305x; 16k x2 and 32k b1 base OOM, heads fit |
 
 `opt-nemotron` is not entered. The TF32 scan is 1.14x on the scan at 8,192 tokens but only 1.008x on the
 full 8-GPU LoRA step, so the branch is a recorded negative with no submission manifest.
