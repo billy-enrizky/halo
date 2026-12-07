@@ -80,7 +80,7 @@ finetune:
   generated_with: []
   eval_command: "python competition/companion/secret_review/eval.py --tag muse-tuned --limit 300 --adapter billyenrizky/muse-glimmer-secret-review"
   eval_data: "billyenrizky/muse-secret-review"
-  post: ""
+  post: "https://x.com/BillyEnriz55084/status/2129796279710392506"
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
