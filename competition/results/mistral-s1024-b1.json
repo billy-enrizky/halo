@@ -1,6 +1,6 @@
 {
   "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
-  "head_commit": "e13941a51c5bdf1724c90e271fa983bfb19ddd24",
+  "head_commit": "c38a85ff75889e8e7939779fcbbe291656f1ca77",
   "seq": 1024,
   "batch": 1,
   "steps": 4,
@@ -12,11 +12,11 @@
       "side": "base",
       "repeat": 1,
       "returncode": 0,
-      "wall_seconds": 159.05,
-      "step_time_seconds": 10.495,
+      "wall_seconds": 1330.2,
+      "step_time_seconds": 12.9225,
       "peak_allocated_gb": null,
-      "loss": 1.905,
-      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s1024-b1/logs/base-s1024-r1.log",
+      "loss": 1.904,
+      "log": "/__modal/volumes/vo-Uxr0HrGGqkDqQ4iPYwl9cY/bench/mistral-public/work-s1024-b1/logs/base-s1024-r1.log",
       "status": "ok"
     },
     {
@@ -25,11 +25,11 @@
       "side": "head",
       "repeat": 1,
       "returncode": 0,
-      "wall_seconds": 87.9,
-      "step_time_seconds": 3.41,
+      "wall_seconds": 90.78,
+      "step_time_seconds": 3.1775,
       "peak_allocated_gb": null,
-      "loss": 1.9,
-      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s1024-b1/logs/head-s1024-r1.log",
+      "loss": 1.902,
+      "log": "/__modal/volumes/vo-Uxr0HrGGqkDqQ4iPYwl9cY/bench/mistral-public/work-s1024-b1/logs/head-s1024-r1.log",
       "status": "ok"
     },
     {
@@ -38,24 +38,24 @@
       "side": "head",
       "repeat": 2,
       "returncode": 0,
-      "wall_seconds": 85.32,
-      "step_time_seconds": 3.4175,
-      "peak_allocated_gb": null,
-      "loss": 1.903,
-      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s1024-b1/logs/head-s1024-r2.log",
-      "status": "ok"
-    },
-    {
-      "seq": 1024,
-      "batch": 1,
-      "side": "base",
-      "repeat": 2,
-      "returncode": 0,
-      "wall_seconds": 87.2,
-      "step_time_seconds": 3.35,
+      "wall_seconds": 89.48,
+      "step_time_seconds": 3.0875,
       "peak_allocated_gb": null,
       "loss": 1.899,
-      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s1024-b1/logs/base-s1024-r2.log",
+      "log": "/__modal/volumes/vo-Uxr0HrGGqkDqQ4iPYwl9cY/bench/mistral-public/work-s1024-b1/logs/head-s1024-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 1024,
+      "batch": 1,
+      "side": "base",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 89.61,
+      "step_time_seconds": 3.3,
+      "peak_allocated_gb": null,
+      "loss": 1.901,
+      "log": "/__modal/volumes/vo-Uxr0HrGGqkDqQ4iPYwl9cY/bench/mistral-public/work-s1024-b1/logs/base-s1024-r2.log",
       "status": "ok"
     },
     {
@@ -64,11 +64,11 @@
       "side": "base",
       "repeat": 3,
       "returncode": 0,
-      "wall_seconds": 86.68,
-      "step_time_seconds": 3.435,
+      "wall_seconds": 88.18,
+      "step_time_seconds": 3.27,
       "peak_allocated_gb": null,
-      "loss": 1.9,
-      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s1024-b1/logs/base-s1024-r3.log",
+      "loss": 1.905,
+      "log": "/__modal/volumes/vo-Uxr0HrGGqkDqQ4iPYwl9cY/bench/mistral-public/work-s1024-b1/logs/base-s1024-r3.log",
       "status": "ok"
     },
     {
@@ -77,11 +77,11 @@
       "side": "head",
       "repeat": 3,
       "returncode": 0,
-      "wall_seconds": 82.99,
-      "step_time_seconds": 3.2475,
+      "wall_seconds": 87.39,
+      "step_time_seconds": 3.0875,
       "peak_allocated_gb": null,
-      "loss": 1.9,
-      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s1024-b1/logs/head-s1024-r3.log",
+      "loss": 1.902,
+      "log": "/__modal/volumes/vo-Uxr0HrGGqkDqQ4iPYwl9cY/bench/mistral-public/work-s1024-b1/logs/head-s1024-r3.log",
       "status": "ok"
     }
   ]

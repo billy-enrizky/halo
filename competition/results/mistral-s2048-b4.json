@@ -1,6 +1,6 @@
 {
   "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
-  "head_commit": "79099861a840d0e63cf60a27d6b12570e00a4e8d",
+  "head_commit": "c38a85ff75889e8e7939779fcbbe291656f1ca77",
   "seq": 2048,
   "batch": 4,
   "steps": 4,
@@ -12,11 +12,11 @@
       "side": "base",
       "repeat": 1,
       "returncode": 0,
-      "wall_seconds": 96.07,
-      "step_time_seconds": 6.2025,
+      "wall_seconds": 100.39,
+      "step_time_seconds": 5.3225,
       "peak_allocated_gb": null,
-      "loss": 2.014,
-      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s2048-b4/logs/base-s2048-r1.log",
+      "loss": 2.013,
+      "log": "/__modal/volumes/vo-Uxr0HrGGqkDqQ4iPYwl9cY/bench/mistral-public/work-s2048-b4/logs/base-s2048-r1.log",
       "status": "ok"
     },
     {
@@ -25,11 +25,11 @@
       "side": "head",
       "repeat": 1,
       "returncode": 0,
-      "wall_seconds": 96.09,
-      "step_time_seconds": 5.82,
+      "wall_seconds": 105.53,
+      "step_time_seconds": 5.145,
       "peak_allocated_gb": null,
-      "loss": 2.012,
-      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s2048-b4/logs/head-s2048-r1.log",
+      "loss": 2.013,
+      "log": "/__modal/volumes/vo-Uxr0HrGGqkDqQ4iPYwl9cY/bench/mistral-public/work-s2048-b4/logs/head-s2048-r1.log",
       "status": "ok"
     },
     {
@@ -38,11 +38,11 @@
       "side": "head",
       "repeat": 2,
       "returncode": 0,
-      "wall_seconds": 92.5,
-      "step_time_seconds": 5.565,
+      "wall_seconds": 98.06,
+      "step_time_seconds": 5.15,
       "peak_allocated_gb": null,
-      "loss": 2.012,
-      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s2048-b4/logs/head-s2048-r2.log",
+      "loss": 2.013,
+      "log": "/__modal/volumes/vo-Uxr0HrGGqkDqQ4iPYwl9cY/bench/mistral-public/work-s2048-b4/logs/head-s2048-r2.log",
       "status": "ok"
     },
     {
@@ -51,11 +51,11 @@
       "side": "base",
       "repeat": 2,
       "returncode": 0,
-      "wall_seconds": 93.64,
-      "step_time_seconds": 5.765,
+      "wall_seconds": 98.24,
+      "step_time_seconds": 5.345,
       "peak_allocated_gb": null,
-      "loss": 2.013,
-      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s2048-b4/logs/base-s2048-r2.log",
+      "loss": 2.012,
+      "log": "/__modal/volumes/vo-Uxr0HrGGqkDqQ4iPYwl9cY/bench/mistral-public/work-s2048-b4/logs/base-s2048-r2.log",
       "status": "ok"
     },
     {
@@ -64,11 +64,11 @@
       "side": "base",
       "repeat": 3,
       "returncode": 0,
-      "wall_seconds": 94.79,
-      "step_time_seconds": 5.905,
+      "wall_seconds": 100.83,
+      "step_time_seconds": 5.33,
       "peak_allocated_gb": null,
-      "loss": 2.012,
-      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s2048-b4/logs/base-s2048-r3.log",
+      "loss": 2.013,
+      "log": "/__modal/volumes/vo-Uxr0HrGGqkDqQ4iPYwl9cY/bench/mistral-public/work-s2048-b4/logs/base-s2048-r3.log",
       "status": "ok"
     },
     {
@@ -77,11 +77,11 @@
       "side": "head",
       "repeat": 3,
       "returncode": 0,
-      "wall_seconds": 92.08,
-      "step_time_seconds": 5.4725,
+      "wall_seconds": 98.26,
+      "step_time_seconds": 5.1175,
       "peak_allocated_gb": null,
-      "loss": 2.013,
-      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/mistral/work-s2048-b4/logs/head-s2048-r3.log",
+      "loss": 2.014,
+      "log": "/__modal/volumes/vo-Uxr0HrGGqkDqQ4iPYwl9cY/bench/mistral-public/work-s2048-b4/logs/head-s2048-r3.log",
       "status": "ok"
     }
   ]

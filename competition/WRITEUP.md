@@ -16,18 +16,18 @@ The recipe checkpoints the 119B activations (`gradient_checkpointing: true`, ree
 
 | Sequence | Base | Fused wrapper | Gain |
 | --- | ---: | ---: | ---: |
-| 1,024 | 3.3925 s | 3.3325 s | 1.018x |
-| 2,048 | 3.5438 s | 3.2612 s | 1.087x |
-| 4,096 | 3.8625 s | 3.6275 s | 1.065x |
-| 8,192 | 5.5488 s | 5.1738 s | 1.072x |
-| 16,384 | 10.6088 s | 10.3413 s | 1.026x |
-| 32,768 | OOM | 29.4625 s | memory win |
+| 1,024 | 3.2850 s | 3.0875 s | 1.0640x |
+| 2,048 | 3.3375 s | 3.1750 s | 1.0512x |
+| 4,096 | 3.8137 s | 3.5762 s | 1.0664x |
+| 8,192 | 5.3438 s | 5.1862 s | 1.0304x |
+| 16,384 | 10.7613 s | 10.3987 s | 1.0349x |
+| 32,768 | OOM | 29.3875 s | memory win |
 
-The five batch-1 ratios give 1.0532x. The largest-batch points add 1.008x at 1,024 x8, 1.057x at 2,048 x4, 1.041x at 4,096 x2 and 1.024x at 8,192 x2. The nine defined ratios give a geometric mean of 1.0439x. The 16,384 x2 and 32,768 batch-1 points have no ratio because the base OOMs and the fused head is the only side that fits. The 32,768 x2 probe OOMs on both sides.
+The five batch-1 ratios give 1.0493x. The largest-batch points add 1.0465x at 1,024 x8, 1.0397x at 2,048 x4, 1.0430x at 4,096 x2 and 1.0305x at 8,192 x2. The nine defined ratios give a geometric mean of 1.0451x. The 16,384 x2 and 32,768 batch-1 points have no ratio because the base OOMs and the fused head is the only side that fits. The 32,768 x2 probe OOMs on both sides.
 
-The 8,192 point shows why the warm-up matters. The raw base launches are 10.9575, 5.4425 and 5.655 s; the raw head launches are 5.3075, 5.1975 and 5.15 s. The harness's default now discards the first launch on each side, so a clean rerun prints the same 5.5488 and 5.1738 s as this table. `--keep-warmup` restores the raw all-launch mean for inspection.
+The 8,192 point shows why the warm-up matters. The raw base launches are 11.3875, 5.3375 and 5.35 s; the raw head launches are 5.1375, 5.175 and 5.1975 s. The harness's default now discards the first launch on each side, so a clean rerun prints the same 5.3438 and 5.1862 s as this table. `--keep-warmup` restores the raw all-launch mean for inspection.
 
-The loss moves less than 0.3 percent. There is no gradient-parity record on the public dequantized path, and the loss parity was measured on the local BF16 conversion, not the public dequantized path.
+Loss parity is measured on the public checkpoint: the largest difference across the nine ratios is 0.16 percent. There is no gradient-parity record.
 
 ## Reproduce
 
@@ -43,7 +43,7 @@ The harness materializes both commits from Git, copies the same recipe and token
 
 ## Limits
 
-Two measured launches remain per side after the warm-up. The noise margins are wide, and the 1.0439x is nominal: the five batch-1 points range from 1.018x to 1.087x, and the 1,024 x8 point is 1.008x. One GPU type is measured. The 16,384 x2 and 32,768 batch-1 gains are memory wins, not time ratios. The measured local BF16 path has loss parity; the public dequantized path has not been measured for parity.
+Two measured launches remain per side after the warm-up. The noise margins are wide, and the 1.0451x is nominal: the five batch-1 points range from 1.0304x to 1.0664x, and the 1,024 x8 point is 1.0465x. One GPU type is measured. The 16,384 x2 and 32,768 batch-1 gains are memory wins, not time ratios. The measured public checkpoint has loss parity; gradient parity is not measured.
 
 ## What Halo did not have before
 

@@ -1,0 +1,12 @@
+{
+  "model": "axolotl-ai-co/Mistral-Small-4-119B-2603-BF16",
+  "base_release": "mistralai/Mistral-Small-4-119B-2603",
+  "base_revision": "a11f36bebf709121056b1dbcc943d1c6afbe494d",
+  "revision": "7918b06c0799750ce522f949bcc97dff2dca632a",
+  "files": 13,
+  "bytes": 238836165866,
+  "download_seconds": 917,
+  "verified": "config.json is the FP8 release config minus quantization_config; model_type mistral3, text_config.model_type mistral4; both trees load it through AutoModelForImageTextToText",
+  "where": "Halo 1.3.0 Hopper image, Modal volume halo-runs, Hugging Face cache under /mnt/halo/hf",
+  "sweep": "12 points, 3 repeats per side, first launch of each side discarded; records in competition/results/mistral-s*.json"
+}

@@ -23,8 +23,8 @@ python competition/bench/compare_mistral.py --base e4048dd7cbbfbc71dacf58281fa0f
 
 ## Expected result
 
-The nine defined ratios give 1.0439x and the five batch-1 ratios give 1.0532x. At 8,192 tokens the harness prints 5.5488 s base and 5.1738 s fused after discarding the first compile launch; `--keep-warmup` prints the raw 7.3517 and 5.2183 s. The 16,384 x2 and 32,768 batch-1 base sides OOM while the fused side fits; the 32,768 x2 probe OOMs on both sides.
+The nine defined ratios give 1.0451x and the five batch-1 ratios give 1.0493x. At 8,192 tokens the harness prints 5.3438 s base and 5.1862 s fused after discarding the first compile launch; the raw base launches are 11.3875, 5.3375 and 5.35 s and the raw head launches are 5.1375, 5.175 and 5.1975 s. The 16,384 x2 and 32,768 batch-1 base sides OOM while the fused side fits; the 32,768 x2 probe OOMs on both sides.
 
 ## Limit
 
-Two measured launches remain per side, and the noise margins are wide. The 1.0439x is nominal. Loss parity is measured on the local BF16 conversion; the public dequantized path and gradient parity are not measured.
+Two measured launches remain per side, and the noise margins are wide. The 1.0451x is nominal. Loss parity is measured on the public checkpoint; gradient parity is not measured.

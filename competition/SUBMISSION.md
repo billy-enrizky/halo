@@ -31,29 +31,29 @@ default; `--keep-warmup` restores the raw all-launch mean. Each point is the mea
 
 | Seq | Base | Fused wrapper | Gain |
 | --- | --- | --- | --- |
-| 1,024 | 3.3925 s | 3.3325 s | 1.018x |
-| 2,048 | 3.5438 s | 3.2612 s | 1.087x |
-| 4,096 | 3.8625 s | 3.6275 s | 1.065x |
-| 8,192 | 5.5488 s | 5.1738 s | 1.072x |
-| 16,384 | 10.6088 s | 10.3413 s | 1.026x |
-| 32,768 | OOM | 29.4625 s | memory win |
+| 1,024 | 3.2850 s | 3.0875 s | 1.0640x |
+| 2,048 | 3.3375 s | 3.1750 s | 1.0512x |
+| 4,096 | 3.8137 s | 3.5762 s | 1.0664x |
+| 8,192 | 5.3438 s | 5.1862 s | 1.0304x |
+| 16,384 | 10.7613 s | 10.3987 s | 1.0349x |
+| 32,768 | OOM | 29.3875 s | memory win |
 
-The five batch-1 ratios give **1.0532x**. The largest-batch points add:
+The five batch-1 ratios give **1.0493x**. The largest-batch points add:
 
 | Seq, batch | Base | Fused wrapper | Gain |
 | --- | --- | --- | --- |
-| 1,024 x8 | 5.8275 s | 5.7838 s | 1.008x |
-| 2,048 x4 | 5.8350 s | 5.5188 s | 1.057x |
-| 4,096 x2 | 5.7038 s | 5.4775 s | 1.041x |
-| 8,192 x2 | 11.0575 s | 10.7950 s | 1.024x |
-| 16,384 x2 | OOM | 29.6750 s | memory win |
+| 1,024 x8 | 5.3987 s | 5.1587 s | 1.0465x |
+| 2,048 x4 | 5.3375 s | 5.1338 s | 1.0397x |
+| 4,096 x2 | 5.4025 s | 5.1800 s | 1.0430x |
+| 8,192 x2 | 10.6837 s | 10.3675 s | 1.0305x |
+| 16,384 x2 | OOM | 29.25 s | memory win |
 | 32,768 x2 | OOM | OOM | neither fits |
 
-Geometric mean over the nine defined ratios: **1.0439x**. The 16,384x2 and 32,768 batch-1 points have no
+Geometric mean over the nine defined ratios: **1.0451x**. The 16,384x2 and 32,768 batch-1 points have no
 ratio because the base OOMs and the fused head is the only side that fits. The 32,768x2 probe OOMs on both
-sides. The loss moves less than 0.3%. At 1,024 tokens the base's
-first launch reads 10.495 s against 3.35 and 3.435 on its next two launches; that warm-up is the difference
-between this and a single 8k pair that read 2.6x.
+sides. Loss parity is measured on the public checkpoint, with the largest difference at 0.16 percent. At
+1,024 tokens the base's first launch reads 12.9225 s against 3.3 and 3.27 on its next two launches; that
+warm-up is the difference between this and a single 8k pair that read 2.6x.
 
 The sweep covers the five batch-1 ratios from 1,024 to 16,384 tokens, the largest-batch points at 1,024x8,
 2,048x4, 4,096x2 and 8,192x2, and the 16,384x2, 32,768 and 32,768x2 memory probes.
@@ -69,16 +69,15 @@ python competition/bench/compare_mistral.py --base e4048dd7cbbfbc71dacf58281fa0f
 ```
 
 The same command with `--seq 16384` or `--seq 32768` produces the two new points; the 32k base OOMs and the
-harness records the head-only step. The sweep ran the local BF16 conversion
-(`scripts/before_training/convert_mistral4_bf16.py`). The submitted config uses the public
-`axolotl-ai-co/Mistral-Small-4-119B-2603-BF16` dequant of the same FP8 release at revision `7918b06c`, which
-is the same weights.
+harness records the head-only step. The sweep ran the public `axolotl-ai-co/Mistral-Small-4-119B-2603-BF16`
+dequant of the FP8 release at revision `7918b06c`, recorded in
+`competition/results/mistral-public-checkpoint.json`; the recipe pins the same repo and revision.
 
 ## Limitations
 
-The five batch-1 ratios give 1.0532x and the nine defined ratios give 1.0439x, not 2.6x. The largest-batch
-1,024x8 point is only 1.008x; the 2,048x4, 4,096x2 and 8,192x2 points are 1.057x, 1.041x and 1.024x. The
+The five batch-1 ratios give 1.0493x and the nine defined ratios give 1.0451x, not 2.6x. The largest-batch
+1,024x8 point is 1.0465x; the 2,048x4, 4,096x2 and 8,192x2 points are 1.0397x, 1.0430x and 1.0305x. The
 logits plane is a small part of a 119B step; the win is the stock wrapper head and its cross-entropy chain.
-The 16,384x2 and 32,768 batch-1 bases OOM while the heads fit; the 32,768x2 probe OOMs on both sides. The
-sweep ran on the local conversion and the rerun uses the public dequant. One GPU type, one seed, a 4-step
-launch.
+The 16,384x2 and 32,768 batch-1 bases OOM while the heads fit; the 32,768x2 probe OOMs on both sides. Loss
+parity is measured on the public path, with the largest difference at 0.16 percent; gradient parity is not
+measured. One GPU type, one seed, a 4-step launch.
