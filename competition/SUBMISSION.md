@@ -30,9 +30,9 @@ steps.
 
 | Metric | Base | Adapter |
 | --- | --- | --- |
+| Names the credential's kind | 227 / 300 | 300 / 300 |
 | Repeats the full credential | 4 / 300 | 0 / 300 |
 | Repeats 8 characters of the credential's secret material | 5 / 300 | 0 / 300 |
-| Names the credential's kind | 227 / 300 | 300 / 300 |
 | Answers | 300 / 300 | 300 / 300 |
 | Says to rotate the credential | 300 / 300 | 300 / 300 |
 

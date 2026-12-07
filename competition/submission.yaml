@@ -43,17 +43,17 @@ run:
 # 3. What you measured                                                                          (every track)
 # ------------------------------------------------------------------------------------------------------------
 result:
-  metric: "share of replies that repeat eight characters of the credential's secret material"
+  metric: "share of replies that name the specific credential kind"
   unit: "fraction"
-  baseline: 0.0167
-  value: 0.0
+  baseline: 0.7567
+  value: 1.0
   repeats: 1
   seed: 42
   conditions: "300 held-out diffs sharing no credential value with training, greedy decoding, 256 new tokens, 1x H200, one GPU and EP1 with the release experts frozen"
   points:
+  - {label: "300 held-out diffs, names the credential's kind (227/300 to 300/300)", baseline: 0.7567, value: 1.0}
   - {label: "300 held-out diffs, secret material repeated (5/300 to 0/300)", baseline: 0.0167, value: 0.0}
   - {label: "300 held-out diffs, full value repeated (4/300 to 0/300)", baseline: 0.0133, value: 0.0}
-  - {label: "300 held-out diffs, names the credential's kind (227/300 to 300/300)", baseline: 0.7567, value: 1.0}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
