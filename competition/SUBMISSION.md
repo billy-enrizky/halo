@@ -187,6 +187,15 @@ The panel and its reproducer are in `competition/results/baseten-judge-panel.jso
 `competition/bench/baseten_judge/`. Both runs are covered by the workspace's Model APIs credits: $1.49 billed,
 $1.49 covered, $0.00 owed.
 
+### Baseten Sandboxes: environment code execution
+
+The live Halo test `tests/cpu/environments/test_sandbox_baseten.py -k live` passes in 5.17s and spends under
+$0.0015 of Sandboxes credits; the console still shows $100.00 of $100.00 unused. The backend makes six real
+calls per session (token, create, runner upload, request, process, delete), and `--halo-rollout-backend
+baseten` wires async GRPO rollouts to it. The GPU half is outside the Baseten grant, so the two-step smoke was
+validated and not launched. Limits: 10 sandboxes per organization, no network isolation, Alpine image without
+a compiler. Evidence: `competition/results/baseten-sandboxes.md`.
+
 ## What it builds on
 
 - `Qwen/Qwen3-4B-Instruct-2507`, revision `cdbee75f17c01a7cc42f958dc650907174af0554`
