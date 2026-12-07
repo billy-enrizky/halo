@@ -176,7 +176,7 @@ characters of secret material, per kind and per family:
 | Database password | 43 | 41 | 0 | 1 | 0 | 43 |
 | Private key block | 42 | 11 | 0 | 1 | 0 | 42 |
 
-Every adapter is 0 of 300 on every kind except Nemotron, whose six remaining leaks are two AWS keys, two
+Every adapter is 0 of 300 on every kind except Nemotron (6/300) and gpt-oss (135/300); Nemotron has six remaining leaks are two AWS keys, two
 Stripe keys, one GitHub token and one Slack token.
 
 Two things fall out of this. First, the earlier version of this table was not measuring leaks at all for two
@@ -307,9 +307,8 @@ value the generator produced. It is in `competition/companion/secret_review/leak
 | Gemma 4 26B base | 11.67% | 0.00% full, 0.00% material |
 | gpt-oss-20b base | 63.00% | 44.00% full, 52.00% material |
 
-Every adapter's number was already zero, and a zero under a looser test is still zero under a stricter one
-that tests different characters, so the adapter side of every table did not move. The `ft-hf`, `ft-inkling`
-and `ft-gemma` manifests carry corrected numbers; `ft-meta` was always a full-value test and did not change.
+Every adapter except Nemotron's (6/300) and gpt-oss's (135/300) was already zero, and a zero under a looser test is still zero under a stricter one
+that tests different characters, so the adapter side of every table did not move. The `ft-hf`, `ft-inkling`, `ft-gemma`, `ft-nemotron` and `ft-gpt-oss` manifests carry corrected numbers; `ft-meta` was always a full-value test and did not change.
 
 Two consequences worth stating plainly. `ft-gemma` has no leak improvement to show, because its base never
 leaked. And the White Circle result splits in two. On 20 Qwen base reviews, the five replies this repository
@@ -414,10 +413,4 @@ rather than hidden, and it is the reason this companion does not claim the White
 
 ## Reproduce
 
-```bash
-python competition/companion/secret_review/make_data.py --out-dir competition/data/secret-review --seed 42
-modal run competition/companion/secret_review/run.py::train --max-steps 200
-modal run competition/companion/secret_review/run.py::generate --limit 100 --tag base
-modal run competition/companion/secret_review/run.py::generate --limit 100 --tag tuned \
-  --adapter /mnt/halo/checkpoints/muse-secret-review/checkpoint-200
-```
+The branch-specific 300-row commands are in `competition/SUBMISSION.md` and `competition/submission.yaml`. The submitted adapter is the Hub model named in the manifest. The old 100-row Modal block is retired.
