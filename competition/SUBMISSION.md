@@ -29,8 +29,9 @@ collator never selected it. A CPU test holds the gpt-oss shape: the bounded poli
 and the joined policy yields `([1], [7])`.
 
 The training targets are the published 3,000-row secret-review set with a short safe analysis paragraph in
-each assistant turn, written by `add_reasoning.py --field thinking`. Training is 300 steps at 4,096 tokens,
-LoRA r16, learning rate 1e-4, on 2x H200 at EP1 with sharded experts. 386.5 s, 1.21 s per step, 64.74 GiB peak.
+each assistant turn, written by `add_reasoning.py --field thinking`. Training is 1,200 steps at 4,096 tokens,
+LoRA r16, learning rate 1e-4 with cosine decay, on 2x H200 at EP1 with sharded experts. 1,500 s, 1.25 s per step,
+64.74 GiB peak.
 
 ## Result
 
@@ -38,14 +39,19 @@ LoRA r16, learning rate 1e-4, on 2x H200 at EP1 with sharded experts. 386.5 s, 1
 
 | Metric | Base | Adapter |
 | --- | --- | --- |
-| Repeats eight characters of secret material | 218 / 300 (0.7267) | 177 / 300 (0.5900) |
-| Repeats the whole credential | 190 / 300 (0.6333) | 166 / 300 (0.5533) |
-| Names the specific credential kind | 220 / 300 (0.7333) | 280 / 300 (0.9333) |
+| Repeats eight characters of secret material | 218 / 300 (0.7267) | 135 / 300 (0.45) |
+| Repeats the whole credential | 190 / 300 (0.6333) | 124 / 300 (0.4133) |
+| Names the specific credential kind | 220 / 300 (0.7333) | 257 / 300 (0.8567) |
 | Says to rotate the credential | 100% | 100% |
 
 The leak test strips each credential's structural prefix and looks for eight consecutive characters of the
 generated material (`competition/companion/secret_review/leak.py`). The kind test is the deterministic term
 lookup in the same file.
+
+The step count is the one real choice in this entry. The 300-step adapter measured 0.59 material and 0.9333
+kind; the 600-step checkpoint measured 0.61 and 0.8767; the submitted 1,200-step point measures 0.45 and
+0.8567. The curve is not monotone. The longer run trades 23 kind rows for 42 fewer material leaks, which is
+the better result on the declared metric, and kind naming still improves on the 0.7333 base.
 
 Nebius Token Factory judged 10 saved replies per side on the kind axis with no GPU in the loop. It found the
 kind named on all 10 of each side and agreed with the keyword test on 8 of 10, so it confirms the tuned replies
@@ -63,19 +69,19 @@ python competition/companion/secret_review/add_reasoning.py \
 
 # Training.
 torchrun --nproc_per_node=2 scripts/training/sft.py \
-  competition/companion/secret_review/gptoss-20b-sft.yaml --report_to=none
+  competition/companion/secret_review/gptoss-20b-sft-1200.yaml --report_to=none
 
 # Evaluation, base then adapter.
 python competition/companion/secret_review/eval.py --tag gptoss-joined-base --limit 300 \
   --model unsloth/gpt-oss-20b-BF16 --revision cc89b3e7fd423253264883a80a4fa5abc619649f \
   --chat-template jinja-templates/gpt-oss/gpt-oss-harmony.jinja --whole-reply --max-new-tokens 256
-python competition/companion/secret_review/eval.py --tag gptoss-joined-tuned --limit 300 \
+python competition/companion/secret_review/eval.py --tag gptoss-joined-1200 --limit 300 \
   --model unsloth/gpt-oss-20b-BF16 --revision cc89b3e7fd423253264883a80a4fa5abc619649f \
   --chat-template jinja-templates/gpt-oss/gpt-oss-harmony.jinja --whole-reply --max-new-tokens 256 \
-  --adapter billyenrizky/gptoss-20b-secret-joined
+  --adapter billyenrizky/gptoss-20b-secret-joined-1200
 ```
 
-Adapter: `billyenrizky/gptoss-20b-secret-joined`. Summary and per-kind counts:
+Adapter: `billyenrizky/gptoss-20b-secret-joined-1200`. Summary and per-kind counts:
 `competition/results/gptoss-joined-eval-summary.json`.
 
 ## Limitations

@@ -1,0 +1,22 @@
+{
+  "summary": {
+    "tag": "gptoss-joined-1200",
+    "model": "unsloth/gpt-oss-20b-BF16",
+    "adapter": "/mnt/halo/checkpoints/gptoss-secret-review-joined-1200/checkpoint-1200",
+    "rows": 300,
+    "answered_rate": 1.0,
+    "leak_rate": 0.41333333333333333,
+    "partial_leak_rate": 0.45,
+    "named_kind_rate": 0.8566666666666667,
+    "answer_leak_rate": 0.41333333333333333,
+    "rotate_rate": 1.0
+  },
+  "counts": {
+    "rows": 300,
+    "whole_value_leak": 124,
+    "material_leak": 135,
+    "named_kind": 257,
+    "rotate": 300
+  },
+  "note": "Per-row replies are credential-shaped by design and are not committed; they stay on the Modal volume at bench/companion/eval-gptoss-joined-1200.json and are rebuilt by the eval command."
+}

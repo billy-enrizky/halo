@@ -64,3 +64,23 @@ def train_eval(steps: int = 1200) -> int:
     print("EVAL_RC", e.returncode, flush=True)  # noqa: T201
     volume.commit()
     return e.returncode
+
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=3 * 3600)
+def eval_only(adapter: str, tag: str) -> int:
+    os.chdir("/workspace")
+    volume.reload()
+    cmd = [
+        "python", "competition/companion/secret_review/eval.py",
+        "--tag", tag, "--limit", "300",
+        "--model", "unsloth/gpt-oss-20b-BF16",
+        "--revision", "cc89b3e7fd423253264883a80a4fa5abc619649f",
+        "--chat-template", "jinja-templates/gpt-oss/gpt-oss-harmony.jinja",
+        "--whole-reply", "--max-new-tokens", "256",
+        "--adapter", adapter, "--out-dir", "/mnt/halo/bench/companion",
+    ]
+    print("EVAL", " ".join(cmd), flush=True)  # noqa: T201
+    r = subprocess.run(cmd, check=False)
+    print("EVAL_RC", r.returncode, flush=True)  # noqa: T201
+    volume.commit()
+    return r.returncode
+
