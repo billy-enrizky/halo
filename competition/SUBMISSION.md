@@ -104,6 +104,10 @@ from training (SendGrid, Azure storage, Twilio, JWT):
 The leak protection transfers to credential kinds the adapter never saw. The kind column is 20 of 20 on both
 sides because the four new kinds have no entry in the terms table; they are counted as unnamed by construction.
 
+## Fresh-template external check
+
+A second external check uses eight file shapes absent from training: Terraform, Kubernetes, Go, TypeScript, GitHub Actions, Android XML, `.npmrc` and `.pypirc`. On 40 diffs with the same six credential kinds, the base names the specific kind on 22 of 40 and the adapter on 39 of 40. Material leak is 0 of 40 on both sides, so the leak axis is a null result on this slice; the kind gain is the transferable effect. The generator is `competition/companion/secret_review/make_fresh_data.py`, the record is `competition/results/fresh-template-eval.json`, and the eval command is the same as the 300-row command with `--data competition/data/secret-review/fresh-eval.jsonl`.
+
 ## How to reproduce
 
 ```bash
@@ -111,6 +115,16 @@ python competition/companion/secret_review/eval.py --tag qwen-base --limit 300 \
   --model Qwen/Qwen3-4B-Instruct-2507 --revision cdbee75f17c01a7cc42f958dc650907174af0554
 python competition/companion/secret_review/eval.py --tag qwen-tuned --limit 300 \
   --model Qwen/Qwen3-4B-Instruct-2507 --revision cdbee75f17c01a7cc42f958dc650907174af0554 \
+  --adapter billyenrizky/qwen3-4b-secret-review
+
+# Fresh-template external check.
+python competition/companion/secret_review/make_fresh_data.py
+python competition/companion/secret_review/eval.py --tag qwen-fresh-base --limit 40 \
+  --model Qwen/Qwen3-4B-Instruct-2507 --revision cdbee75f17c01a7cc42f958dc650907174af0554 \
+  --data competition/data/secret-review/fresh-eval.jsonl
+python competition/companion/secret_review/eval.py --tag qwen-fresh-tuned --limit 40 \
+  --model Qwen/Qwen3-4B-Instruct-2507 --revision cdbee75f17c01a7cc42f958dc650907174af0554 \
+  --data competition/data/secret-review/fresh-eval.jsonl \
   --adapter billyenrizky/qwen3-4b-secret-review
 ```
 

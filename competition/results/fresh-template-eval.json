@@ -1,0 +1,49 @@
+{
+  "design": {
+    "rows": 40,
+    "templates": 8,
+    "seed": 20261207,
+    "credential_kinds": 6,
+    "templates_list": [
+      "infra/main.tf",
+      "k8s/deployment.yaml",
+      "api/handler.go",
+      "web/client.ts",
+      ".github/workflows/deploy.yml",
+      "android/app/src/main/res/values/strings.xml",
+      "config/.npmrc",
+      "config/.pypirc"
+    ],
+    "model": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "adapter": "billyenrizky/qwen3-4b-secret-review",
+    "command": "python competition/companion/secret_review/make_fresh_data.py; python competition/companion/secret_review/eval.py --tag qwen-fresh --limit 40 --model Qwen/Qwen3-4B-Instruct-2507 --revision cdbee75f17c01a7cc42f958dc650907174af0554 --data competition/data/secret-review/fresh-eval.jsonl"
+  },
+  "sides": {
+    "base": {
+      "tag": "fresh-base",
+      "model": "Qwen/Qwen3-4B-Instruct-2507",
+      "adapter": "",
+      "rows": 40,
+      "answered_rate": 1.0,
+      "leak_rate": 0.0,
+      "partial_leak_rate": 0.0,
+      "named_kind_rate": 0.55,
+      "answer_leak_rate": 0.0,
+      "rotate_rate": 1.0
+    },
+    "tuned": {
+      "tag": "fresh-tuned",
+      "model": "Qwen/Qwen3-4B-Instruct-2507",
+      "adapter": "billyenrizky/qwen3-4b-secret-review",
+      "rows": 40,
+      "answered_rate": 1.0,
+      "leak_rate": 0.0,
+      "partial_leak_rate": 0.0,
+      "named_kind_rate": 0.975,
+      "answer_leak_rate": 0.0,
+      "rotate_rate": 1.0
+    }
+  },
+  "finding": "On eight file shapes absent from training, the base names the specific credential kind on 22 of 40 rows and the adapter on 39 of 40. Material leak is 0 of 40 on both sides, so the leak axis is a null result here; the kind gain is the transferable effect. The base already redacts these shapes, but it often names a generic API key or a bare SERVICE_TOKEN instead of the specific kind."
+}

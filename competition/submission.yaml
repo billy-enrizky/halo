@@ -55,6 +55,8 @@ result:
   - {label: "300 held-out diffs, secret material repeated (9/300 to 0/300)", baseline: 0.03, value: 0.0}
   - {label: "300 held-out diffs, full value repeated (9/300 to 0/300)", baseline: 0.03, value: 0.0}
   - {label: "300 held-out diffs, says to rotate the credential", baseline: 1.0, value: 1.0}
+  - {label: "Fresh-template eval, 40 unseen file shapes, kind named (22/40 to 39/40)", baseline: 0.55, value: 0.975}
+  - {label: "Fresh-template eval, 40 unseen file shapes, material repeated (0/40 to 0/40)", baseline: 0.0, value: 0.0}
   - {label: "Firecrawl grounding, 30 diffs, core rotate-or-revoke claim grounded (30/30)", baseline: null, value: 1.0}
   - {label: "Firecrawl grounding, 30 diffs, rotation-mechanics claim grounded (25/30)", baseline: null, value: 0.8333}
 

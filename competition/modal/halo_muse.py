@@ -731,3 +731,37 @@ def sweep_h100(
         attn=attn,
         hardware="h100",
     )
+
+
+@app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=2 * 3600)
+def run_fresh_eval(adapter: str = "", tag: str = "fresh-base", limit: int = 40) -> int:
+    """Score the fresh-template eval for the ft-hf Qwen3-4B base or adapter."""
+    os.chdir("/workspace")
+    volume.reload()
+    out_dir = "/mnt/halo/bench/fresh-eval"
+    command = [
+        "python",
+        "competition/companion/secret_review/eval.py",
+        "--tag",
+        tag,
+        "--limit",
+        str(limit),
+        "--model",
+        "Qwen/Qwen3-4B-Instruct-2507",
+        "--revision",
+        "cdbee75f17c01a7cc42f958dc650907174af0554",
+        "--data",
+        "/mnt/halo/bench/fresh-eval.jsonl",
+        "--out-dir",
+        out_dir,
+        "--batch",
+        "8",
+        "--max-new-tokens",
+        "512",
+    ]
+    if adapter:
+        command.extend(["--adapter", adapter])
+    print("RUN", " ".join(command), flush=True)  # noqa: T201 - Modal job log
+    returncode = subprocess.run(command, check=False).returncode
+    volume.commit()
+    return returncode
