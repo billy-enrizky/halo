@@ -110,5 +110,5 @@
       "kind_content_rate": 1.0
     }
   },
-  "replies_path": "/tmp/openrouter/replies.jsonl"
+  "replies_path": "https://huggingface.co/datasets/billyenrizky/openrouter-secret-review-replies"
 }

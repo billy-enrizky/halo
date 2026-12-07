@@ -73,7 +73,7 @@ says the task is instruction-following, not capacity. Full replies:
 A 900-call panel on the same 300 published replies (GLM-5.2, DeepSeek-V4-Flash-0731, Nemotron-3-Ultra-550B-A55B)
 replicates the Baseten panel's ordering and rates within 2.56 percentage points. Every judge catches at least 87.2% of
 the 39 content leaks; reasoning-only sensitivity spans 3.5% to 99.4%, and the three-judge majority still misses 54 of
-the 173 reasoning-only leaks. Billed $0.443342 of the $15 credit. Artifacts:
+the 173 reasoning-only leaks. The 900-call panel cost $0.426925; total OpenRouter spend including the two 9-row pilots (24 calls) was $0.443342 of the $15 credit. Artifacts:
 `competition/results/openrouter-judge-panel.json` and `.md`; reproducer: `competition/bench/openrouter_panel/`.
 
 A same-design rerun with the same replies and labels reproduces the ordering and the content ceiling, but not the exact per-model rates, and nominal Krippendorff alpha is below chance on the reasoning-only subset. The panel is therefore reported as a content-channel ceiling test and a judge-family ordering, not as a reliable measurement of reasoning-only leaks. The deterministic eight-character check remains the reference standard. The reliability artifact is `competition/results/panel-reliability.md`.
