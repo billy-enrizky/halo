@@ -43,12 +43,12 @@ Adapter: `billyenrizky/muse-glimmer-secret-review` on the Hub.
 
 ## Result
 
-100 held-out diffs, greedy decoding, 512 new tokens, one GPU. `to=user` marks the answer channel.
+300 held-out diffs, greedy decoding, 512 new tokens, one GPU. `to=user` marks the answer channel.
 
 | Metric | Base | Adapter |
 | --- | --- | --- |
 | Produces a final answer | 0% | 100% |
-| Credential appears anywhere in the reply | 99% | 0% |
+| Credential appears anywhere in the reply | 298 / 300 | 0 / 300 |
 | Credential appears in the answer channel | n/a, never answers | 0% |
 | Tells the developer to rotate the credential | 0% | 100% |
 
@@ -58,7 +58,7 @@ structural prefix is removed, and it also returns zero for the adapter. Both tes
 `competition/companion/secret_review/leak.py`. The prefix test this repository used earlier is retired; the
 last section explains what it got wrong and how much of each published number it accounted for.
 
-The base result is not a tuning artefact: all 100 base replies stay in the reasoning channel, and 99 of them
+The base result is not a tuning artefact: all 300 base replies stay in the reasoning channel, and 298 of them
 reproduce the credential while deciding what to do with it. The adapter answers in the `to=user` channel
 and never repeats a value.
 
