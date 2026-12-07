@@ -731,3 +731,45 @@ def sweep_h100(
         attn=attn,
         hardware="h100",
     )
+
+
+@app.function(image=image, gpu="H200:8", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def compare_fused_only(base: str, seq: int = 4096, repeats: int = 3, batch: int = 1) -> int:
+    """Liger on both sides; only ``fused_linear_cross_entropy`` changes.
+
+    This isolates the softcapped head from the rest of the Liger stack. The base recipe keeps
+    ``use_liger_kernel: true`` and sets ``fused_linear_cross_entropy: false``.
+    """
+    os.chdir("/workspace")
+    volume.reload()
+    out = Path(f"/mnt/halo/bench/fused-only-s{seq}-b{batch}.json")
+    command = [
+        "python",
+        "competition/bench/compare_muse.py",
+        "--base",
+        base,
+        "--seq",
+        str(seq),
+        "--batch",
+        str(batch),
+        "--repeats",
+        str(repeats),
+        "--steps",
+        "4",
+        "--nproc",
+        "8",
+        "--attn",
+        "flash_attention_3",
+        "--config",
+        "examples/sft/muse/muse-glimmer-fineweb-lora.yaml",
+        "--base-config",
+        "examples/sft/muse/muse-glimmer-fineweb-lora-fused-off.yaml",
+        "--work-root",
+        f"/mnt/halo/bench/work/fused-only-s{seq}-b{batch}",
+        "--out",
+        str(out),
+    ]
+    print("RUN", " ".join(command), flush=True)  # noqa: T201 - Modal job log
+    returncode = subprocess.run(command, check=False).returncode
+    volume.commit()
+    return returncode

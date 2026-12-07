@@ -23,6 +23,8 @@ Two changes ship. `halo/models/families/muse_glimmer.py` makes the deprecated `i
 
 Twelve required points, three repeats per side, 8x H200, at 1k to 32k. The geometric mean of the nine defined speedups is 1.3212x.
 
+A fused-only A/B at 4,096 tokens keeps Liger on both sides and toggles only `fused_linear_cross_entropy`: 1.4167 to 1.4033 s, 1.0095x, peak 73.27 to 68.76 GiB. The 1.3212x is the full stack; the head alone buys about one percent of step time and 4.51 GiB at 4k. Record: `competition/results/fused-only-s4096-b1.json`.
+
 - Batch 1: 1.0199x, 1.2032x, 1.2209x, 1.2215x, 1.1732x at 1k, 2k, 4k, 8k, 16k; base OOM at 32k, fused 9.8000 s.
 - Largest batch that fits: 3.0342x at 1k x20, 1.2380x at 2k x8, 1.2347x at 4k x4, 1.2316x at 8k x2; base OOM at 16k x2 and 32k x2, fused 9.6933 s and 19.5533 s.
 

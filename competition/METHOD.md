@@ -17,7 +17,10 @@ kernel: T * tanh(((h * mult) @ W.T) / T)
 ```
 
 **The measurement.** Muse Glimmer 30B: 1.3212x geometric mean over nine points, peak allocation 116.70 to 77.17
-GiB at 8,192 by 2. Gemma 4 26B-A4B: 1.3580x over seven, peak 128.50 to 98.92 GiB at 8,192. Three launches per
+GiB at 8,192 by 2. That is the full Liger stack against the native stack. A fused-only A/B at 4,096 tokens,
+Liger on both sides and only `fused_linear_cross_entropy` toggled, measures 1.4167 to 1.4033 s (1.0095x), peak
+73.27 to 68.76 GiB. The head alone buys about one percent of step time and 4.51 GiB at 4k; the rest of the
+1.3212x is the other Liger kernels. Gemma 4 26B-A4B: 1.3580x over seven, peak 128.50 to 98.92 GiB at 8,192. Three launches per
 side, four optimizer steps per launch, one and two H200 respectively.
 
 **Where it lives.** The head patch is `competition/`, and the upstream shape is

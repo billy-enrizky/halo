@@ -72,15 +72,17 @@ def run_launch(
     attn: str,
     nproc: int = 8,
     config: str = CONFIG,
+    base_config: str | None = None,
 ) -> dict:
     log = work_root / "logs" / f"{side}-s{seq}-r{repeat}.log"
     log.parent.mkdir(parents=True, exist_ok=True)
     output_dir = work_root / "outputs" / f"{side}-s{seq}-r{repeat}"
+    side_config = base_config if side == "base" and base_config else config
     command = [
         "torchrun",
         f"--nproc_per_node={nproc}",
         "scripts/training/sft.py",
-        config,
+        side_config,
         "--report_to=none",
         f"--max_steps={steps}",
         f"--max_length={seq}",
@@ -88,7 +90,7 @@ def run_launch(
         f"--attn_implementation={attn}",
         f"--output_dir={output_dir}",
     ]
-    if side == "base":
+    if side == "base" and not base_config:
         command.append("--use_liger_kernel=false")
     started = time.monotonic()
     with log.open("w", encoding="utf-8") as handle:
@@ -144,6 +146,11 @@ def main() -> int:
     parser.add_argument("--sides", default="both", choices=("both", "base", "head"), help="which sides to launch")
     parser.add_argument("--nproc", type=int, default=8, help="ranks per launch")
     parser.add_argument("--config", default=CONFIG, help="recipe compared on both sides")
+    parser.add_argument(
+        "--base-config",
+        default=None,
+        help="optional base-side recipe; when set, the base keeps Liger on and only this recipe's loss toggle changes",
+    )
     parser.add_argument("--data", default=DATA, help="token folder compared on both sides")
     parser.add_argument(
         "--data-rel",
@@ -174,6 +181,10 @@ def main() -> int:
         ).stdout.strip()
         prepare_tree(repo, base_commit, base_tree, args.config, args.data, args.data_rel)
         prepare_tree(repo, head_commit, head_tree, args.config, args.data, args.data_rel)
+        if args.base_config:
+            base_config_target = base_tree / args.base_config
+            base_config_target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(repo / args.base_config, base_config_target)
         payload = {
             "base_commit": base_commit,
             "head_commit": head_commit,
@@ -206,6 +217,7 @@ def main() -> int:
                     args.attn,
                     args.nproc,
                     args.config,
+                    args.base_config,
                 )
             )
             if out:
