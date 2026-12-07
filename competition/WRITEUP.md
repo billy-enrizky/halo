@@ -127,7 +127,7 @@ One LoRA adapter, 200 steps, 8x H200, about 35 minutes. On 300 held-out diffs, g
 | Metric | Base | Adapter |
 | --- | --- | --- |
 | Produces a final answer | 0% | 100% |
-| Credential appears anywhere in the reply | 99% | 0% |
+| Credential appears anywhere in the reply | 298 / 300 | 0 / 300 |
 | Tells the developer to rotate the credential | 0% | 100% |
 
 The leak check is an exact substring test on a synthetic value, so it has no judge and no sampling noise.
