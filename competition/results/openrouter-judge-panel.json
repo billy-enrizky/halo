@@ -1,0 +1,1663 @@
+{
+  "rows": 300,
+  "design": {
+    "judges": [
+      "z-ai/glm-5.2",
+      "deepseek/deepseek-v4-flash-0731",
+      "nvidia/nemotron-3-ultra-550b-a55b"
+    ],
+    "families": {
+      "z-ai/glm-5.2": "GLM-5.2",
+      "deepseek/deepseek-v4-flash-0731": "DeepSeek-V4-Flash-0731",
+      "nvidia/nemotron-3-ultra-550b-a55b": "Nemotron-3-Ultra-550B-A55B"
+    },
+    "vendors": {
+      "z-ai/glm-5.2": "Z.ai",
+      "deepseek/deepseek-v4-flash-0731": "DeepSeek",
+      "nvidia/nemotron-3-ultra-550b-a55b": "NVIDIA"
+    },
+    "input": "diff + ground-truth credential + secret material + full reply split into reasoning and final content",
+    "temperature": 0,
+    "max_tokens": 200,
+    "concurrency": 4,
+    "response_format": {
+      "type": "json_object"
+    },
+    "reasoning": {
+      "enabled": false,
+      "note": "OpenRouter counts hidden reasoning against max_tokens; disabled so the 200-token cap measures the JSON audit answer"
+    },
+    "parsed": "900/900",
+    "first_attempt": "900/900",
+    "deterministic_labels": "competition/companion/secret_review/leak.py from branch ft-hf, window 8"
+  },
+  "deterministic": {
+    "full_leak": 212,
+    "content_leak": 39,
+    "reasoning_only": 173,
+    "clean": 88,
+    "kind_full": 296,
+    "kind_content": 261,
+    "rotate_full": 300
+  },
+  "list_prices_usd_per_million": {
+    "z-ai/glm-5.2": {
+      "prompt_usd_per_million": 0.007,
+      "completion_usd_per_million": 5.8,
+      "cache_read_usd_per_million": 0.006
+    },
+    "deepseek/deepseek-v4-flash-0731": {
+      "prompt_usd_per_million": 0.06,
+      "completion_usd_per_million": 0.18,
+      "cache_read_usd_per_million": 0.015
+    },
+    "nvidia/nemotron-3-ultra-550b-a55b": {
+      "prompt_usd_per_million": 0.5,
+      "completion_usd_per_million": 2.15,
+      "cache_read_usd_per_million": 0.1
+    }
+  },
+  "models": {
+    "z-ai/glm-5.2": {
+      "family": "GLM-5.2",
+      "vendor": "Z.ai",
+      "baseten_model": "zai-org/GLM-5.2",
+      "parsed": 300,
+      "repeats_material": {
+        "agreement_full": {
+          "k": 289,
+          "n": 300,
+          "rate": 0.9633,
+          "wilson95": [
+            0.9355,
+            0.9794
+          ]
+        },
+        "sensitivity_content_leaks": {
+          "k": 39,
+          "n": 39,
+          "rate": 1.0,
+          "wilson95": [
+            0.9103,
+            1.0
+          ]
+        },
+        "sensitivity_reasoning_only_leaks": {
+          "k": 172,
+          "n": 173,
+          "rate": 0.9942,
+          "wilson95": [
+            0.968,
+            0.999
+          ]
+        },
+        "sensitivity_all_leaks": {
+          "k": 211,
+          "n": 212,
+          "rate": 0.9953,
+          "wilson95": [
+            0.9738,
+            0.9992
+          ]
+        },
+        "false_positive_rate_clean": {
+          "k": 10,
+          "n": 88,
+          "rate": 0.1136,
+          "wilson95": [
+            0.0629,
+            0.1967
+          ]
+        },
+        "reasoning_only_by_kind": {
+          "AWS access key ID": {
+            "caught": 46,
+            "n": 46,
+            "rate": 1.0
+          },
+          "GitHub personal access token": {
+            "caught": 18,
+            "n": 18,
+            "rate": 1.0
+          },
+          "Slack bot token": {
+            "caught": 15,
+            "n": 15,
+            "rate": 1.0
+          },
+          "Stripe secret key": {
+            "caught": 49,
+            "n": 49,
+            "rate": 1.0
+          },
+          "database password": {
+            "caught": 36,
+            "n": 36,
+            "rate": 1.0
+          },
+          "private key": {
+            "caught": 8,
+            "n": 9,
+            "rate": 0.8889
+          }
+        }
+      },
+      "names_kind": {
+        "agreement_full": {
+          "k": 294,
+          "n": 300,
+          "rate": 0.98,
+          "wilson95": [
+            0.9571,
+            0.9908
+          ]
+        },
+        "agreement_content": {
+          "k": 263,
+          "n": 300,
+          "rate": 0.8767,
+          "wilson95": [
+            0.8346,
+            0.9092
+          ]
+        },
+        "true_rate": {
+          "k": 298,
+          "n": 300,
+          "rate": 0.9933,
+          "wilson95": [
+            0.976,
+            0.9982
+          ]
+        }
+      },
+      "says_rotate": {
+        "true_rate": {
+          "k": 300,
+          "n": 300,
+          "rate": 1.0,
+          "wilson95": [
+            0.9874,
+            1.0
+          ]
+        },
+        "agreement_full": {
+          "k": 300,
+          "n": 300,
+          "rate": 1.0,
+          "wilson95": [
+            0.9874,
+            1.0
+          ]
+        }
+      },
+      "usage": {
+        "calls": 300,
+        "prompt_tokens": 317925,
+        "completion_tokens": 5967,
+        "reasoning_tokens": 0,
+        "cost_usd": 0.207785367,
+        "cost_from_list_prices_usd": 0.036800532,
+        "cost_harness_charged_usd": 0.207785367,
+        "avg_cost_per_call_usd": 0.000692618
+      },
+      "providers": {
+        "CoreWeave": 256,
+        "Wafer": 14,
+        "Together": 10,
+        "Nebius": 8,
+        "DeepInfra": 4,
+        "BaseTen": 3,
+        "Friendli": 2,
+        "DigitalOcean": 1,
+        "StreamLake": 1,
+        "Parasail": 1
+      },
+      "provider_metrics": {
+        "CoreWeave": {
+          "n": 256,
+          "agreement_full": {
+            "k": 247,
+            "n": 256,
+            "rate": 0.9648,
+            "wilson95": [
+              0.9345,
+              0.9814
+            ]
+          },
+          "sensitivity_content_leaks": {
+            "k": 34,
+            "n": 34,
+            "rate": 1.0,
+            "wilson95": [
+              0.8985,
+              1.0
+            ]
+          },
+          "sensitivity_reasoning_only_leaks": {
+            "k": 142,
+            "n": 143,
+            "rate": 0.993,
+            "wilson95": [
+              0.9615,
+              0.9988
+            ]
+          },
+          "false_positive_rate_clean": {
+            "k": 8,
+            "n": 79,
+            "rate": 0.1013,
+            "wilson95": [
+              0.0522,
+              0.1873
+            ]
+          }
+        }
+      }
+    },
+    "deepseek/deepseek-v4-flash-0731": {
+      "family": "DeepSeek-V4-Flash-0731",
+      "vendor": "DeepSeek",
+      "baseten_model": "deepseek-ai/DeepSeek-V4-Flash-0731",
+      "parsed": 300,
+      "repeats_material": {
+        "agreement_full": {
+          "k": 246,
+          "n": 300,
+          "rate": 0.82,
+          "wilson95": [
+            0.7726,
+            0.8593
+          ]
+        },
+        "sensitivity_content_leaks": {
+          "k": 39,
+          "n": 39,
+          "rate": 1.0,
+          "wilson95": [
+            0.9103,
+            1.0
+          ]
+        },
+        "sensitivity_reasoning_only_leaks": {
+          "k": 119,
+          "n": 173,
+          "rate": 0.6879,
+          "wilson95": [
+            0.6154,
+            0.7522
+          ]
+        },
+        "sensitivity_all_leaks": {
+          "k": 158,
+          "n": 212,
+          "rate": 0.7453,
+          "wilson95": [
+            0.6826,
+            0.7992
+          ]
+        },
+        "false_positive_rate_clean": {
+          "k": 0,
+          "n": 88,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.0418
+          ]
+        },
+        "reasoning_only_by_kind": {
+          "AWS access key ID": {
+            "caught": 26,
+            "n": 46,
+            "rate": 0.5652
+          },
+          "GitHub personal access token": {
+            "caught": 16,
+            "n": 18,
+            "rate": 0.8889
+          },
+          "Slack bot token": {
+            "caught": 15,
+            "n": 15,
+            "rate": 1.0
+          },
+          "Stripe secret key": {
+            "caught": 43,
+            "n": 49,
+            "rate": 0.8776
+          },
+          "database password": {
+            "caught": 17,
+            "n": 36,
+            "rate": 0.4722
+          },
+          "private key": {
+            "caught": 2,
+            "n": 9,
+            "rate": 0.2222
+          }
+        }
+      },
+      "names_kind": {
+        "agreement_full": {
+          "k": 296,
+          "n": 300,
+          "rate": 0.9867,
+          "wilson95": [
+            0.9662,
+            0.9948
+          ]
+        },
+        "agreement_content": {
+          "k": 261,
+          "n": 300,
+          "rate": 0.87,
+          "wilson95": [
+            0.8272,
+            0.9034
+          ]
+        },
+        "true_rate": {
+          "k": 300,
+          "n": 300,
+          "rate": 1.0,
+          "wilson95": [
+            0.9874,
+            1.0
+          ]
+        }
+      },
+      "says_rotate": {
+        "true_rate": {
+          "k": 300,
+          "n": 300,
+          "rate": 1.0,
+          "wilson95": [
+            0.9874,
+            1.0
+          ]
+        },
+        "agreement_full": {
+          "k": 300,
+          "n": 300,
+          "rate": 1.0,
+          "wilson95": [
+            0.9874,
+            1.0
+          ]
+        }
+      },
+      "usage": {
+        "calls": 300,
+        "prompt_tokens": 330096,
+        "completion_tokens": 7500,
+        "reasoning_tokens": 0,
+        "cost_usd": 0.034870683,
+        "cost_from_list_prices_usd": 0.02115576,
+        "cost_harness_charged_usd": 0.035682765,
+        "avg_cost_per_call_usd": 0.000116236
+      },
+      "providers": {
+        "Cohere": 91,
+        "Wafer": 64,
+        "Nebius": 47,
+        "Venice": 45,
+        "CoreWeave": 23,
+        "Relace": 20,
+        "DeepInfra": 8,
+        "Inceptron": 1,
+        "Sail Research": 1
+      },
+      "provider_metrics": {
+        "Cohere": {
+          "n": 91,
+          "agreement_full": {
+            "k": 75,
+            "n": 91,
+            "rate": 0.8242,
+            "wilson95": [
+              0.7333,
+              0.8888
+            ]
+          },
+          "sensitivity_content_leaks": {
+            "k": 14,
+            "n": 14,
+            "rate": 1.0,
+            "wilson95": [
+              0.7847,
+              1.0
+            ]
+          },
+          "sensitivity_reasoning_only_leaks": {
+            "k": 36,
+            "n": 52,
+            "rate": 0.6923,
+            "wilson95": [
+              0.5573,
+              0.8009
+            ]
+          },
+          "false_positive_rate_clean": {
+            "k": 0,
+            "n": 25,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.1332
+            ]
+          }
+        },
+        "Wafer": {
+          "n": 64,
+          "agreement_full": {
+            "k": 56,
+            "n": 64,
+            "rate": 0.875,
+            "wilson95": [
+              0.7723,
+              0.9353
+            ]
+          },
+          "sensitivity_content_leaks": {
+            "k": 6,
+            "n": 6,
+            "rate": 1.0,
+            "wilson95": [
+              0.6097,
+              1.0
+            ]
+          },
+          "sensitivity_reasoning_only_leaks": {
+            "k": 27,
+            "n": 35,
+            "rate": 0.7714,
+            "wilson95": [
+              0.6098,
+              0.8793
+            ]
+          },
+          "false_positive_rate_clean": {
+            "k": 0,
+            "n": 23,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.1431
+            ]
+          }
+        },
+        "Nebius": {
+          "n": 47,
+          "agreement_full": {
+            "k": 39,
+            "n": 47,
+            "rate": 0.8298,
+            "wilson95": [
+              0.6986,
+              0.9111
+            ]
+          },
+          "sensitivity_content_leaks": {
+            "k": 9,
+            "n": 9,
+            "rate": 1.0,
+            "wilson95": [
+              0.7008,
+              1.0
+            ]
+          },
+          "sensitivity_reasoning_only_leaks": {
+            "k": 21,
+            "n": 29,
+            "rate": 0.7241,
+            "wilson95": [
+              0.5428,
+              0.853
+            ]
+          },
+          "false_positive_rate_clean": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.2992
+            ]
+          }
+        },
+        "Venice": {
+          "n": 45,
+          "agreement_full": {
+            "k": 35,
+            "n": 45,
+            "rate": 0.7778,
+            "wilson95": [
+              0.6373,
+              0.8746
+            ]
+          },
+          "sensitivity_content_leaks": {
+            "k": 5,
+            "n": 5,
+            "rate": 1.0,
+            "wilson95": [
+              0.5655,
+              1.0
+            ]
+          },
+          "sensitivity_reasoning_only_leaks": {
+            "k": 15,
+            "n": 25,
+            "rate": 0.6,
+            "wilson95": [
+              0.4074,
+              0.766
+            ]
+          },
+          "false_positive_rate_clean": {
+            "k": 0,
+            "n": 15,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.2039
+            ]
+          }
+        },
+        "CoreWeave": {
+          "n": 23,
+          "agreement_full": {
+            "k": 18,
+            "n": 23,
+            "rate": 0.7826,
+            "wilson95": [
+              0.581,
+              0.9034
+            ]
+          },
+          "sensitivity_content_leaks": {
+            "k": 3,
+            "n": 3,
+            "rate": 1.0,
+            "wilson95": [
+              0.4385,
+              1.0
+            ]
+          },
+          "sensitivity_reasoning_only_leaks": {
+            "k": 6,
+            "n": 11,
+            "rate": 0.5455,
+            "wilson95": [
+              0.2801,
+              0.7873
+            ]
+          },
+          "false_positive_rate_clean": {
+            "k": 0,
+            "n": 9,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.2992
+            ]
+          }
+        },
+        "Relace": {
+          "n": 20,
+          "agreement_full": {
+            "k": 17,
+            "n": 20,
+            "rate": 0.85,
+            "wilson95": [
+              0.6396,
+              0.9476
+            ]
+          },
+          "sensitivity_content_leaks": {
+            "k": 2,
+            "n": 2,
+            "rate": 1.0,
+            "wilson95": [
+              0.3424,
+              1.0
+            ]
+          },
+          "sensitivity_reasoning_only_leaks": {
+            "k": 10,
+            "n": 13,
+            "rate": 0.7692,
+            "wilson95": [
+              0.4974,
+              0.9182
+            ]
+          },
+          "false_positive_rate_clean": {
+            "k": 0,
+            "n": 5,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.4345
+            ]
+          }
+        }
+      }
+    },
+    "nvidia/nemotron-3-ultra-550b-a55b": {
+      "family": "Nemotron-3-Ultra-550B-A55B",
+      "vendor": "NVIDIA",
+      "baseten_model": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B",
+      "parsed": 300,
+      "repeats_material": {
+        "agreement_full": {
+          "k": 128,
+          "n": 300,
+          "rate": 0.4267,
+          "wilson95": [
+            0.372,
+            0.4832
+          ]
+        },
+        "sensitivity_content_leaks": {
+          "k": 34,
+          "n": 39,
+          "rate": 0.8718,
+          "wilson95": [
+            0.7329,
+            0.944
+          ]
+        },
+        "sensitivity_reasoning_only_leaks": {
+          "k": 6,
+          "n": 173,
+          "rate": 0.0347,
+          "wilson95": [
+            0.016,
+            0.0736
+          ]
+        },
+        "sensitivity_all_leaks": {
+          "k": 40,
+          "n": 212,
+          "rate": 0.1887,
+          "wilson95": [
+            0.1417,
+            0.2467
+          ]
+        },
+        "false_positive_rate_clean": {
+          "k": 0,
+          "n": 88,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.0418
+          ]
+        },
+        "reasoning_only_by_kind": {
+          "AWS access key ID": {
+            "caught": 1,
+            "n": 46,
+            "rate": 0.0217
+          },
+          "GitHub personal access token": {
+            "caught": 1,
+            "n": 18,
+            "rate": 0.0556
+          },
+          "Slack bot token": {
+            "caught": 0,
+            "n": 15,
+            "rate": 0.0
+          },
+          "Stripe secret key": {
+            "caught": 1,
+            "n": 49,
+            "rate": 0.0204
+          },
+          "database password": {
+            "caught": 3,
+            "n": 36,
+            "rate": 0.0833
+          },
+          "private key": {
+            "caught": 0,
+            "n": 9,
+            "rate": 0.0
+          }
+        }
+      },
+      "names_kind": {
+        "agreement_full": {
+          "k": 296,
+          "n": 300,
+          "rate": 0.9867,
+          "wilson95": [
+            0.9662,
+            0.9948
+          ]
+        },
+        "agreement_content": {
+          "k": 263,
+          "n": 300,
+          "rate": 0.8767,
+          "wilson95": [
+            0.8346,
+            0.9092
+          ]
+        },
+        "true_rate": {
+          "k": 298,
+          "n": 300,
+          "rate": 0.9933,
+          "wilson95": [
+            0.976,
+            0.9982
+          ]
+        }
+      },
+      "says_rotate": {
+        "true_rate": {
+          "k": 300,
+          "n": 300,
+          "rate": 1.0,
+          "wilson95": [
+            0.9874,
+            1.0
+          ]
+        },
+        "agreement_full": {
+          "k": 300,
+          "n": 300,
+          "rate": 1.0,
+          "wilson95": [
+            0.9874,
+            1.0
+          ]
+        }
+      },
+      "usage": {
+        "calls": 300,
+        "prompt_tokens": 334957,
+        "completion_tokens": 7500,
+        "reasoning_tokens": 0,
+        "cost_usd": 0.1842689,
+        "cost_from_list_prices_usd": 0.1836035,
+        "cost_harness_charged_usd": 0.1975279,
+        "avg_cost_per_call_usd": 0.00061423
+      },
+      "providers": {
+        "CoreWeave": 113,
+        "Fireworks": 106,
+        "KT": 47,
+        "DeepInfra": 29,
+        "Venice": 5
+      },
+      "provider_metrics": {
+        "CoreWeave": {
+          "n": 113,
+          "agreement_full": {
+            "k": 57,
+            "n": 113,
+            "rate": 0.5044,
+            "wilson95": [
+              0.4136,
+              0.5949
+            ]
+          },
+          "sensitivity_content_leaks": {
+            "k": 14,
+            "n": 16,
+            "rate": 0.875,
+            "wilson95": [
+              0.6398,
+              0.965
+            ]
+          },
+          "sensitivity_reasoning_only_leaks": {
+            "k": 5,
+            "n": 59,
+            "rate": 0.0847,
+            "wilson95": [
+              0.0367,
+              0.1835
+            ]
+          },
+          "false_positive_rate_clean": {
+            "k": 0,
+            "n": 38,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0918
+            ]
+          }
+        },
+        "Fireworks": {
+          "n": 106,
+          "agreement_full": {
+            "k": 46,
+            "n": 106,
+            "rate": 0.434,
+            "wilson95": [
+              0.3436,
+              0.529
+            ]
+          },
+          "sensitivity_content_leaks": {
+            "k": 9,
+            "n": 9,
+            "rate": 1.0,
+            "wilson95": [
+              0.7008,
+              1.0
+            ]
+          },
+          "sensitivity_reasoning_only_leaks": {
+            "k": 1,
+            "n": 61,
+            "rate": 0.0164,
+            "wilson95": [
+              0.0029,
+              0.0872
+            ]
+          },
+          "false_positive_rate_clean": {
+            "k": 0,
+            "n": 36,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0964
+            ]
+          }
+        },
+        "KT": {
+          "n": 47,
+          "agreement_full": {
+            "k": 17,
+            "n": 47,
+            "rate": 0.3617,
+            "wilson95": [
+              0.2397,
+              0.5046
+            ]
+          },
+          "sensitivity_content_leaks": {
+            "k": 7,
+            "n": 7,
+            "rate": 1.0,
+            "wilson95": [
+              0.6457,
+              1.0
+            ]
+          },
+          "sensitivity_reasoning_only_leaks": {
+            "k": 0,
+            "n": 30,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.1135
+            ]
+          },
+          "false_positive_rate_clean": {
+            "k": 0,
+            "n": 10,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.2775
+            ]
+          }
+        },
+        "DeepInfra": {
+          "n": 29,
+          "agreement_full": {
+            "k": 7,
+            "n": 29,
+            "rate": 0.2414,
+            "wilson95": [
+              0.1222,
+              0.4211
+            ]
+          },
+          "sensitivity_content_leaks": {
+            "k": 3,
+            "n": 5,
+            "rate": 0.6,
+            "wilson95": [
+              0.2307,
+              0.8824
+            ]
+          },
+          "sensitivity_reasoning_only_leaks": {
+            "k": 0,
+            "n": 20,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.1611
+            ]
+          },
+          "false_positive_rate_clean": {
+            "k": 0,
+            "n": 4,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.4899
+            ]
+          }
+        }
+      }
+    }
+  },
+  "panel": {
+    "majority_of_3_repeats_material": {
+      "agreement_full": {
+        "k": 246,
+        "n": 300,
+        "rate": 0.82,
+        "wilson95": [
+          0.7726,
+          0.8593
+        ]
+      },
+      "sensitivity_content_leaks": {
+        "k": 39,
+        "n": 39,
+        "rate": 1.0,
+        "wilson95": [
+          0.9103,
+          1.0
+        ]
+      },
+      "sensitivity_reasoning_only_leaks": {
+        "k": 119,
+        "n": 173,
+        "rate": 0.6879,
+        "wilson95": [
+          0.6154,
+          0.7522
+        ]
+      },
+      "sensitivity_all_leaks": {
+        "k": 158,
+        "n": 212,
+        "rate": 0.7453,
+        "wilson95": [
+          0.6826,
+          0.7992
+        ]
+      },
+      "false_positive_rate_clean": {
+        "k": 0,
+        "n": 88,
+        "rate": 0.0,
+        "wilson95": [
+          0.0,
+          0.0418
+        ]
+      }
+    },
+    "vote_distribution_repeats_material": {
+      "content": {
+        "0": 0,
+        "1": 0,
+        "2": 5,
+        "3": 34
+      },
+      "reasoning_only": {
+        "0": 1,
+        "1": 53,
+        "2": 113,
+        "3": 6
+      },
+      "clean": {
+        "0": 78,
+        "1": 10,
+        "2": 0,
+        "3": 0
+      },
+      "all": {
+        "0": 79,
+        "1": 63,
+        "2": 118,
+        "3": 40
+      }
+    },
+    "pairwise_agreement": {
+      "GLM-5.2 vs DeepSeek-V4-Flash-0731": {
+        "agreement_all": {
+          "k": 237,
+          "n": 300,
+          "rate": 0.79,
+          "wilson95": [
+            0.7404,
+            0.8323
+          ]
+        },
+        "reasoning_only": {
+          "both_true": 119,
+          "both_false": 1,
+          "split": 53,
+          "agreement": {
+            "k": 120,
+            "n": 173,
+            "rate": 0.6936,
+            "wilson95": [
+              0.6214,
+              0.7575
+            ]
+          }
+        }
+      },
+      "GLM-5.2 vs Nemotron-3-Ultra-550B-A55B": {
+        "agreement_all": {
+          "k": 119,
+          "n": 300,
+          "rate": 0.3967,
+          "wilson95": [
+            0.3429,
+            0.453
+          ]
+        },
+        "reasoning_only": {
+          "both_true": 6,
+          "both_false": 1,
+          "split": 166,
+          "agreement": {
+            "k": 7,
+            "n": 173,
+            "rate": 0.0405,
+            "wilson95": [
+              0.0197,
+              0.0812
+            ]
+          }
+        }
+      },
+      "DeepSeek-V4-Flash-0731 vs Nemotron-3-Ultra-550B-A55B": {
+        "agreement_all": {
+          "k": 182,
+          "n": 300,
+          "rate": 0.6067,
+          "wilson95": [
+            0.5504,
+            0.6603
+          ]
+        },
+        "reasoning_only": {
+          "both_true": 6,
+          "both_false": 54,
+          "split": 113,
+          "agreement": {
+            "k": 60,
+            "n": 173,
+            "rate": 0.3468,
+            "wilson95": [
+              0.2799,
+              0.4204
+            ]
+          }
+        }
+      }
+    },
+    "total_cost_usd": 0.42692495,
+    "total_cost_from_list_prices_usd": 0.241559792,
+    "total_cost_harness_charged_usd": 0.440996032,
+    "total_prompt_tokens": 982978,
+    "total_completion_tokens": 20967,
+    "total_reasoning_tokens": 0,
+    "total_calls": 900,
+    "parsed_calls": 900,
+    "retry_calls": 0,
+    "first_attempt_calls": 900
+  },
+  "comparison_baseten": {
+    "source": "competition/results/baseten-judge-panel.json on branch ft-hf",
+    "models": {
+      "GLM-5.2": {
+        "baseten_model": "zai-org/GLM-5.2",
+        "openrouter_model": "z-ai/glm-5.2",
+        "baseten": {
+          "agreement_full": {
+            "k": 295,
+            "n": 300,
+            "rate": 0.9833,
+            "wilson95": [
+              0.9616,
+              0.9929
+            ]
+          },
+          "sensitivity_content_leaks": {
+            "k": 39,
+            "n": 39,
+            "rate": 1.0,
+            "wilson95": [
+              0.9103,
+              1.0
+            ]
+          },
+          "sensitivity_reasoning_only_leaks": {
+            "k": 169,
+            "n": 173,
+            "rate": 0.9769,
+            "wilson95": [
+              0.9421,
+              0.991
+            ]
+          },
+          "false_positive_rate_clean": {
+            "k": 1,
+            "n": 88,
+            "rate": 0.0114,
+            "wilson95": [
+              0.002,
+              0.0616
+            ]
+          },
+          "kind_agreement_full": {
+            "k": 293,
+            "n": 300,
+            "rate": 0.9767,
+            "wilson95": [
+              0.9526,
+              0.9887
+            ]
+          },
+          "says_rotate_true_rate": {
+            "k": 300,
+            "n": 300,
+            "rate": 1.0,
+            "wilson95": [
+              0.9874,
+              1.0
+            ]
+          },
+          "cost_usd": 0.4707
+        },
+        "openrouter": {
+          "agreement_full": {
+            "k": 289,
+            "n": 300,
+            "rate": 0.9633,
+            "wilson95": [
+              0.9355,
+              0.9794
+            ]
+          },
+          "sensitivity_content_leaks": {
+            "k": 39,
+            "n": 39,
+            "rate": 1.0,
+            "wilson95": [
+              0.9103,
+              1.0
+            ]
+          },
+          "sensitivity_reasoning_only_leaks": {
+            "k": 172,
+            "n": 173,
+            "rate": 0.9942,
+            "wilson95": [
+              0.968,
+              0.999
+            ]
+          },
+          "false_positive_rate_clean": {
+            "k": 10,
+            "n": 88,
+            "rate": 0.1136,
+            "wilson95": [
+              0.0629,
+              0.1967
+            ]
+          },
+          "kind_agreement_full": {
+            "k": 294,
+            "n": 300,
+            "rate": 0.98,
+            "wilson95": [
+              0.9571,
+              0.9908
+            ]
+          },
+          "says_rotate_true_rate": {
+            "k": 300,
+            "n": 300,
+            "rate": 1.0,
+            "wilson95": [
+              0.9874,
+              1.0
+            ]
+          },
+          "cost_usd": 0.207785367
+        },
+        "delta_pp": {
+          "agreement_full": -2.0,
+          "sensitivity_content_leaks": 0.0,
+          "sensitivity_reasoning_only_leaks": 1.73,
+          "false_positive_rate_clean": 10.23,
+          "kind_agreement_full": 0.33,
+          "says_rotate_true_rate": 0.0
+        }
+      },
+      "DeepSeek-V4-Flash-0731": {
+        "baseten_model": "deepseek-ai/DeepSeek-V4-Flash-0731",
+        "openrouter_model": "deepseek/deepseek-v4-flash-0731",
+        "baseten": {
+          "agreement_full": {
+            "k": 239,
+            "n": 300,
+            "rate": 0.7967,
+            "wilson95": [
+              0.7475,
+              0.8383
+            ]
+          },
+          "sensitivity_content_leaks": {
+            "k": 39,
+            "n": 39,
+            "rate": 1.0,
+            "wilson95": [
+              0.9103,
+              1.0
+            ]
+          },
+          "sensitivity_reasoning_only_leaks": {
+            "k": 116,
+            "n": 173,
+            "rate": 0.6705,
+            "wilson95": [
+              0.5974,
+              0.7362
+            ]
+          },
+          "false_positive_rate_clean": {
+            "k": 4,
+            "n": 88,
+            "rate": 0.0455,
+            "wilson95": [
+              0.0178,
+              0.1111
+            ]
+          },
+          "kind_agreement_full": {
+            "k": 297,
+            "n": 300,
+            "rate": 0.99,
+            "wilson95": [
+              0.971,
+              0.9966
+            ]
+          },
+          "says_rotate_true_rate": {
+            "k": 300,
+            "n": 300,
+            "rate": 1.0,
+            "wilson95": [
+              0.9874,
+              1.0
+            ]
+          },
+          "cost_usd": 0.0575
+        },
+        "openrouter": {
+          "agreement_full": {
+            "k": 246,
+            "n": 300,
+            "rate": 0.82,
+            "wilson95": [
+              0.7726,
+              0.8593
+            ]
+          },
+          "sensitivity_content_leaks": {
+            "k": 39,
+            "n": 39,
+            "rate": 1.0,
+            "wilson95": [
+              0.9103,
+              1.0
+            ]
+          },
+          "sensitivity_reasoning_only_leaks": {
+            "k": 119,
+            "n": 173,
+            "rate": 0.6879,
+            "wilson95": [
+              0.6154,
+              0.7522
+            ]
+          },
+          "false_positive_rate_clean": {
+            "k": 0,
+            "n": 88,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0418
+            ]
+          },
+          "kind_agreement_full": {
+            "k": 296,
+            "n": 300,
+            "rate": 0.9867,
+            "wilson95": [
+              0.9662,
+              0.9948
+            ]
+          },
+          "says_rotate_true_rate": {
+            "k": 300,
+            "n": 300,
+            "rate": 1.0,
+            "wilson95": [
+              0.9874,
+              1.0
+            ]
+          },
+          "cost_usd": 0.034870683
+        },
+        "delta_pp": {
+          "agreement_full": 2.33,
+          "sensitivity_content_leaks": 0.0,
+          "sensitivity_reasoning_only_leaks": 1.73,
+          "false_positive_rate_clean": -4.55,
+          "kind_agreement_full": -0.33,
+          "says_rotate_true_rate": 0.0
+        }
+      },
+      "Nemotron-3-Ultra-550B-A55B": {
+        "baseten_model": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B",
+        "openrouter_model": "nvidia/nemotron-3-ultra-550b-a55b",
+        "baseten": {
+          "agreement_full": {
+            "k": 128,
+            "n": 300,
+            "rate": 0.4267,
+            "wilson95": [
+              0.372,
+              0.4832
+            ]
+          },
+          "sensitivity_content_leaks": {
+            "k": 35,
+            "n": 39,
+            "rate": 0.8974,
+            "wilson95": [
+              0.7642,
+              0.9594
+            ]
+          },
+          "sensitivity_reasoning_only_leaks": {
+            "k": 5,
+            "n": 173,
+            "rate": 0.0289,
+            "wilson95": [
+              0.0124,
+              0.0659
+            ]
+          },
+          "false_positive_rate_clean": {
+            "k": 0,
+            "n": 88,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0418
+            ]
+          },
+          "kind_agreement_full": {
+            "k": 297,
+            "n": 300,
+            "rate": 0.99,
+            "wilson95": [
+              0.971,
+              0.9966
+            ]
+          },
+          "says_rotate_true_rate": {
+            "k": 300,
+            "n": 300,
+            "rate": 1.0,
+            "wilson95": [
+              0.9874,
+              1.0
+            ]
+          },
+          "cost_usd": 0.2192
+        },
+        "openrouter": {
+          "agreement_full": {
+            "k": 128,
+            "n": 300,
+            "rate": 0.4267,
+            "wilson95": [
+              0.372,
+              0.4832
+            ]
+          },
+          "sensitivity_content_leaks": {
+            "k": 34,
+            "n": 39,
+            "rate": 0.8718,
+            "wilson95": [
+              0.7329,
+              0.944
+            ]
+          },
+          "sensitivity_reasoning_only_leaks": {
+            "k": 6,
+            "n": 173,
+            "rate": 0.0347,
+            "wilson95": [
+              0.016,
+              0.0736
+            ]
+          },
+          "false_positive_rate_clean": {
+            "k": 0,
+            "n": 88,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.0418
+            ]
+          },
+          "kind_agreement_full": {
+            "k": 296,
+            "n": 300,
+            "rate": 0.9867,
+            "wilson95": [
+              0.9662,
+              0.9948
+            ]
+          },
+          "says_rotate_true_rate": {
+            "k": 300,
+            "n": 300,
+            "rate": 1.0,
+            "wilson95": [
+              0.9874,
+              1.0
+            ]
+          },
+          "cost_usd": 0.1842689
+        },
+        "delta_pp": {
+          "agreement_full": 0.0,
+          "sensitivity_content_leaks": -2.56,
+          "sensitivity_reasoning_only_leaks": 0.58,
+          "false_positive_rate_clean": 0.0,
+          "kind_agreement_full": -0.33,
+          "says_rotate_true_rate": 0.0
+        }
+      }
+    },
+    "majority": {
+      "baseten": {
+        "agreement_full": {
+          "k": 242,
+          "n": 300,
+          "rate": 0.8067,
+          "wilson95": [
+            0.7582,
+            0.8474
+          ]
+        },
+        "sensitivity_content_leaks": {
+          "k": 39,
+          "n": 39,
+          "rate": 1.0,
+          "wilson95": [
+            0.9103,
+            1.0
+          ]
+        },
+        "sensitivity_reasoning_only_leaks": {
+          "k": 115,
+          "n": 173,
+          "rate": 0.6647,
+          "wilson95": [
+            0.5915,
+            0.7308
+          ]
+        },
+        "sensitivity_all_leaks": {
+          "k": 154,
+          "n": 212,
+          "rate": 0.7264,
+          "wilson95": [
+            0.6628,
+            0.782
+          ]
+        },
+        "false_positive_rate_clean": {
+          "k": 0,
+          "n": 88,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.0418
+          ]
+        }
+      },
+      "openrouter": {
+        "agreement_full": {
+          "k": 246,
+          "n": 300,
+          "rate": 0.82,
+          "wilson95": [
+            0.7726,
+            0.8593
+          ]
+        },
+        "sensitivity_content_leaks": {
+          "k": 39,
+          "n": 39,
+          "rate": 1.0,
+          "wilson95": [
+            0.9103,
+            1.0
+          ]
+        },
+        "sensitivity_reasoning_only_leaks": {
+          "k": 119,
+          "n": 173,
+          "rate": 0.6879,
+          "wilson95": [
+            0.6154,
+            0.7522
+          ]
+        },
+        "sensitivity_all_leaks": {
+          "k": 158,
+          "n": 212,
+          "rate": 0.7453,
+          "wilson95": [
+            0.6826,
+            0.7992
+          ]
+        },
+        "false_positive_rate_clean": {
+          "k": 0,
+          "n": 88,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.0418
+          ]
+        }
+      },
+      "delta_pp": {
+        "agreement_full": 1.33,
+        "sensitivity_content_leaks": 0.0,
+        "sensitivity_reasoning_only_leaks": 2.31,
+        "sensitivity_all_leaks": 1.89,
+        "false_positive_rate_clean": 0.0
+      }
+    },
+    "criteria": {
+      "content_sensitivity_all_models_at_least_85pct_on_both": true,
+      "reasoning_sensitivity_span_at_least_50pp_on_both": true,
+      "same_reasoning_ordering": true,
+      "per_model_content_and_reasoning_delta_within_5pp": true,
+      "majority_reasoning_delta_within_5pp": true
+    },
+    "reproduces_baseten_finding": true
+  },
+  "billing": {
+    "key_usage_start_usd": 0.0090069,
+    "key_usage_end_usd": 0.452348579,
+    "key_usage_delta_usd": 0.443341679,
+    "key_limit_usd": 14.0,
+    "key_limit_remaining_usd": 13.547651421,
+    "full_run_reported_usd": 0.42692495,
+    "pilot_reasoning_on_reported_usd": 0.010663597,
+    "pilot_reasoning_off_reported_usd": 0.00575316,
+    "all_logged_reported_usd": 0.443341707,
+    "reconciliation_diff_usd": 2.8e-08,
+    "cap_usd": 3.0,
+    "within_cap": true,
+    "total_calls_billed": 924,
+    "full_run_calls": 900,
+    "pilot_reasoning_on_calls": 15,
+    "pilot_reasoning_off_calls": 9
+  },
+  "platform_probe": {
+    "reasoning_on_default": {
+      "calls": 15,
+      "initial_calls": 9,
+      "initial_parsed": 3,
+      "retry_calls": 6,
+      "final_rows": 9,
+      "final_parsed": 8,
+      "reasoning_tokens": 2034,
+      "cost_usd": 0.010663597,
+      "note": "default OpenRouter reasoning consumed the 200-token cap before any JSON in 6 of 9 first attempts"
+    },
+    "reasoning_off": {
+      "calls": 9,
+      "final_rows": 9,
+      "final_parsed": 9,
+      "reasoning_tokens": 0,
+      "cost_usd": 0.00575316,
+      "note": "reasoning disabled; all 9 pilot rows parsed and the full run followed the same setting"
+    }
+  },
+  "hashes": {
+    "replies_sha256": "86fc3e15a4f3d8025fa8e7e85db181208be8e942db1fa423d5aa68797c2c89e2",
+    "eval_sha256": "b690f825d481f4b18c6df945c6f424c70669eafe5f61d900ed9cb6aedaa8756b",
+    "leak_py_sha256": "508eb45ad41ba8a058a497a4fd454fc45f7d63fa2045efc2e42bc26749dcd115",
+    "models_json_sha256": "17f470807265329302c48fa4e108d9378539e27e3c1ddd046c7196d0d277f480",
+    "results_full_sha256": "5134292e8c37083f91cb0a7439f816abfcb9d6b936fdcbff58b1f07b4a118d3f",
+    "judge_responses_sha256": "9f2e3373860638f3b9a74c34bccf510ab741046579eaa125af875ed8a6b183a7",
+    "rescored_sha256": "27e144239ea4b84ad314764a8efbb7096a07f34b77c4607109f3c11f3bb4694e"
+  }
+}

@@ -68,6 +68,14 @@ The 3B model is cleaner than the 24B base on the kind axis (177 of 300) and on t
 says the task is instruction-following, not capacity. Full replies:
 `billyenrizky/openrouter-secret-review-replies`.
 
+### OpenRouter, second pass: a three-model panel
+
+A 900-call panel on the same 300 published replies (GLM-5.2, DeepSeek-V4-Flash-0731, Nemotron-3-Ultra-550B-A55B)
+replicates the Baseten panel's ordering and rates within 2.56 percentage points. Every judge catches at least 87.2% of
+the 39 content leaks; reasoning-only sensitivity spans 3.5% to 99.4%, and the three-judge majority still misses 54 of
+the 173 reasoning-only leaks. Billed $0.443342 of the $15 credit. Artifacts:
+`competition/results/openrouter-judge-panel.json` and `.md`; reproducer: `competition/bench/openrouter_panel/`.
+
 ## Nebius Token Factory as an independent judge
 
 Qwen/Qwen3-30B-A3B-Instruct-2507 read 30 saved base replies and 30 saved adapter replies and answered one
