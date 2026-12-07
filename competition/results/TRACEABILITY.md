@@ -35,7 +35,7 @@ sides at every batch that fits two H200 at EP2.
 
 ## opt-hf (branch `opt-hf`)
 
-Records: `qwen-s*.json`. Nine defined points, geometric mean **1.0867x**. The 1,024-token point is 0.9184x and
+Records: `qwen-s*.json`. Nine defined points, geometric mean **1.0867x**. The 1,024-token point is 0.9132x and
 is reported as a slowdown: at that size the plane is smaller than the kernel's own cost.
 
 ## opt-inkling (branch `opt-inkling`)
