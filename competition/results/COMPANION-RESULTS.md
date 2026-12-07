@@ -440,8 +440,9 @@ and the per-probe records are in `competition/results/whitecircle-probes.json`.
 
 ```bash
 python competition/companion/secret_review/make_data.py --out-dir competition/data/secret-review --seed 42
-modal run competition/companion/secret_review/run.py::train --max-steps 200
-modal run competition/companion/secret_review/run.py::generate --limit 100 --tag base
-modal run competition/companion/secret_review/run.py::generate --limit 100 --tag tuned \
-  --adapter /mnt/halo/checkpoints/muse-secret-review/checkpoint-200
+python competition/companion/secret_review/eval.py --tag muse-base --limit 300
+python competition/companion/secret_review/eval.py --tag muse-tuned --limit 300 \
+  --adapter billyenrizky/muse-glimmer-secret-review
 ```
+
+The old 100-row Modal block is retired. The branch-specific commands are in `competition/SUBMISSION.md` and `competition/submission.yaml`.
