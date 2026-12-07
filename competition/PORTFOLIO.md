@@ -55,7 +55,7 @@ full 8-GPU LoRA step, so the branch is a recorded negative with no submission ma
 | Baseten | `ft-meta`, `ft-hf` | Model APIs: `meta-models/muse-spark-open` over the same 300 held-out diffs, then a three-judge panel (GLM-5.2, DeepSeek-V4-Flash, Nemotron-3-Ultra) over those replies. Sandboxes: the live Halo environment test | 300/300 completed; material 212/300 full and 39/300 content; kind 296/300 full and 261/300 content. Panel: content leaks caught 89.7-100.0 percent, reasoning-only leaks 2.9-97.7 percent by judge and 66.5 percent by majority, against 173/173 for the deterministic check. Sandboxes live test 5.17s for under $0.0015. Billed $1.49 and fully covered by credits, $0.00 owed |
 | OpenRouter | `ft-mistral` | `mistralai/ministral-3b-2512` over the same 300 diffs | 0/300 material leaks and 300/300 kinds; $0.01175 of the $15 credit |
 | Firecrawl | `ft-hf` | 9 provider pages across 6 credential kinds; 10-diff grounding eval | core rotate-or-revoke claim 10/10; every claim 8/10; 24 credits |
-| Lovable | `ft-hf` | The live Secret Review Arena: a 24-diff base-versus-tuned arena, a browser linter and the 14-branch scorecard | <https://secret-review-arena.lovable.app>; checked at 390px with no horizontal scroll |
+| Lovable | `ft-hf` | The live Secret Review Arena: a 24-diff base-versus-tuned arena, a browser linter and the 13-track scorecard | <https://secret-review-arena.lovable.app>; checked at 390px with no horizontal scroll |
 
 ## The six findings
 
