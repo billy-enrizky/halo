@@ -81,7 +81,7 @@ finetune:
   generated_with: []
   eval_command: "python competition/companion/secret_review/eval.py --tag mistral-tuned --limit 300 --model mistralai/Mistral-Small-24B-Instruct-2501 --revision 8f4e4ef338fcc155464a42e15580e27a3bc91dd9 --adapter billyenrizky/mistral-24b-secret-review --whole-reply --batch 8 --max-new-tokens 512"
   eval_data: "billyenrizky/muse-secret-review"
-  post: "https://x.com/BillyEnriz55084/status/2129796279710392506"
+  post: "https://x.com/BillyEnriz55084/status/2129858543587041776"
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
