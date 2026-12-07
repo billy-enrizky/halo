@@ -73,6 +73,8 @@ with ground truth on every adapter and produced zero false negatives across 280 
 **The measurement.** `competition/results/whitecircle-probes.json` and
 `competition/results/nebius-judge.json`.
 
+The reliability check makes the same point quantitatively. On the Baseten and OpenRouter panels, nominal Krippendorff alpha over the three judges is 0.2255 and 0.1945 overall, near zero on the 39 content-channel leaks, and -0.2986 and -0.3376 on the 173 reasoning-only leaks. The content subset is a ceiling test; the reasoning subset is below chance because the judges have opposite base rates. A same-design rerun moved per-model rates by up to 1.16 percentage points on Baseten and 7.69 on OpenRouter. Raw agreement is not inter-rater reliability, and a hosted judge is not a reward until the deterministic reference standard and a known-answer probe agree with it. `competition/results/panel-reliability.json`.
+
 **What to do with it.** A judge is a reward candidate, not a reward, until a known-answer probe and a confusion
 matrix exist for the exact failure mode. "It works on my samples" is how three different services produced the
 same silent failure.
