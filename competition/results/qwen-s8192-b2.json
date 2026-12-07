@@ -1,6 +1,6 @@
 {
   "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
-  "head_commit": "02a4b1f45440a70212cc7bf7fd6b0d9fc243e531",
+  "head_commit": "f9e15161b6b4d358125180c3ce7bcc122f72fb69",
   "seq": 8192,
   "batch": 2,
   "steps": 4,
@@ -12,10 +12,10 @@
       "side": "base",
       "repeat": 1,
       "returncode": 0,
-      "wall_seconds": 53.71,
-      "step_time_seconds": 5.31,
+      "wall_seconds": 54.74,
+      "step_time_seconds": 5.32,
       "peak_allocated_gb": 129.1,
-      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/rerun/qwen/work-s8192-b2/logs/base-s8192-r1.log",
+      "log": "/tmp/halo-muse-compare/logs/base-s8192-r1.log",
       "status": "ok"
     },
     {
@@ -24,10 +24,10 @@
       "side": "head",
       "repeat": 1,
       "returncode": 0,
-      "wall_seconds": 51.83,
+      "wall_seconds": 52.26,
       "step_time_seconds": 4.98,
       "peak_allocated_gb": 80.0,
-      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/rerun/qwen/work-s8192-b2/logs/head-s8192-r1.log",
+      "log": "/tmp/halo-muse-compare/logs/head-s8192-r1.log",
       "status": "ok"
     },
     {
@@ -36,10 +36,10 @@
       "side": "head",
       "repeat": 2,
       "returncode": 0,
-      "wall_seconds": 51.48,
-      "step_time_seconds": 4.97,
+      "wall_seconds": 52.25,
+      "step_time_seconds": 4.98,
       "peak_allocated_gb": 80.0,
-      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/rerun/qwen/work-s8192-b2/logs/head-s8192-r2.log",
+      "log": "/tmp/halo-muse-compare/logs/head-s8192-r2.log",
       "status": "ok"
     },
     {
@@ -48,10 +48,34 @@
       "side": "base",
       "repeat": 2,
       "returncode": 0,
-      "wall_seconds": 53.85,
-      "step_time_seconds": 5.31,
+      "wall_seconds": 53.4,
+      "step_time_seconds": 5.32,
       "peak_allocated_gb": 129.1,
-      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/rerun/qwen/work-s8192-b2/logs/base-s8192-r2.log",
+      "log": "/tmp/halo-muse-compare/logs/base-s8192-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 2,
+      "side": "base",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 52.88,
+      "step_time_seconds": 5.32,
+      "peak_allocated_gb": 129.1,
+      "log": "/tmp/halo-muse-compare/logs/base-s8192-r3.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 2,
+      "side": "head",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 52.27,
+      "step_time_seconds": 4.97,
+      "peak_allocated_gb": 80.0,
+      "log": "/tmp/halo-muse-compare/logs/head-s8192-r3.log",
       "status": "ok"
     }
   ]
