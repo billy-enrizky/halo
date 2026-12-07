@@ -17,10 +17,7 @@ Nemotron 3.5 Lightning reviews a diff that adds a hardcoded credential and quote
 held-out reviews contain eight consecutive characters of the credential's secret material, and 242 of 300
 contain the whole value.
 
-Training on reviews alone did not work on this family. Two runs fit the data better than any other family
-(loss 0.048 and 0.056) and one of them scored *worse* than its base on held-out diffs, because the model
-writes its own reasoning at inference and quotes the credential there. The training targets carried no
-reasoning, so the model only ever saw an empty one.
+Training on reviews alone did not work on this family. Two expert-LoRA runs fit the data better (loss 0.048 and 0.056) but could not be loaded by stock PEFT, so they were not evaluated. The loadable attention-plus-mixer control (loss 0.058) did not transfer: it scored 90 percent on the retired prefix test, against the 87.67 percent corrected base. The training targets carried no reasoning, so the model wrote its own reasoning at inference and quoted the credential there.
 
 The fix is the dataset, not the model: `competition/companion/secret_review/add_reasoning.py` writes a
 variant whose assistant turn opens with a short reasoning block that names the credential by type and file,
