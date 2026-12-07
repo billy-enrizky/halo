@@ -27,7 +27,7 @@ rebuilds the same rows. Every adapter is public on the Hub.
 | `opt-gemma` | opt-gemma | Gemma 4 26B-A4B | **1.3580x** over 7 defined points; peak 128.50 to 98.92 GiB at 8k |
 | `opt-hf` | opt-hf | Qwen3-4B | **1.0867x** over 9 defined points; peak 129.10 to 80.00 GiB at 16k |
 | `opt-inkling` | opt-inkling | Inkling-2-Mini | **1.0281x** over 9 required points; 35.68 GiB saved at 16k; a 3.4% slowdown at 16k batch 1 |
-| `opt-gpt-oss` | opt-gpt-oss | GPT-OSS 20B | **1.1109x** over 11 defined points; peak 105.80 to 40.89 GiB at 32k |
+| `opt-gpt-oss` | opt-gpt-oss | GPT-OSS 20B | **1.1156x** over 11 defined points; peak 105.80 to 40.89 GiB at 32k |
 | `opt-mistral` | opt-mistral | Mistral Small 4 119B | **1.0439x** over 9 defined ratios (1.0532x over the five batch-1 points); 1k x8 1.008x, 2k x4 1.057x, 4k x2 1.041x, 8k x2 1.024x; 16k x2 and 32k b1 base OOM, heads fit |
 
 `opt-nemotron` is not entered. The TF32 scan is 1.14x on the scan at 8,192 tokens but only 1.008x on the
