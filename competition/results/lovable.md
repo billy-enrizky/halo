@@ -3,16 +3,15 @@
 - Live app: https://secret-review-arena.lovable.app
 - Lovable project: https://lovable.dev/projects/8f846235-1d76-4edb-a6c2-62835b60bdc4
 - Workspace: Billy's Lovable, Pro plan, 100 monthly credits
-- Data bundle: https://billyenrizky-muse-glimmer-fused-head.static.hf.space/dashboard_data.json (68,508 bytes, CORS `*`)
-- Bundle source: the `ft-gpt-oss` 300-step control pair, 300 held-out diffs, material 218/300 base and 177/300 tuned, kind 220/300 and 280/300. The submitted 1,200-step adapter is 135/300 material and 257/300 kind.
+- Data bundle: https://billyenrizky-muse-glimmer-fused-head.static.hf.space/dashboard_data.json (72,537 bytes, CORS `*`)
+- Bundle source: the submitted `ft-gpt-oss` 1,200-step adapter pair, 300 held-out diffs, material 218/300 base and 135/300 tuned, kind 220/300 and 257/300. The 300-step control measured 177/300 material and 280/300 kind.
 
 ## What the app shows
 
 1. Hero with the result line, the track count, the platform count and the out-of-distribution strip.
 2. Diff arena: 24 held-out diffs, the base and tuned replies side by side, and the material, kind and rotation badges.
 3. Paste-a-reply linter: the same eight-character material test, kind terms and rotation test in the browser.
-4. Scorecard: the 14 model-track branches, with the 13 submitted entries and the 1 measured negative
-   (opt-nemotron at 1.008x).
+4. Scorecard: the 13 submitted model-track entries; the opt-nemotron negative result stays in the Space and repo.
 5. Platforms: the six partner rows in the app (Modal, White Circle, Nebius, Baseten, OpenRouter and
    Firecrawl); the writeup Space carries the seventh, Lovable itself.
 6. Reproduce: the commands and links to the Space, the GitHub repo and the adapter.
