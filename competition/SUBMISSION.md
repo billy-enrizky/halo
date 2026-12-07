@@ -7,7 +7,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 - Track: ft-mistral
 - Model: mistralai/Mistral-Small-24B-Instruct-2501, a 23.57B dense text model under Apache 2.0
-- Best-use tracks: modal, nebius
+- Best-use tracks: modal, nebius, openrouter
 - Team lead: @billy-enrizky
 - Branch of the public fork that holds the final code: ft-mistral
 
