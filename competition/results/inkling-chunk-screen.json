@@ -1,0 +1,16 @@
+{
+  "what": "Liger chunk_mem_const screen at 16,384 tokens, batch 1, on one H200, Inkling-2-Mini LoRA r16",
+  "protocol": "one repeat per side per setting, the same compare harness and recipe as the recorded sweep; a screen, not a scored point",
+  "reference": {
+    "chunk_mem_const": 1,
+    "source": "the recorded three-repeat sweep in competition/results/inkling-s16384-b1.json",
+    "base_seconds": 5.9233,
+    "head_seconds": 6.1333,
+    "speedup": 0.9658
+  },
+  "screens": [
+    {"chunk_mem_const": 8, "base_seconds": 5.91, "head_seconds": 6.77, "speedup": 0.8730, "modal_app": "ap-W5IzvmO2DcNMWTT5835ybb"},
+    {"chunk_mem_const": 16, "base_seconds": 5.90, "head_seconds": 6.39, "speedup": 0.9233, "modal_app": "ap-KPx1Ghpev4bAMWVH88caYD"}
+  ],
+  "finding": "The default chunk budget is already the best of the three. Larger chunks add transient logits and lose to memory pressure, so the chunk budget is not the lever behind the 16,384-token slowdown and the branch keeps the default."
+}
