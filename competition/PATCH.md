@@ -21,7 +21,7 @@ python competition/bench/compare_muse.py --base e4048dd7cbbfbc71dacf58281fa0f906
 
 ## Expected result
 
-The eleven points give 1.1109x, and peak allocation at 32,768 tokens falls from 105.80 to 40.89 GiB. Parity at 1,024 tokens: native loss 8.19166374206543, fused loss 8.191665649414062, gradient cosine 0.9997943551.
+The eleven points give 1.1156x, and peak allocation at 32,768 tokens falls from 105.80 to 40.89 GiB. Parity at 1,024 tokens: native loss 8.19166374206543, fused loss 8.191665649414062, gradient cosine 0.9997943551.
 
 ## Limit
 

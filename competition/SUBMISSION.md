@@ -31,19 +31,19 @@ optimizer steps per launch, three launches per side.
 
 | Sequence | Batch | Base step (s) | Fused step (s) | Speedup |
 | --- | --- | --- | --- | --- |
-| 1,024 | 1 | 0.3100 | 0.2900 | 1.0690x |
-| 2,048 | 1 | 0.3100 | 0.3000 | 1.0333x |
+| 1,024 | 1 | 0.3067 | 0.2833 | 1.0824x |
+| 2,048 | 1 | 0.3133 | 0.2933 | 1.0682x |
 | 4,096 | 1 | 0.5100 | 0.4667 | 1.0929x |
-| 8,192 | 1 | 0.9700 | 0.8600 | 1.1279x |
-| 16,384 | 1 | 1.9400 | 1.7300 | 1.1214x |
-| 32,768 | 1 | 3.7800 | 3.3500 | 1.1284x |
-| 1,024 | 32 | 3.7400 | 3.3100 | 1.1299x |
+| 8,192 | 1 | 0.9667 | 0.8600 | 1.1240x |
+| 16,384 | 1 | 1.9333 | 1.7200 | 1.1240x |
+| 32,768 | 1 | 3.7633 | 3.3367 | 1.1279x |
+| 1,024 | 32 | 3.7467 | 3.3067 | 1.1331x |
 | 2,048 | 16 | 3.7000 | 3.2700 | 1.1315x |
 | 4,096 | 8 | 3.7200 | 3.2900 | 1.1307x |
-| 8,192 | 4 | 3.7500 | 3.3100 | 1.1329x |
-| 16,384 | 2 | 3.7300 | 3.3100 | 1.1269x |
+| 8,192 | 4 | 3.7500 | 3.3133 | 1.1318x |
+| 16,384 | 2 | 3.7333 | 3.3100 | 1.1279x |
 
-Eleven defined points, geometric mean **1.1109x**, no point below 1.0333x. Peak allocation at 32,768 tokens
+Eleven defined points, geometric mean **1.1156x**, no point below 1.0682x. Peak allocation at 32,768 tokens
 falls from **105.80** to **40.89** GiB.
 
 Parity at 1,024 tokens: native loss 8.19166374206543, fused loss 8.191665649414062, gradient cosine
@@ -64,17 +64,18 @@ the same job and does not resume across a commit change.
 
 ## Platforms used
 
-- **Modal**: the parity probe and the batch-1 sweep, 8x H200 on the Halo 1.3.0 hopper image, with per-launch
-  JSON written to the `halo-runs` volume.
-- **Hugging Face Jobs**: the largest-batch sweep, same flavor, after the Modal workspace reached its spend
-  limit. The four records are committed under `competition/results/gptoss-s*.json`.
+- **Modal**: the parity probe, the batch-1 sweep and the 1,024 x32 largest-batch point, 8x H200 on the Halo
+  1.3.0 hopper image, with per-launch JSON written to the `halo-runs` volume.
+- **Hugging Face Jobs**: the 2,048 x16, 4,096 x8, 8,192 x4 and 16,384 x2 largest-batch points, same flavor,
+  after the Modal workspace reached its spend limit. The four records are committed under
+  `competition/results/gptoss-s*.json`.
 
 ## Limits
 
 One GPU type is measured, H200; the Blackwell path is not. The largest batch that fits was probed, not solved:
 32 at 1k, 16 at 2k, 8 at 4k, 4 at 8k, 2 at 16k, and 1 at 32k where the base OOMs above one. Every scored
-point has three launches per side; the OOM probes at 8k by 8, 16k by 4 and 32k by 2 are single launches and are
-not in the geometric mean. The gain grows with sequence length because the removed plane does, so the weakest
+point has three launches per side. The largest batch that fits is represented by the eleven scored points;
+probes above them are not claimed because their failure records are not in this branch. The gain grows with sequence length because the removed plane does, so the weakest
 point is 2,048 at batch 1.
 
 ## Acknowledgment
