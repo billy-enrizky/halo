@@ -27,7 +27,7 @@ The five batch-1 ratios give 1.0493x. The largest-batch points add 1.0465x at 1,
 
 The 8,192 point shows why the warm-up matters. The raw base launches are 11.3875, 5.3375 and 5.35 s; the raw head launches are 5.1375, 5.175 and 5.1975 s. The harness's default now discards the first launch on each side, so a clean rerun prints the same 5.3438 and 5.1862 s as this table. `--keep-warmup` restores the raw all-launch mean for inspection.
 
-Loss parity is measured on the public checkpoint: the largest difference across the nine ratios is 0.16 percent. There is no gradient-parity record.
+Loss parity is measured on the public checkpoint: the largest difference across the nine ratios is 0.16 percent. Gradient parity is measured on the same `mistral3` wrapper at 24B, where both forwards fit one H200: the loss is identical (1.8651939630508423 both sides) and the LoRA gradient cosine is 0.999956, with a maximum absolute delta of 0.002161.
 
 ## Reproduce
 
@@ -43,7 +43,7 @@ The harness materializes both commits from Git, copies the same recipe and token
 
 ## Limits
 
-Two measured launches remain per side after the warm-up. The noise margins are wide, and the 1.0451x is nominal: the five batch-1 points range from 1.0304x to 1.0664x, and the 1,024 x8 point is 1.0465x. One GPU type is measured. The 16,384 x2 and 32,768 batch-1 gains are memory wins, not time ratios. The measured public checkpoint has loss parity; gradient parity is not measured.
+Two measured launches remain per side after the warm-up. The noise margins are wide, and the 1.0451x is nominal: the five batch-1 points range from 1.0304x to 1.0664x, and the 1,024 x8 point is 1.0465x. One GPU type is measured. The 16,384 x2 and 32,768 batch-1 gains are memory wins, not time ratios. The measured public checkpoint has loss parity; gradient parity is measured on the same wrapper at 24B, not on the 119B checkpoint.
 
 ## What Halo did not have before
 

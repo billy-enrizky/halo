@@ -51,7 +51,7 @@ The five batch-1 ratios give **1.0493x**. The largest-batch points add:
 
 Geometric mean over the nine defined ratios: **1.0451x**. The 16,384x2 and 32,768 batch-1 points have no
 ratio because the base OOMs and the fused head is the only side that fits. The 32,768x2 probe OOMs on both
-sides. Loss parity is measured on the public checkpoint, with the largest difference at 0.16 percent. At
+sides. Loss parity is measured on the public checkpoint, with the largest difference at 0.16 percent. Gradient parity is measured on the same `mistral3` wrapper at 24B: identical loss and a LoRA gradient cosine of 0.999956. At
 1,024 tokens the base's first launch reads 12.9225 s against 3.3 and 3.27 on its next two launches; that
 warm-up is the difference between this and a single 8k pair that read 2.6x.
 
@@ -79,5 +79,5 @@ The five batch-1 ratios give 1.0493x and the nine defined ratios give 1.0451x, n
 1,024x8 point is 1.0465x; the 2,048x4, 4,096x2 and 8,192x2 points are 1.0397x, 1.0430x and 1.0305x. The
 logits plane is a small part of a 119B step; the win is the stock wrapper head and its cross-entropy chain.
 The 16,384x2 and 32,768 batch-1 bases OOM while the heads fit; the 32,768x2 probe OOMs on both sides. Loss
-parity is measured on the public path, with the largest difference at 0.16 percent; gradient parity is not
-measured. One GPU type, one seed, a 4-step launch.
+parity is measured on the public path, with the largest difference at 0.16 percent. Gradient parity is measured on
+the same `mistral3` wrapper at 24B; identical loss and a LoRA gradient cosine of 0.999956. One GPU type, one seed, a 4-step launch.

@@ -27,4 +27,4 @@ The nine defined ratios give 1.0451x and the five batch-1 ratios give 1.0493x. A
 
 ## Limit
 
-Two measured launches remain per side, and the noise margins are wide. The 1.0451x is nominal. Loss parity is measured on the public checkpoint; gradient parity is not measured.
+Two measured launches remain per side, and the noise margins are wide. The 1.0451x is nominal. Loss parity is measured on the public checkpoint. Gradient parity is measured on the same `mistral3` wrapper at 24B: identical loss and a LoRA gradient cosine of 0.999956.

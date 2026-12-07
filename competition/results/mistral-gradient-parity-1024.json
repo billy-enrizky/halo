@@ -1,0 +1,15 @@
+{
+  "model_id": "mistralai/Mistral-Small-3.1-24B-Instruct-2503",
+  "revision": "6422280d08bb8453a133c022ef110d6fdef41559",
+  "seq": 1024,
+  "trainable_tensors": 320,
+  "native_loss": 1.8651939630508423,
+  "fused_loss": 1.8651939630508423,
+  "loss_abs_delta": 0.0,
+  "native_peak_gb": 55.38761234283447,
+  "fused_peak_gb": 55.66886281967163,
+  "gradient_cosine": 0.9999555383280586,
+  "gradient_max_abs_delta": 0.0021605677902698517,
+  "gradient_native_norm": 8.762496072775368,
+  "gradient_fused_norm": 8.769890234710743
+}
