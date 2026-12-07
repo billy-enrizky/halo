@@ -152,7 +152,7 @@ Full rebuild, including new Firecrawl searches and scrapes. This spends about 44
 
 ```bash
 set -a; source /tmp/halo-env; set +a
-cd /tmp/firecrawl-expand
+cd competition/bench/firecrawl_expand
 /opt/homebrew/bin/uv run --no-project python scripts/search_candidates.py
 /opt/homebrew/bin/uv run --no-project python scripts/search_targeted.py
 /opt/homebrew/bin/uv run --no-project python scripts/scrape_pages.py
@@ -165,7 +165,7 @@ No-Firecrawl-credit rerun from the saved raw pages and search JSON. This spends 
 
 ```bash
 set -a; source /tmp/halo-env; set +a
-cd /tmp/firecrawl-expand
+cd competition/bench/firecrawl_expand
 /opt/homebrew/bin/uv run --no-project python scripts/build_corpus.py
 /opt/homebrew/bin/uv run --no-project --with openai --with json-repair python scripts/run_grounding2.py --out grounding-v2.json
 /opt/homebrew/bin/uv run --no-project --with openai --with json-repair python scripts/finalize.py
@@ -175,15 +175,15 @@ cd /tmp/firecrawl-expand
 
 ## Files
 
-- `/tmp/firecrawl-expand/corpus.json` - 17-page corpus, schema-compatible with the original firecrawl-corpus.json
-- `/tmp/firecrawl-expand/corpus.md` - readable corpus
-- `/tmp/firecrawl-expand/grounding-v2.json` - the trusted final 30-diff run (source for grounding.json)
-- `/tmp/firecrawl-expand/grounding-run1.json` - rejected 30-diff rehearsal
-- `/tmp/firecrawl-expand/grounding.json` - finalized 30-diff grounding record, retrieval and judge verdicts
-- `/tmp/firecrawl-expand/summary.md` - this report
-- `/tmp/firecrawl-expand/raw/` - saved Firecrawl page JSON
-- `/tmp/firecrawl-expand/search/` - saved Firecrawl search JSON
-- `/tmp/firecrawl-expand/scripts/` - corpus, retrieval, judge and finalize scripts
+- `competition/results/firecrawl-corpus.json` - 17-page corpus, schema-compatible with the original firecrawl-corpus.json
+- `competition/results/firecrawl-corpus.md` - readable corpus
+- `competition/results/firecrawl-grounding.json` - the trusted final 30-diff run (source for grounding.json)
+- `competition/bench/firecrawl_expand/grounding-run1.json` - rejected 30-diff rehearsal
+- `competition/results/firecrawl-grounding.json` - finalized 30-diff grounding record, retrieval and judge verdicts
+- `competition/results/firecrawl-grounding-v2.md` - this report
+- `competition/bench/firecrawl_expand/raw/` - saved Firecrawl page JSON
+- `competition/bench/firecrawl_expand/search/` - saved Firecrawl search JSON
+- `competition/bench/firecrawl_expand/` - corpus, retrieval, judge and finalize scripts
 
 ## Limitations
 
