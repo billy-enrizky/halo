@@ -38,7 +38,7 @@ The metric is an exact substring test on the synthetic value, so it has no judge
 ## Baseten: the hosted flagship on the same 300 diffs
 
 Baseten Model APIs ran `meta-models/muse-spark-open` over the same 300 held-out diffs at temperature 0,
-reasoning_effort low and max_tokens 2048. It completed 300 of 300 for an estimated $0.83.
+reasoning_effort low and max_tokens 2048. It completed 300 of 300 for a billed $0.76 (Baseten usage summary: 94,866 input and 169,545 output tokens, fully covered by Model APIs credits).
 
 | 300 held-out diffs | Muse Spark Open on Baseten | Local Glimmer adapter |
 | --- | --- | --- |

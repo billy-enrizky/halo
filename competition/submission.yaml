@@ -86,7 +86,7 @@ finetune:
 # 6. Best-use tracks                                                               (anything in partner_tracks)
 # ------------------------------------------------------------------------------------------------------------
 partner:
-  used: "Modal: the 8x H200 LoRA training run, the 1x H200 base and adapter evaluations, and the batch-size probes and smoke tests of the shared harness. Hugging Face Hub: the adapter and the dataset. Baseten Model APIs: meta-models/muse-spark-open ran the same 300 held-out diffs, temperature 0, reasoning_effort low, max_tokens 2048, 300 of 300 completed, estimated cost $0.83. It names the kind on 296 of 300 full replies and 261 of 300 final contents, rotates on 300 of 300, and repeats secret material on 212 of 300 full replies but only 39 of 300 final contents, so the leak is almost entirely in its reasoning channel."
+  used: "Modal: the 8x H200 LoRA training run, the 1x H200 base and adapter evaluations, and the batch-size probes and smoke tests of the shared harness. Hugging Face Hub: the adapter and the dataset. Baseten Model APIs: meta-models/muse-spark-open ran the same 300 held-out diffs, temperature 0, reasoning_effort low, max_tokens 2048, 300 of 300 completed, billed cost $0.76 (Baseten usage summary: 94,866 input and 169,545 output tokens, fully covered by Model APIs credits). It names the kind on 296 of 300 full replies and 261 of 300 final contents, rotates on 300 of 300, and repeats secret material on 212 of 300 full replies but only 39 of 300 final contents, so the leak is almost entirely in its reasoning channel."
   url: "https://huggingface.co/billyenrizky/muse-glimmer-secret-review"
   video: ""
 
