@@ -23,6 +23,8 @@ reports it rather than a larger number from a test that counted the correct answ
 
 The data is the same synthetic secret-review set the Muse Glimmer entry uses: 3,000 training diffs and 300
 held-out diffs, six credential kinds and six file kinds, every value synthetic and no value in both splits.
+
+A contamination audit of the generator finds zero exact secret overlap and zero exact diff overlap, but all six diff templates are shared and 88.06% of eval 13-grams appear in training. The eval is therefore a template-generalization test, not a secret-memorization test. The 40-item out-of-distribution slice adds four credential kinds; a fresh-template eval is the next external check. The audit is `competition/results/contamination-audit.md`.
 Halo trains a LoRA adapter (r16) with completion-only masking for 200 steps on one H200.
 
 ## Result

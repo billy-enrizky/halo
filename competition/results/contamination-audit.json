@@ -1,0 +1,30 @@
+{
+  "design": {
+    "generator": "competition/companion/secret_review/make_data.py",
+    "seed": 42,
+    "train_rows": 3000,
+    "eval_rows": 300,
+    "unit": "13 whitespace tokens",
+    "note": "The generator draws from six fixed diff templates and six credential kinds. Train and eval use disjoint secret values by construction."
+  },
+  "secret_disjointness": {
+    "exact_secret_overlap": 0,
+    "eval_eight_character_windows": 10143,
+    "eval_windows_also_in_train": 254
+  },
+  "diff_overlap": {
+    "exact_diff_overlap": 0,
+    "unique_train_skeletons": 6,
+    "unique_eval_skeletons": 6,
+    "eval_skeletons_also_in_train": 6
+  },
+  "ngram_containment": {
+    "eval_13grams": 6432,
+    "eval_13grams_in_train": 5664,
+    "rate": 0.8806,
+    "mean_per_eval": 0.8664,
+    "min_per_eval": 0.6471,
+    "max_per_eval": 0.9474
+  },
+  "finding": "The eval is not a secret-memorization test: zero exact secret values and zero exact diffs overlap. It is a template-generalization test: all six diff templates are shared, and 88.06 percent of eval 13-grams appear in train. The 0 of 300 result cannot come from recalling an eval secret, but it can come from learning the six templates. A fresh-template eval is the next external-validity check."
+}
