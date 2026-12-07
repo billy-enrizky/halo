@@ -43,7 +43,7 @@ full 8-GPU LoRA step, so the branch is a recorded negative with no submission ma
 | `ft-inkling` | ft-inkling | Inkling-2-Mini | material 5/300 to 0/300; kind 227/300 to 300/300 |
 | `ft-gemma` | ft-gemma | Gemma 4 26B-A4B | material 0/300 to 0/300, no headroom; kind 235/300 to 300/300 |
 | `ft-mistral` | ft-mistral | Mistral Small 24B | kind 177/300 to 300/300; material 2/300 to 0/300; OOD 39/40 to 14/40; Nebius 21/30 to 30/30 |
-| `ft-gpt-oss` | ft-gpt-oss | GPT-OSS 20B | material 218/300 to 135/300; kind 220/300 to 257/300 with a joined completion span and 1,200 steps; the 300-step point measured 177/300 and 280/300 |
+| `ft-gpt-oss` | ft-gpt-oss | GPT-OSS 20B | material 218/300 to 89/300; kind 220/300 to 268/300 with a joined completion span and 2,400 steps; the 1,200-step point measured 135/300 and 257/300; the 300-step point 177/300 and 280/300 |
 
 ## Best-use platforms
 
