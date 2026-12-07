@@ -54,6 +54,8 @@ That scores the base model and is the command in the manifest. Add
 torchrun --nproc_per_node=8 scripts/training/sft.py competition/companion/secret_review/nemotron-3.5-sft.yaml --report_to=none
 ```
 
+The recipe sets `expert_parallel_size: 1` and `fsdp_shard_ep1_experts: true`; the `ep8` in Halo's reference config name is not this run's expert-parallel setting. The training runs on eight H200 ranks with FSDP2 sharding the experts.
+
 ## What it builds on
 
 - `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16`, revision `a9904d24bcc1d289a1950fa9d2b978c47cf903b9`
