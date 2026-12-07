@@ -33,7 +33,7 @@ optimizer steps per launch, three launches per side.
 | --- | --- | --- | --- | --- |
 | 1,024 | 1 | 0.3100 | 0.2900 | 1.0690x |
 | 2,048 | 1 | 0.3100 | 0.3000 | 1.0333x |
-| 4,096 | 1 | 0.5100 | 0.4500 | 1.1333x |
+| 4,096 | 1 | 0.5100 | 0.4667 | 1.0929x |
 | 8,192 | 1 | 0.9700 | 0.8600 | 1.1279x |
 | 16,384 | 1 | 1.9400 | 1.7300 | 1.1214x |
 | 32,768 | 1 | 3.7800 | 3.3500 | 1.1284x |
@@ -43,7 +43,7 @@ optimizer steps per launch, three launches per side.
 | 8,192 | 4 | 3.7500 | 3.3100 | 1.1329x |
 | 16,384 | 2 | 3.7300 | 3.3100 | 1.1269x |
 
-Eleven defined points, geometric mean **1.1146x**, no point below 1.0333x. Peak allocation at 32,768 tokens
+Eleven defined points, geometric mean **1.1109x**, no point below 1.0333x. Peak allocation at 32,768 tokens
 falls from **105.80** to **40.89** GiB.
 
 Parity at 1,024 tokens: native loss 8.19166374206543, fused loss 8.191665649414062, gradient cosine
