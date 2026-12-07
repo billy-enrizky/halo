@@ -77,7 +77,7 @@ finetune:
   generated_with: []
   eval_command: "python competition/companion/secret_review/eval.py --tag inkling-tuned --limit 300 --model thinkingmachines/Inkling-2-Mini --revision fcd43a4241eb71e9f56f5f4d4bb125438cc613d9 --prompt-suffix '<|message_model|><|content_text|>' --whole-reply --max-new-tokens 256 --adapter billyenrizky/inkling2-mini-secret-review"
   eval_data: "billyenrizky/muse-secret-review"
-  post: "https://x.com/BillyEnriz55084/status/2129796279710392506"
+  post: "https://x.com/BillyEnriz55084/status/2129858543587041776"
 
 # ------------------------------------------------------------------------------------------------------------
 # 6. Best-use tracks                                                               (anything in partner_tracks)
