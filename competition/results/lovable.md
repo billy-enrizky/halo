@@ -4,7 +4,7 @@
 - Lovable project: https://lovable.dev/projects/8f846235-1d76-4edb-a6c2-62835b60bdc4
 - Workspace: Billy's Lovable, Pro plan, 100 monthly credits
 - Data bundle: https://billyenrizky-muse-glimmer-fused-head.static.hf.space/dashboard_data.json (68,508 bytes, CORS `*`)
-- Bundle source: the `ft-gpt-oss` joined pair, 300 held-out diffs, material 218/300 base and 177/300 tuned, kind 220/300 and 280/300
+- Bundle source: the `ft-gpt-oss` 300-step control pair, 300 held-out diffs, material 218/300 base and 177/300 tuned, kind 220/300 and 280/300. The submitted 1,200-step adapter is 135/300 material and 257/300 kind.
 
 ## What the app shows
 

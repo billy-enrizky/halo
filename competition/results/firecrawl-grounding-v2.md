@@ -1,6 +1,6 @@
 # Firecrawl provider-docs corpus and 30-diff grounding eval
 
-Finalized 2026-12-07T06:03:47.122476+00:00. Deliverables are under `/tmp/firecrawl-expand/`; the repository was not modified.
+Finalized 2026-12-07T06:03:47.122476+00:00. The run worked in `/tmp/firecrawl-expand`; the committed corpus is `competition/results/firecrawl-corpus.json` and the committed grounding record is `competition/results/firecrawl-grounding.json`. The per-artifact paths below are the run-time working paths.
 
 ## Run provenance: which result to trust
 

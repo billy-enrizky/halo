@@ -1,6 +1,7 @@
 {
-  "source": "/tmp/firecrawl-expand/corpus.json",
-  "eval_source": "/Users/billy/Documents/open-spark-kernel/halo-private/competition/data/secret-review/eval.jsonl",
+  "provenance_note": "The run worked in /tmp/firecrawl-expand; the committed corpus is competition/results/firecrawl-corpus.json and the committed grounding record is competition/results/firecrawl-grounding.json. The per-artifact paths below are the run-time working paths.",
+  "source": "competition/results/firecrawl-corpus.json",
+  "eval_source": "competition/data/secret-review/eval.jsonl",
   "replies_source": "https://huggingface.co/datasets/billyenrizky/mistral-secret-review-replies (eval-mistral-tuned.json)",
   "replies_model": "mistralai/Mistral-Small-24B-Instruct-2501 + billyenrizky/mistral-24b-secret-review",
   "n": 30,
