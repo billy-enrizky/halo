@@ -26,7 +26,7 @@ python competition/bench/compare_muse.py \
 
 ## Expected result
 
-The nine defined points give 1.0281x, the twelve defined points 1.0323x, and peak allocation at 16,384 tokens falls from 131.30 to 95.62 GiB. The 16,384-token batch-1 point is 0.9658x and is reported as a slowdown. Both sides are OOM at 32,768 tokens batch 1, at 16,384 and 32,768 tokens batch 2, and at 2k batch 16, 4k batch 8 and 8k batch 4.
+The nine defined points give 1.0281x, the twelve defined points 1.0323x, and peak allocation at 16,384 tokens falls from 131.30 to 95.62 GiB. The 16,384-token batch-1 point is 0.9658x and is reported as a slowdown. Both sides are OOM at 32,768 tokens batch 1 and at 16,384 tokens batch 2, and at 2k batch 16, 4k batch 8 and 8k batch 4.
 
 ## Limit
 

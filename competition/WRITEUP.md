@@ -30,7 +30,7 @@ Three repeats per side on one H200, LoRA r16 on attention, `inkling2_relative_fl
 
 The nine defined points give a geometric mean of 1.0281x. Additional three-repeat probes give 1.0458x at 1k batch 8, 1.0422x at 2k batch 4 and 1.0461x at 4k batch 2; including them, the twelve defined speedups give 1.0323x.
 
-Peak allocation at 16,384 tokens falls from 131.30 to 95.62 GiB, a 35.68 GiB reduction. At 1,024 batch 20 the base is OOM while the fused head completes at 7.2167 s and 107.20 GiB. Both sides are OOM at 32,768 tokens batch 1, at 16,384 and 32,768 tokens batch 2, and at 2k batch 16, 4k batch 8 and 8k batch 4. There is no head-only result at 16k batch 2 or 32k batch 2.
+Peak allocation at 16,384 tokens falls from 131.30 to 95.62 GiB, a 35.68 GiB reduction. At 1,024 batch 20 the base is OOM while the fused head completes at 7.2167 s and 107.20 GiB. Both sides are OOM at 32,768 tokens batch 1 and at 16,384 tokens batch 2, and at 2k batch 16, 4k batch 8 and 8k batch 4. There is no head-only result at 16k batch 2 or 32k batch 2.
 
 ## Why the gain is modest
 

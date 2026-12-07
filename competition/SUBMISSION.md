@@ -25,7 +25,7 @@ CPU tests cover the native-head loss and gradient parity for the text and compos
 The required sweep is three repeats per side on one H200, LoRA r16 on attention, `inkling2_relative_flex`, gradient checkpointing, exact-length FineWeb-Edu rows, and four optimizer steps per launch.
 
 - Batch 1: 0.9971x, 1.0260x, 1.0344x, 1.0464x and 0.9658x at 1k, 2k, 4k, 8k and 16k; both sides OOM at 32k.
-- Largest batch the base fits: 1.0484x at 1k x16, 1.0467x at 2k x8, 1.0478x at 4k x4 and 1.0440x at 8k x2; both sides OOM at 16k x2 and 32k x2.
+- Largest batch the base fits: 1.0484x at 1k x16, 1.0467x at 2k x8, 1.0478x at 4k x4 and 1.0440x at 8k x2; both sides OOM at 16k x2.
 - The nine defined required points give a geometric mean of 1.0281x.
 - Additional three-repeat probes give 1.0458x at 1k x8, 1.0422x at 2k x4 and 1.0461x at 4k x2. Including them, the twelve defined speedups give 1.0323x.
 - Peak allocation at 16,384 tokens falls from 131.30 to 95.62 GiB, a 35.68 GiB reduction.
@@ -55,7 +55,7 @@ The harness runs inside the Halo 1.3.0 Hopper image, materializes the base and h
 
 ## Limits
 
-One GPU type is measured: H200. The 16,384-token batch-1 point is slower on the fused side; the fused path's benefit there is memory, not time. Both sides run out of memory at 32,768 tokens and at 16,384 tokens with batch 2, and at 2k batch 16, 4k batch 8 and 8k batch 4. The 1,024 batch-20 point is head-only because the base OOMs. The largest batch was probed upward until it failed at 1k x20, 2k x16, 4k x8 and 8k x4.
+One GPU type is measured: H200. The 16,384-token batch-1 point is slower on the fused side; the fused path's benefit there is memory, not time. Both sides run out of memory at 32,768 tokens batch 1 and at 16,384 tokens with batch 2, and at 2k batch 16, 4k batch 8 and 8k batch 4. The 1,024 batch-20 point is head-only because the base OOMs. The largest batch was probed upward until it failed at 1k x20, 2k x16, 4k x8 and 8k x4.
 
 ## Acknowledgment
 

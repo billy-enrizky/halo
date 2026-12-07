@@ -37,7 +37,6 @@ result:
   - {label: "seq 4k, batch 4 (largest that fits)", baseline: 5.7733, value: 5.5100}
   - {label: "seq 8k, batch 2 (largest that fits)", baseline: 6.0133, value: 5.7600}
   - {label: "seq 16k, batch 2, both sides OOM", baseline: null, value: null}
-  - {label: "seq 32k, batch 2, both sides OOM", baseline: null, value: null}
   - {label: "seq 1k, batch 8 probe", baseline: 2.9667, value: 2.8367}
   - {label: "seq 2k, batch 4 probe", baseline: 3.0433, value: 2.9200}
   - {label: "seq 4k, batch 2 probe", baseline: 3.0267, value: 2.8933}
