@@ -208,7 +208,7 @@ prefix, base then adapter, per kind:
 | Database password | 43/43 | 43/43 | 29/43 | 33/43 | 41/43 |
 | Private key block | 42/42 | 40/42 | 1/42 | 2/42 | 28/42 |
 
-Every adapter is 0 of 300 on every kind except Nemotron (6/300) and gpt-oss (135/300); Nemotron has six remaining leaks are three AWS keys and
+Every adapter is 0 of 300 on every kind except Nemotron (6/300) and gpt-oss (89/300); Nemotron has six remaining leaks are three AWS keys and
 three Slack tokens, with zero on the other four kinds.
 
 Two things fall out of this. First, the non-Muse bases are good at single-line tokens and bad at the two
@@ -293,7 +293,7 @@ own turn as an injected block, and expects the completion marker after it. Start
 therefore cannot work without changing Halo's completion-span code, which is a different change from
 anything a recipe can express.
 
-The earlier blocker was Halo's completion-span logic. The joined-span policy in `halo/data/completion_spans.py` fixes it: the span runs from the analysis opener through the final channel to `<|return|>`, so both channels train. The submitted `ft-gpt-oss` branch is the 1,200-step adapter: material 218/300 to 135/300, whole value 190/300 to 124/300, kind 220/300 to 257/300. The 300-step control was 177/300 material and 280/300 kind, so the curve is not monotone.
+The earlier blocker was Halo's completion-span logic. The joined-span policy in `halo/data/completion_spans.py` fixes it: the span runs from the analysis opener through the final channel to `<|return|>`, so both channels train. The submitted `ft-gpt-oss` branch is the 2,400-step adapter: material 218/300 to 89/300, whole value 190/300 to 85/300, kind 220/300 to 268/300. The 300-step control was 177/300 material and 280/300 kind, the 600-step checkpoint 183/300 and 263/300, and the 1,200-step point 135/300 and 257/300, so the curve is not monotone.
 
 ## A fifth family probed but not trained: Gemma 4 26B-A4B
 
@@ -403,7 +403,7 @@ characters of the value the generator produced. The counts it moves:
 | Inkling-2-Mini | 11.00% | 4/300 | 5/300 |
 | Gemma 4 26B-A4B | 11.67% | 0/300 | 0/300 |
 
-Every adapter except Nemotron (6/300) and gpt-oss (135/300) stays at zero, so the adapter side of every table is unchanged. The base side changes what the
+Every adapter except Nemotron (6/300) and gpt-oss (89/300) stays at zero, so the adapter side of every table is unchanged. The base side changes what the
 entries are allowed to claim: Gemma's base never leaked, so its entry is a null result on safety.
 
 ## Reproducibility

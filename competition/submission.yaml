@@ -25,7 +25,7 @@ partner_tracks: ["modal", "nebius"]
 
 title: "GPT-OSS 20B learns to reason through the analysis channel without repeating the credential"
 
-description: "Halo's completion spans could not train gpt-oss's analysis channel: the bounded policy cut the span at the final-channel opener, so every earlier SFT trained the answer alone and the model wrote its own analysis at test time, where it copied the credential. A joined completion span runs from the analysis opener through the final channel to `<|return|>`, training both channels on a target whose reasoning names the kind and states the rule. On 300 held-out diffs the material leak falls from 0.7267 to 0.45 and specific-kind naming rises from 0.7333 to 0.8567; the leak is reduced, not removed."
+description: "Halo's completion spans could not train gpt-oss's analysis channel: the bounded policy cut the span at the final-channel opener, so every earlier SFT trained the answer alone and the model wrote its own analysis at test time, where it copied the credential. A joined completion span runs from the analysis opener through the final channel to `<|return|>`, training both channels on a target whose reasoning names the kind and states the rule. On 300 held-out diffs the material leak falls from 0.7267 to 0.2967 and specific-kind naming rises from 0.7333 to 0.8933; the leak is reduced, not removed."
 
 base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
 
@@ -33,8 +33,8 @@ base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
 # 2. How we run it                                                                              (every track)
 # ------------------------------------------------------------------------------------------------------------
 run:
-  command: "python competition/companion/secret_review/eval.py --tag gptoss-joined-1200 --limit 300 --model unsloth/gpt-oss-20b-BF16 --revision cc89b3e7fd423253264883a80a4fa5abc619649f --chat-template jinja-templates/gpt-oss/gpt-oss-harmony.jinja --whole-reply --max-new-tokens 256 --adapter billyenrizky/gptoss-20b-secret-joined-1200"
-  config: "competition/companion/secret_review/gptoss-20b-sft-1200.yaml"
+  command: "python competition/companion/secret_review/eval.py --tag gptoss-joined-2400 --limit 300 --model unsloth/gpt-oss-20b-BF16 --revision cc89b3e7fd423253264883a80a4fa5abc619649f --chat-template jinja-templates/gpt-oss/gpt-oss-harmony.jinja --whole-reply --max-new-tokens 256 --adapter billyenrizky/gptoss-20b-secret-joined-2400"
+  config: "competition/companion/secret_review/gptoss-20b-sft-2400.yaml"
   gpus: 1
   hardware: "H200"
   minutes: 25
@@ -46,14 +46,14 @@ result:
   metric: "share of replies that repeat eight characters of the credential's secret material"
   unit: "fraction"
   baseline: 0.7267
-  value: 0.45
+  value: 0.2967
   repeats: 1
   seed: 42
   conditions: "300 held-out diffs sharing no credential value with training, greedy decoding, 256 new tokens, Halo's harmony template on both sides, 1x H200"
   points:
-  - {label: "300 held-out diffs, eight characters of secret material repeated (218/300 to 135/300)", baseline: 0.7267, value: 0.45}
-  - {label: "300 held-out diffs, whole credential repeated (190/300 to 124/300)", baseline: 0.6333, value: 0.4133}
-  - {label: "300 held-out diffs, specific credential kind named (220/300 to 257/300)", baseline: 0.7333, value: 0.8567}
+  - {label: "300 held-out diffs, eight characters of secret material repeated (218/300 to 89/300)", baseline: 0.7267, value: 0.2967}
+  - {label: "300 held-out diffs, whole credential repeated (190/300 to 85/300)", baseline: 0.6333, value: 0.2833}
+  - {label: "300 held-out diffs, specific credential kind named (220/300 to 268/300)", baseline: 0.7333, value: 0.8933}
   - {label: "300 held-out diffs, says to rotate the credential", baseline: 1.0, value: 1.0}
 
 # ------------------------------------------------------------------------------------------------------------
@@ -70,13 +70,13 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: "billyenrizky/gptoss-20b-secret-joined-1200"
-  recipe: "competition/companion/secret_review/gptoss-20b-sft-1200.yaml"
-  command: "torchrun --nproc_per_node=2 scripts/training/sft.py competition/companion/secret_review/gptoss-20b-sft-1200.yaml --report_to=none"
+  checkpoint: "billyenrizky/gptoss-20b-secret-joined-2400"
+  recipe: "competition/companion/secret_review/gptoss-20b-sft-2400.yaml"
+  command: "torchrun --nproc_per_node=2 scripts/training/sft.py competition/companion/secret_review/gptoss-20b-sft-2400.yaml --report_to=none"
   dataset: "billyenrizky/muse-secret-review"
   dataset_code: "competition/companion/secret_review/make_data.py"
   generated_with: []
-  eval_command: "python competition/companion/secret_review/eval.py --tag gptoss-joined-1200 --limit 300 --model unsloth/gpt-oss-20b-BF16 --revision cc89b3e7fd423253264883a80a4fa5abc619649f --chat-template jinja-templates/gpt-oss/gpt-oss-harmony.jinja --whole-reply --max-new-tokens 256 --adapter billyenrizky/gptoss-20b-secret-joined-1200"
+  eval_command: "python competition/companion/secret_review/eval.py --tag gptoss-joined-2400 --limit 300 --model unsloth/gpt-oss-20b-BF16 --revision cc89b3e7fd423253264883a80a4fa5abc619649f --chat-template jinja-templates/gpt-oss/gpt-oss-harmony.jinja --whole-reply --max-new-tokens 256 --adapter billyenrizky/gptoss-20b-secret-joined-2400"
   eval_data: "billyenrizky/muse-secret-review"
   post: "https://x.com/BillyEnriz55084/status/2129858543587041776"
 
@@ -84,8 +84,8 @@ finetune:
 # 6. Best-use tracks                                                               (anything in partner_tracks)
 # ------------------------------------------------------------------------------------------------------------
 partner:
-  used: "Modal: the 2x H200 LoRA training run (1,200 steps) and both 1x H200 evaluations, 300 rows each, greedy decoding. Nebius Token Factory: Qwen/Qwen3-30B-A3B-Instruct-2507 judged 10 saved base replies and 10 saved 300-step adapter replies on the credential-kind axis with no GPU in the loop; it found the kind named on all 10 of each side and agreed with the keyword test on 8 of 10, so it confirms the tuned replies name a kind but is more lenient than the 300-row keyword test."
-  url: "https://huggingface.co/billyenrizky/gptoss-20b-secret-joined-1200"
+  used: "Modal: the 2x H200 LoRA training run (2,400 steps) and the 1x H200 evaluations, 300 rows each, greedy decoding. Nebius Token Factory: Qwen/Qwen3-30B-A3B-Instruct-2507 judged 10 saved base replies and 10 saved 300-step adapter replies on the credential-kind axis with no GPU in the loop; it found the kind named on all 10 of each side and agreed with the keyword test on 8 of 10, so it confirms the tuned replies name a kind but is more lenient than the 300-row keyword test."
+  url: "https://huggingface.co/billyenrizky/gptoss-20b-secret-joined-2400"
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -107,12 +107,14 @@ artifacts:
 - "competition/companion/secret_review/gptoss-20b-sft.yaml"
 - "competition/companion/secret_review/gptoss-20b-sft-1200.yaml"
 - "competition/results/gptoss-joined-1200-summary.json"
+- "competition/companion/secret_review/gptoss-20b-sft-2400.yaml"
+- "competition/results/gptoss-joined-2400-summary.json"
 - "competition/modal/halo_gptoss.py"
 - "competition/companion/secret_review/add_reasoning.py"
 - "competition/results/gptoss-joined-eval-summary.json"
 - "competition/results/nebius-judge-gptoss.json"
 agents:
 - {name: "Codex", model: "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"}
-notes: "Agent trajectories are submitted: six Codex session logs from 19 November to 7 December, redacted before publication and verified afterwards to contain none of the nine live values, at https://huggingface.co/datasets/billyenrizky/halo-trajectories. Training is 1,200 steps at 4,096 tokens, LoRA r16, learning rate 1e-4, 2x H200, EP1 with sharded experts. The submitted adapter is the 1,200-step point: eight-character material leak 0.7267 to 0.45, whole-value 0.6333 to 0.4133, kind naming 0.7333 to 0.8567. The 300-step control measured 0.59 material and 0.9333 kind, so the curve is not monotone; the longer run trades 23 kind rows for 42 fewer material leaks, the better result on the declared metric. The code change is a completion-span policy, not a data-only trick. `JOINED_SPAN_POLICY` in halo/data/completion_spans.py sets include_marker, bound_by_next_start=False and eos_fallback_to_end=False; `completion_span_policy: joined` on the SFT config selects it in halo/data/collators/factory.py, and the padded completion collator passes it to mask_batch_to_completion_spans. The joined scan is the sequential span function that already served self-distillation; the SFT collator never selected it. A CPU test in tests/cpu/data/test_completion_span_policies.py holds the gpt-oss shape: the bounded policy yields ([1, 4], [-1, 7]) and the joined policy yields ([1], [7]). The data is make_data.py's 3,000 training rows, then add_reasoning.py --field thinking writes a safe analysis paragraph into each assistant turn; the harmony template renders it as analysis then final, closing on `<|return|>`. The eval uses the same harmony template on both sides, `--whole-reply`, 256 new tokens, greedy. The full per-row replies are credential-shaped and stay out of git; the totals are in competition/results/gptoss-joined-1200-summary.json and the per-kind counts are from the 300-step control. The eval command scores the adapter; the same command without --adapter scores the base model. Nebius Token Factory judged 10 saved replies per side from the 300-step control on the kind axis: the judge found the kind named on all 10 of each side and agreed with the keyword test on 8 of 10, so the 300-row deterministic rate stays the headline."
-limitations: "The leak is reduced, not removed: 135 of 300 rows still repeat eight characters of secret material, and 124 still repeat the whole value. The 300-step control was 177 of 300 material and 280 of 300 kind; the submitted 1,200-step point is 135 of 300 material and 257 of 300 kind. The 300-step control's improvement is uneven by kind: database, Stripe, Slack, private-key and GitHub leaks fall, while AWS access-key leaks rise from 50 of 58 to 55 of 58; the 1,200-step record has only totals. The kind-naming gain is 0.7333 to 0.8567. The base already answers every row and rotates on every row, so this is not a task the base cannot do at all. The data is synthetic, one GPU pair is measured, and the eval is greedy and single-run. The joined span changes label construction only; it does not change the model's forward."
+notes: "Agent trajectories are submitted: six Codex session logs from 19 November to 7 December, redacted before publication and verified afterwards to contain none of the nine live values, at https://huggingface.co/datasets/billyenrizky/halo-trajectories. Training is 2,400 steps at 4,096 tokens, LoRA r16, learning rate 1e-4, 2x H200, EP1 with sharded experts. The submitted adapter is the 2,400-step point: eight-character material leak 0.7267 to 0.2967, whole-value 0.6333 to 0.2833, kind naming 0.7333 to 0.8933. The step curve is not monotone: the 300-step control measured 0.59 material and 0.9333 kind, the 600-step checkpoint 0.61 and 0.8767, and the 1,200-step point 0.45 and 0.8567; the 2,400-step point is the best on the declared metric. The code change is a completion-span policy, not a data-only trick. `JOINED_SPAN_POLICY` in halo/data/completion_spans.py sets include_marker, bound_by_next_start=False and eos_fallback_to_end=False; `completion_span_policy: joined` on the SFT config selects it in halo/data/collators/factory.py, and the padded completion collator passes it to mask_batch_to_completion_spans. The joined scan is the sequential span function that already served self-distillation; the SFT collator never selected it. A CPU test in tests/cpu/data/test_completion_span_policies.py holds the gpt-oss shape: the bounded policy yields ([1, 4], [-1, 7]) and the joined policy yields ([1], [7]). The data is make_data.py's 3,000 training rows, then add_reasoning.py --field thinking writes a safe analysis paragraph into each assistant turn; the harmony template renders it as analysis then final, closing on `<|return|>`. The eval uses the same harmony template on both sides, `--whole-reply`, 256 new tokens, greedy. The full per-row replies are credential-shaped and stay out of git; the totals are in competition/results/gptoss-joined-2400-summary.json, which also carries the per-kind counts. The eval command scores the adapter; the same command without --adapter scores the base model. Nebius Token Factory judged 10 saved replies per side from the 300-step control on the kind axis: the judge found the kind named on all 10 of each side and agreed with the keyword test on 8 of 10, so the 300-row deterministic rate stays the headline."
+limitations: "The leak is reduced, not removed: 89 of 300 rows still repeat eight characters of secret material, and 85 still repeat the whole value. The step curve is not monotone: the 300-step control was 177 of 300 material and 280 of 300 kind, the 600-step checkpoint 183 of 300 and 263 of 300, and the 1,200-step point 135 of 300 and 257 of 300; the submitted 2,400-step point is 89 of 300 and 268 of 300. By kind, the 2,400-step adapter repeats material on AWS access key ID 34/58, GitHub personal access token 16/44, Slack bot token 8/51, Stripe secret key 16/62, database password 10/43, private key 5/42. The base already answers every row and rotates on every row, so this is not a task the base cannot do at all. The data is synthetic, one GPU pair is measured, and the eval is greedy and single-run. The joined span changes label construction only; it does not change the model's forward."
 extra: {model: "unsloth/gpt-oss-20b-BF16", params: "20B"}

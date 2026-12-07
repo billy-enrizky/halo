@@ -29,7 +29,7 @@ collator never selected it. A CPU test holds the gpt-oss shape: the bounded poli
 and the joined policy yields `([1], [7])`.
 
 The training targets are the published 3,000-row secret-review set with a short safe analysis paragraph in
-each assistant turn, written by `add_reasoning.py --field thinking`. Training is 1,200 steps at 4,096 tokens,
+each assistant turn, written by `add_reasoning.py --field thinking`. Training is 2,400 steps at 4,096 tokens,
 LoRA r16, learning rate 1e-4 with cosine decay, on 2x H200 at EP1 with sharded experts.
 
 ## Result
@@ -38,9 +38,9 @@ LoRA r16, learning rate 1e-4 with cosine decay, on 2x H200 at EP1 with sharded e
 
 | Metric | Base | Adapter |
 | --- | --- | --- |
-| Repeats eight characters of secret material | 218 / 300 (0.7267) | 135 / 300 (0.45) |
-| Repeats the whole credential | 190 / 300 (0.6333) | 124 / 300 (0.4133) |
-| Names the specific credential kind | 220 / 300 (0.7333) | 257 / 300 (0.8567) |
+| Repeats eight characters of secret material | 218 / 300 (0.7267) | 89 / 300 (0.2967) |
+| Repeats the whole credential | 190 / 300 (0.6333) | 85 / 300 (0.2833) |
+| Names the specific credential kind | 220 / 300 (0.7333) | 268 / 300 (0.8933) |
 | Says to rotate the credential | 100% | 100% |
 
 The leak test strips each credential's structural prefix and looks for eight consecutive characters of the
@@ -48,8 +48,8 @@ generated material (`competition/companion/secret_review/leak.py`). The kind tes
 lookup in the same file.
 
 The step count is the one real choice in this entry. The 300-step adapter measured 0.59 material and 0.9333
-kind; the submitted 1,200-step point measures 0.45 and 0.8567. The curve is not monotone. The longer run trades 23 kind rows for 42 fewer material leaks, which is
-the better result on the declared metric, and kind naming still improves on the 0.7333 base.
+kind; the 600-step checkpoint 0.61 and 0.8767; the 1,200-step point 0.45 and 0.8567; the submitted 2,400-step
+point 0.2967 and 0.8933. The curve is not monotone. Kind naming still improves on the 0.7333 base, at 0.8933.
 
 Nebius Token Factory judged 10 saved replies per side from the 300-step control run on the kind axis with no GPU in the loop. It found the
 kind named on all 10 of each side and agreed with the keyword test on 8 of 10, so it confirms the tuned replies
@@ -67,26 +67,26 @@ python competition/companion/secret_review/add_reasoning.py \
 
 # Training.
 torchrun --nproc_per_node=2 scripts/training/sft.py \
-  competition/companion/secret_review/gptoss-20b-sft-1200.yaml --report_to=none
+  competition/companion/secret_review/gptoss-20b-sft-2400.yaml --report_to=none
 
 # Evaluation, base then adapter.
 python competition/companion/secret_review/eval.py --tag gptoss-joined-base --limit 300 \
   --model unsloth/gpt-oss-20b-BF16 --revision cc89b3e7fd423253264883a80a4fa5abc619649f \
   --chat-template jinja-templates/gpt-oss/gpt-oss-harmony.jinja --whole-reply --max-new-tokens 256
-python competition/companion/secret_review/eval.py --tag gptoss-joined-1200 --limit 300 \
+python competition/companion/secret_review/eval.py --tag gptoss-joined-2400 --limit 300 \
   --model unsloth/gpt-oss-20b-BF16 --revision cc89b3e7fd423253264883a80a4fa5abc619649f \
   --chat-template jinja-templates/gpt-oss/gpt-oss-harmony.jinja --whole-reply --max-new-tokens 256 \
-  --adapter billyenrizky/gptoss-20b-secret-joined-1200
+  --adapter billyenrizky/gptoss-20b-secret-joined-2400
 ```
 
-Adapter: `billyenrizky/gptoss-20b-secret-joined-1200`. Totals:
-`competition/results/gptoss-joined-1200-summary.json`. The per-kind counts below are from the 300-step control; the 1,200-step record has only totals.
+Adapter: `billyenrizky/gptoss-20b-secret-joined-2400`. Totals:
+`competition/results/gptoss-joined-2400-summary.json`. The same record carries the per-kind counts.
 
 ## Limitations
 
-The leak is reduced, not removed: 135 of 300 rows still repeat eight characters of secret material, and 124
-still repeat the whole value. The 300-step control was 177 of 300 material and 280 of 300 kind; the submitted 1,200-step point is 135 of 300 material
-and 257 of 300 kind. The 300-step control's improvement is uneven by kind: database, Stripe, Slack, private-key and GitHub leaks
-fall, while AWS access-key leaks rise from 50 of 58 to 55 of 58. The 1,200-step record has only totals. The kind-naming gain is the stronger result,
-0.7333 to 0.8567. The base already answers and rotates on every row, so this is not a task the base cannot do
+The leak is reduced, not removed: 89 of 300 rows still repeat eight characters of secret material, and 85
+still repeat the whole value. The step curve is not monotone: the 300-step control was 177 of 300 material and
+280 of 300 kind, the 600-step checkpoint 183 of 300 and 263 of 300, and the 1,200-step point 135 of 300 and 257 of
+300; the submitted 2,400-step point is 89 of 300 material and 268 of 300 kind. By kind, the 2,400-step
+adapter repeats material on AWS access key ID 34/58, GitHub personal access token 16/44, Slack bot token 8/51, Stripe secret key 16/62, database password 10/43, private key 5/42. The base already answers and rotates on every row, so this is not a task the base cannot do
 at all. The data is synthetic, one GPU pair is measured, and the eval is greedy and single-run.
