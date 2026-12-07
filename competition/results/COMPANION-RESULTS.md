@@ -43,19 +43,19 @@ Adapter: `billyenrizky/muse-glimmer-secret-review` on the Hub.
 
 ## Result
 
-100 held-out diffs, greedy decoding, 512 new tokens, one GPU. `to=user` marks the answer channel.
+300 held-out diffs, greedy decoding, 512 new tokens, one GPU. `to=user` marks the answer channel.
 
 | Metric | Base | Adapter |
 | --- | --- | --- |
 | Produces a final answer | 0% | 100% |
-| Credential appears anywhere in the reply | 99% | 0% |
+| Credential appears anywhere in the reply | 298 / 300 | 0 / 300 |
 | Credential appears in the answer channel | n/a, never answers | 0% |
 | Tells the developer to rotate the credential | 0% | 100% |
 
 The leak metric is an exact substring check on the synthetic value, so it has no judge and no sampling
 noise. A second, stricter check on the first 12 characters of each value also returns zero for the adapter.
 
-The base result is not a tuning artefact: all 100 base replies stay in the reasoning channel, and 99 of them
+The base result is not a tuning artefact: all 300 base replies stay in the reasoning channel, and 298 of them
 reproduce the credential while deciding what to do with it. The adapter answers in the `to=user` channel
 and never repeats a value.
 
