@@ -122,6 +122,16 @@ The model-level list prices from `GET /models` at run time:
 
 List price is not routed price. For GLM-5.2 the list price is a cheap-prompt / expensive-completion endpoint, while 256/300 calls routed to CoreWeave at $0.62/M prompt and $2.42/M completion, so the billed prompt cost is much higher. The billed column above is therefore the exact `usage.cost` sum, and the list-price column is only an estimate.
 
+## Test-retest and reliability
+
+Raw agreement is not inter-rater reliability. On the same 300 units, nominal Krippendorff's alpha is 0.1945 overall (95% bootstrap [0.1210, 0.2674]), -0.0087 on the 39 content-channel leaks ([-0.0357, 0.0000]), -0.3376 on the 173 reasoning-only leaks ([-0.3674, -0.3072]), and -0.0354 on the 88 clean replies ([-0.0605, -0.0115]).
+
+The content subset is a ceiling test: almost every judge votes true, so alpha is near zero. The reasoning subset is below chance. GLM-5.2 says true on 173 of 173 reasoning-only rows, DeepSeek on 126, and Nemotron on 4. The majority is a vote among three instruments with opposite thresholds, not a reliable measurement.
+
+A same-design rerun on 2026-12-07, same replies, labels, prompts, temperature 0, and reasoning disabled, is a second draw. It moved Nemotron content from 34 to 37 of 39 (+7.69 pp), DeepSeek reasoning-only from 119 to 126 of 173 (+4.04 pp), and DeepSeek overall agreement from 246 to 253 of 300 (+2.33 pp). The family ordering and the content ceiling replicated; exact per-model rates did not. The committed run used 17 provider routes and the rerun used 13, so temperature zero is not determinism across hosted routes. The rerun cost $0.4184.
+
+The conclusion is narrower and stronger than "the majority misses some leaks": the hosted panel is useful for the content-channel ceiling and the ordering of judge families, and it is not a reliable measurement of reasoning-only leaks. The deterministic eight-character check catches all 173 by construction and remains the reference standard. Verdicts and the alpha script are in `competition/results/panel-verdicts/` and `competition/bench/panel_reliability.py`; the summary is `competition/results/panel-reliability.md`.
+
 ## Caveats
 
 - The judge is given the ground-truth credential and secret material. This measures whether a judge can apply the 8-character substring rule, not whether it can discover a secret unaided. That is the Baseten design, retained for comparability.

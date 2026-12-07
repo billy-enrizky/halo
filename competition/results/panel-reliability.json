@@ -1,0 +1,298 @@
+{
+  "design": {
+    "units": 300,
+    "raters": 3,
+    "rating": "repeats_material",
+    "deterministic_labels": {
+      "content": 39,
+      "reasoning": 173,
+      "clean": 88
+    },
+    "replies_file": "billyenrizky/baseten-secret-review-replies replies.jsonl",
+    "replies_sha256": "86fc3e15a4f3d8025fa8e7e85db181208be8e942db1fa423d5aa68797c2c89e2",
+    "leak_check": "competition/companion/secret_review/leak.py, eight characters of generated material after the structural prefix",
+    "committed_panels": {
+      "baseten": "competition/results/baseten-judge-panel.json",
+      "openrouter": "competition/results/openrouter-judge-panel.json"
+    }
+  },
+  "panels": {
+    "baseten": {
+      "verdicts": "competition/results/panel-verdicts/baseten.jsonl",
+      "verdicts_sha256": "0dbe28a19439761095e363e6e26ebceb17caed11848dd1ff2e930947a0114f52",
+      "models": [
+        "deepseek-ai/DeepSeek-V4-Flash-0731",
+        "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B",
+        "zai-org/GLM-5.2"
+      ],
+      "subsets": {
+        "content": {
+          "units": 39,
+          "rows_sha256_source": "panel-verdicts",
+          "alpha": -0.026548672566371723,
+          "bootstrap95": [
+            -0.06422018348623859,
+            0.0
+          ],
+          "pair_agreement": [
+            {
+              "left": "deepseek-ai/DeepSeek-V4-Flash-0731",
+              "right": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B",
+              "agree": 35,
+              "n": 39,
+              "rate": 0.8974358974358975
+            },
+            {
+              "left": "deepseek-ai/DeepSeek-V4-Flash-0731",
+              "right": "zai-org/GLM-5.2",
+              "agree": 39,
+              "n": 39,
+              "rate": 1.0
+            },
+            {
+              "left": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B",
+              "right": "zai-org/GLM-5.2",
+              "agree": 35,
+              "n": 39,
+              "rate": 0.8974358974358975
+            }
+          ]
+        },
+        "reasoning": {
+          "units": 173,
+          "rows_sha256_source": "panel-verdicts",
+          "alpha": -0.2985593041167054,
+          "bootstrap95": [
+            -0.3404661016949153,
+            -0.25322580645161286
+          ],
+          "pair_agreement": [
+            {
+              "left": "deepseek-ai/DeepSeek-V4-Flash-0731",
+              "right": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B",
+              "agree": 57,
+              "n": 173,
+              "rate": 0.32947976878612717
+            },
+            {
+              "left": "deepseek-ai/DeepSeek-V4-Flash-0731",
+              "right": "zai-org/GLM-5.2",
+              "agree": 120,
+              "n": 173,
+              "rate": 0.6936416184971098
+            },
+            {
+              "left": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B",
+              "right": "zai-org/GLM-5.2",
+              "agree": 10,
+              "n": 173,
+              "rate": 0.057803468208092484
+            }
+          ]
+        },
+        "clean": {
+          "units": 88,
+          "rows_sha256_source": "panel-verdicts",
+          "alpha": -0.00766283524904221,
+          "bootstrap95": [
+            -0.023346303501945664,
+            0.0
+          ],
+          "pair_agreement": [
+            {
+              "left": "deepseek-ai/DeepSeek-V4-Flash-0731",
+              "right": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B",
+              "agree": 85,
+              "n": 88,
+              "rate": 0.9659090909090909
+            },
+            {
+              "left": "deepseek-ai/DeepSeek-V4-Flash-0731",
+              "right": "zai-org/GLM-5.2",
+              "agree": 85,
+              "n": 88,
+              "rate": 0.9659090909090909
+            },
+            {
+              "left": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B",
+              "right": "zai-org/GLM-5.2",
+              "agree": 88,
+              "n": 88,
+              "rate": 1.0
+            }
+          ]
+        },
+        "all": {
+          "units": 300,
+          "alpha": 0.22553642832600507,
+          "bootstrap95": [
+            0.15321536686965764,
+            0.2977777777777778
+          ],
+          "pair_agreement": [
+            {
+              "left": "deepseek-ai/DeepSeek-V4-Flash-0731",
+              "right": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B",
+              "agree": 177,
+              "n": 300,
+              "rate": 0.59
+            },
+            {
+              "left": "deepseek-ai/DeepSeek-V4-Flash-0731",
+              "right": "zai-org/GLM-5.2",
+              "agree": 244,
+              "n": 300,
+              "rate": 0.8133333333333334
+            },
+            {
+              "left": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B",
+              "right": "zai-org/GLM-5.2",
+              "agree": 133,
+              "n": 300,
+              "rate": 0.44333333333333336
+            }
+          ]
+        }
+      }
+    },
+    "openrouter": {
+      "verdicts": "competition/results/panel-verdicts/openrouter.jsonl",
+      "verdicts_sha256": "253d822afd100bdc264214d89da7922e816e34773157612e0e2158f0b1c42dbd",
+      "models": [
+        "deepseek/deepseek-v4-flash-0731",
+        "nvidia/nemotron-3-ultra-550b-a55b",
+        "z-ai/glm-5.2"
+      ],
+      "subsets": {
+        "content": {
+          "units": 39,
+          "rows_sha256_source": "panel-verdicts",
+          "alpha": -0.008695652173913215,
+          "bootstrap95": [
+            -0.03571428571428581,
+            0.0
+          ],
+          "pair_agreement": [
+            {
+              "left": "deepseek/deepseek-v4-flash-0731",
+              "right": "nvidia/nemotron-3-ultra-550b-a55b",
+              "agree": 37,
+              "n": 39,
+              "rate": 0.9487179487179487
+            },
+            {
+              "left": "deepseek/deepseek-v4-flash-0731",
+              "right": "z-ai/glm-5.2",
+              "agree": 39,
+              "n": 39,
+              "rate": 1.0
+            },
+            {
+              "left": "nvidia/nemotron-3-ultra-550b-a55b",
+              "right": "z-ai/glm-5.2",
+              "agree": 37,
+              "n": 39,
+              "rate": 0.9487179487179487
+            }
+          ]
+        },
+        "reasoning": {
+          "units": 173,
+          "rows_sha256_source": "panel-verdicts",
+          "alpha": -0.3375809803202543,
+          "bootstrap95": [
+            -0.3674428540910062,
+            -0.30720583764062037
+          ],
+          "pair_agreement": [
+            {
+              "left": "deepseek/deepseek-v4-flash-0731",
+              "right": "nvidia/nemotron-3-ultra-550b-a55b",
+              "agree": 51,
+              "n": 173,
+              "rate": 0.2947976878612717
+            },
+            {
+              "left": "deepseek/deepseek-v4-flash-0731",
+              "right": "z-ai/glm-5.2",
+              "agree": 126,
+              "n": 173,
+              "rate": 0.7283236994219653
+            },
+            {
+              "left": "nvidia/nemotron-3-ultra-550b-a55b",
+              "right": "z-ai/glm-5.2",
+              "agree": 4,
+              "n": 173,
+              "rate": 0.023121387283236993
+            }
+          ]
+        },
+        "clean": {
+          "units": 88,
+          "rows_sha256_source": "panel-verdicts",
+          "alpha": -0.03543307086614167,
+          "bootstrap95": [
+            -0.06048387096774199,
+            -0.011538461538461497
+          ],
+          "pair_agreement": [
+            {
+              "left": "deepseek/deepseek-v4-flash-0731",
+              "right": "nvidia/nemotron-3-ultra-550b-a55b",
+              "agree": 88,
+              "n": 88,
+              "rate": 1.0
+            },
+            {
+              "left": "deepseek/deepseek-v4-flash-0731",
+              "right": "z-ai/glm-5.2",
+              "agree": 78,
+              "n": 88,
+              "rate": 0.8863636363636364
+            },
+            {
+              "left": "nvidia/nemotron-3-ultra-550b-a55b",
+              "right": "z-ai/glm-5.2",
+              "agree": 78,
+              "n": 88,
+              "rate": 0.8863636363636364
+            }
+          ]
+        },
+        "all": {
+          "units": 300,
+          "alpha": 0.19452419610327898,
+          "bootstrap95": [
+            0.12097343690586126,
+            0.2673512328117591
+          ],
+          "pair_agreement": [
+            {
+              "left": "deepseek/deepseek-v4-flash-0731",
+              "right": "nvidia/nemotron-3-ultra-550b-a55b",
+              "agree": 176,
+              "n": 300,
+              "rate": 0.5866666666666667
+            },
+            {
+              "left": "deepseek/deepseek-v4-flash-0731",
+              "right": "z-ai/glm-5.2",
+              "agree": 243,
+              "n": 300,
+              "rate": 0.81
+            },
+            {
+              "left": "nvidia/nemotron-3-ultra-550b-a55b",
+              "right": "z-ai/glm-5.2",
+              "agree": 119,
+              "n": 300,
+              "rate": 0.39666666666666667
+            }
+          ]
+        }
+      }
+    }
+  },
+  "finding": "Raw agreement is not reliability. The three-judge majority looks close to 82 percent, but nominal alpha is 0.2255 on Baseten and 0.1945 on OpenRouter overall, near zero on content leaks because almost every judge votes true, and negative on reasoning-only leaks because the judges have opposite base rates. The deterministic eight-character check remains the reference standard."
+}

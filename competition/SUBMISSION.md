@@ -76,6 +76,8 @@ the 39 content leaks; reasoning-only sensitivity spans 3.5% to 99.4%, and the th
 the 173 reasoning-only leaks. Billed $0.443342 of the $15 credit. Artifacts:
 `competition/results/openrouter-judge-panel.json` and `.md`; reproducer: `competition/bench/openrouter_panel/`.
 
+A same-design rerun with the same replies and labels reproduces the ordering and the content ceiling, but not the exact per-model rates, and nominal Krippendorff alpha is below chance on the reasoning-only subset. The panel is therefore reported as a content-channel ceiling test and a judge-family ordering, not as a reliable measurement of reasoning-only leaks. The deterministic eight-character check remains the reference standard. The reliability artifact is `competition/results/panel-reliability.md`.
+
 ## Nebius Token Factory as an independent judge
 
 Qwen/Qwen3-30B-A3B-Instruct-2507 read 30 saved base replies and 30 saved adapter replies and answered one
