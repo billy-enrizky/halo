@@ -107,7 +107,7 @@ optimization:
   dataset: "HuggingFaceFW/fineweb-edu"
   subset: "sample-10BT"
   dataset_reason: "The official opt-meta reference config is absent from the participant package; FineWeb is the official optimization sample and is public."
-  post: "https://x.com/BillyEnriz55084/status/2129797149973975179"
+  post: "https://x.com/BillyEnriz55084/status/2129858688596980140"
                     # optimization, with a link to your writeup. Recommended for your final submission.
 
 # ------------------------------------------------------------------------------------------------------------
