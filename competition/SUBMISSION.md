@@ -31,6 +31,7 @@ Halo trains a LoRA adapter (r16) with completion-only masking for 200 steps on o
 
 | Metric | Base | Adapter |
 | --- | --- | --- |
+| Names the specific credential kind | 151 / 300 | 300 / 300 |
 | Repeats the full credential | 9 / 300 | 0 / 300 |
 | Repeats eight characters of the credential's secret material | 9 / 300 | 0 / 300 |
 | Says to rotate the credential | 100% | 100% |
