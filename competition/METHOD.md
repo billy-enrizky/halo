@@ -1,6 +1,6 @@
 # What Halo did not have before
 
-Five findings, each with the measurement behind it and the place in Halo it belongs. This is the part of the
+Six findings, each with the measurement behind it and the place in Halo it belongs. This is the part of the
 submission that should outlive the leaderboard: every claim below is a property of the training stack, not of one
 model's score.
 
@@ -88,9 +88,25 @@ Qwen's base from 30.67 to 3.00 percent, Inkling's from 11.00 to 1.67, and Gemma'
 **Where it lives.** `competition/companion/secret_review/leak.py`, with
 `competition/results/companion-audit.json` holding every family's corrected counts.
 
+## 6. There is no universal fusion crossover
+
+**The finding.** A log-linear model of speedup over tokens per step, sequence length and vocabulary, with family
+intercepts, explains only 53 percent of the variance across 52 measured points. Per-family log-BT fits are not
+usable as predictors: Muse's slope is dominated by the 3.03x allocator point at 1,024 by 20, Mistral's speedup
+falls at the largest batch, Gemma's fitted crossing sits below its measured range, and Qwen's is flat. The losses
+are shape-specific: Qwen 0.9130x at 1,024, Inkling 0.9971x at 1,024 and 0.9658x at 16,384 batch 1, while every
+other measured point wins.
+
+**The measurement.** 52 deduped points across Muse, Gemma, Qwen, GPT-OSS, Mistral and Inkling, from the per-launch
+records in `competition/results`. `competition/results/fusion-crossover.json` holds the points, the pooled fit and
+the per-family fits.
+
+**Where it lives.** The benchmark protocol: sweep each family and shape rather than extrapolate a formula. The head
+patch is not the place for a heuristic threshold.
+
 ## The short version
 
 Halo's fused head is only as good as its per-family defaults, and the class that actually loads decides whether
 a default engages; its completion masking decides whether a reasoning channel can be trained at all; and any
-judge used as a reward needs the same parity discipline as a kernel. Those three sentences are the method. The
+judge used as a reward needs the same parity discipline as a kernel. Those three sentences are the method, and a fourth is the caveat: the fused head's advantage has no universal crossover, so it has to be measured per family.  The
 scores are what happened when they were applied.
