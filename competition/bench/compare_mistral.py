@@ -1,10 +1,11 @@
 #!/usr/bin/env python
-"""Compare the base Halo tree with the Muse Glimmer fused-loss tree on one node.
+"""Compare the base Halo tree with the Mistral Small 4 fused-wrapper tree on one node.
 
-The participant package ships no ``opt-meta`` reference row. This harness materializes the base
-commit and the current commit from Git, copies the same Muse Glimmer config and FineWeb token slice
-into both trees, and runs paired eight-GPU launches. The base side sets ``use_liger_kernel=false`` so
-it measures the native softcapped head. The head side uses the config's Liger fused loss.
+The participant package ships no ``opt-mistral`` reference row. This harness materializes the base
+commit and the current commit from Git, copies the same Mistral Small 4 config and FineWeb token slice
+into both trees, and runs paired eight-GPU launches. The first launch of each side is a compile
+warm-up and is discarded when there are at least three, matching the reference kit. The head side
+scores the wrapper's hidden states through the fused head; the tower's own Liger kernels stay on.
 
 Run inside the Halo 1.3.0 Hopper image from the repository root:
 
@@ -123,13 +124,22 @@ def run_launch(
     return record
 
 
-def flatten(payload: dict) -> tuple[float, float] | None:
-    """Return the mean base and head step times when both sides produced timed steps."""
+def flatten(payload: dict, discard_first: bool = True) -> tuple[float, float] | None:
+    """Return the mean base and head step times when both sides produced timed steps.
+
+    The first launch of each side is a compile warm-up when there are at least three launches. The
+    reference kit discards its warm-ups, so the default does the same; ``--keep-warmup`` restores the
+    raw all-launch mean for inspection.
+    """
     # A launch can finish without a step metric when ``--steps`` is below the toolkit's reporting window.
     base_ok = [r for r in payload["results"] if r["side"] == "base" and r["step_time_seconds"] is not None]
     head_ok = [r for r in payload["results"] if r["side"] == "head" and r["step_time_seconds"] is not None]
     if not base_ok or not head_ok:
         return None
+    if discard_first and len(base_ok) >= 3:
+        base_ok = base_ok[1:]
+    if discard_first and len(head_ok) >= 3:
+        head_ok = head_ok[1:]
     base_time = sum(r["step_time_seconds"] for r in base_ok) / len(base_ok)
     head_time = sum(r["step_time_seconds"] for r in head_ok) / len(head_ok)
     return base_time, head_time
@@ -140,6 +150,7 @@ def main() -> int:
     parser.add_argument("--base", required=True, help="Halo base commit")
     parser.add_argument("--seq", type=int, default=8192, help="sequence length")
     parser.add_argument("--repeats", type=int, default=3, help="pairs of base and head launches")
+    parser.add_argument("--keep-warmup", action="store_true", help="include the first compile launch in the mean")
     parser.add_argument("--steps", type=int, default=4, help="optimizer steps per launch")
     parser.add_argument("--batch", type=int, default=1, help="per-device train batch")
     parser.add_argument("--attn", default="flash_attention_3", help="attention implementation")
@@ -216,7 +227,7 @@ def main() -> int:
                 out.parent.mkdir(parents=True, exist_ok=True)
                 out.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(payload, indent=2))  # noqa: T201 - manifest output
-    timed = flatten(payload)
+    timed = flatten(payload, discard_first=not args.keep_warmup)
     if timed:
         base_time, head_time = timed
         print(  # noqa: T201 - manifest output

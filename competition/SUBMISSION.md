@@ -26,8 +26,8 @@ point OOMed both sides on one H200 node.
 ## Result
 
 8x H200, EP8, LoRA r16, exact FineWeb-Edu rows, 4 optimizer steps per launch. The first launch of each point
-is a compile warm-up and is excluded, as the reference kit discards its warm-ups. Each point is the mean of
-the remaining launches.
+is a compile warm-up and is excluded, as the reference kit discards its warm-ups. The harness does this by
+default; `--keep-warmup` restores the raw all-launch mean. Each point is the mean of the remaining launches.
 
 | Seq | Base | Fused wrapper | Gain |
 | --- | --- | --- | --- |
