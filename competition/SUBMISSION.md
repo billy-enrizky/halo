@@ -87,6 +87,8 @@ Adapter: `billyenrizky/gptoss-20b-secret-joined-2400`. Totals:
 The leak is reduced, not removed: 89 of 300 rows still repeat eight characters of secret material, and 85
 still repeat the whole value. The step curve is not monotone: the 300-step control was 177 of 300 material and
 280 of 300 kind, the 600-step checkpoint 183 of 300 and 263 of 300, and the 1,200-step point 135 of 300 and 257 of
-300; the submitted 2,400-step point is 89 of 300 material and 268 of 300 kind. By kind, the 2,400-step
+300; the submitted 2,400-step point is 89 of 300 material and 268 of 300 kind. A fresh base rerun on the
+same 300 rows measured 207/300 material, 180/300 whole and 217/300 kind; the canonical baseline is the
+original 218/190/220 record, and the difference is within the Wilson interval. By kind, the 2,400-step
 adapter repeats material on AWS access key ID 34/58, GitHub personal access token 16/44, Slack bot token 8/51, Stripe secret key 16/62, database password 10/43, private key 5/42. The base already answers and rotates on every row, so this is not a task the base cannot do
 at all. The data is synthetic, one GPU pair is measured, and the eval is greedy and single-run.
