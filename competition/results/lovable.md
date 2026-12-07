@@ -3,8 +3,8 @@
 - Live app: https://secret-review-arena.lovable.app
 - Lovable project: https://lovable.dev/projects/8f846235-1d76-4edb-a6c2-62835b60bdc4
 - Workspace: Billy's Lovable, Pro plan, 100 monthly credits
-- Data bundle: https://billyenrizky-muse-glimmer-fused-head.static.hf.space/dashboard_data.json (72,537 bytes, CORS `*`)
-- Bundle source: the submitted `ft-gpt-oss` 1,200-step adapter pair, 300 held-out diffs, material 218/300 base and 135/300 tuned, kind 220/300 and 257/300. The 300-step control measured 177/300 material and 280/300 kind.
+- Data bundle: https://billyenrizky-muse-glimmer-fused-head.static.hf.space/dashboard_data.json (71,076 bytes, CORS `*`)
+- Bundle source: the submitted `ft-gpt-oss` 2,400-step adapter pair, 300 held-out diffs, material 218/300 base and 89/300 tuned, kind 220/300 and 268/300. The 300-step control measured 177/300 material and 280/300 kind; the 1,200-step point measured 135/300 and 257/300.
 
 ## What the app shows
 
@@ -12,13 +12,14 @@
 2. Diff arena: 24 held-out diffs, the base and tuned replies side by side, and the material, kind and rotation badges.
 3. Paste-a-reply linter: the same eight-character material test, kind terms and rotation test in the browser.
 4. Scorecard: the 13 submitted model-track entries; the opt-nemotron negative result stays in the Space and repo.
-5. Platforms: the six partner rows in the app (Modal, White Circle, Nebius, Baseten, OpenRouter and
-   Firecrawl); the writeup Space carries the seventh, Lovable itself.
+5. Platforms: the seven partner rows in the app (Modal, White Circle, Nebius, Baseten, OpenRouter,
+   Firecrawl and Lovable).
 6. Reproduce: the commands and links to the Space, the GitHub repo and the adapter.
 
-The bundle was refreshed on 2026-12-06: Gemma's geometric mean is corrected to 1.3580x, Qwen's to 1.0867x,
-and `opt-mistral` is updated to 1.0439x over nine defined ratios, with the five batch-1 ratios at 1.0532x;
-the 16,384x2 and 32,768 batch-1 bases OOM while the heads fit, and the 32,768x2 probe OOMs.
+The bundle was refreshed on 2026-12-07: Gemma's geometric mean is 1.3580x, Qwen's 1.0867x, and `opt-mistral`
+is 1.0451x over nine defined ratios, with the five batch-1 ratios at 1.0493x and a gradient-parity cosine of
+0.999956 on the same wrapper at 24B; the 16,384x2 and 32,768 batch-1 bases OOM while the heads fit, and the
+32,768x2 probe OOMs.
 
 ## Verification
 

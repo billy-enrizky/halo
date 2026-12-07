@@ -85,7 +85,7 @@ The app is live at **https://secret-review-arena.lovable.app**. It is a static s
 
 - a base-versus-tuned diff arena over 24 held-out diffs, with material, kind and rotation badges;
 - a paste-a-reply linter that runs the same eight-character material test and kind terms in the browser;
-- the 13-track scorecard, the six partner platforms and the reproduce commands.
+- the 13-track scorecard, the seven partner platforms and the reproduce commands.
 
 It was built and published on Lovable (Pro workspace, 100 credits) and checked at a 390px viewport with no body
 horizontal scroll. The build and publish are recorded in `competition/results/lovable.md`.
