@@ -29,8 +29,8 @@ import tarfile
 import time
 from pathlib import Path
 
-CONFIG = "examples/sft/muse/muse-glimmer-fineweb-lora.yaml"
-DATA = "competition/data/muse-fineweb-1048576"
+CONFIG = "examples/sft/mistral4/mistral4-fineweb-lora-ep8-hub.yaml"
+DATA = "competition/data/mistral-fineweb-1048576"
 
 
 def last_metric(text: str, name: str) -> float | None:
@@ -154,7 +154,7 @@ def main() -> int:
     parser.add_argument("--steps", type=int, default=4, help="optimizer steps per launch")
     parser.add_argument("--batch", type=int, default=1, help="per-device train batch")
     parser.add_argument("--attn", default="flash_attention_3", help="attention implementation")
-    parser.add_argument("--work-root", default="/tmp/halo-muse-compare", help="scratch directory")
+    parser.add_argument("--work-root", default="/tmp/halo-mistral-compare", help="scratch directory")
     parser.add_argument("--out", help="optional JSON result path, rewritten after every launch")
     parser.add_argument("--sides", default="both", choices=("both", "base", "head"), help="which sides to launch")
     parser.add_argument("--nproc", type=int, default=8, help="ranks per launch")

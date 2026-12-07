@@ -27,4 +27,4 @@ The nine defined ratios give 1.0439x and the five batch-1 ratios give 1.0532x. A
 
 ## Limit
 
-Two measured launches remain per side, and the noise margins are wide. The 1.0439x is nominal. Loss parity is measured on the public dequantized path; gradient parity is not.
+Two measured launches remain per side, and the noise margins are wide. The 1.0439x is nominal. Loss parity is measured on the local BF16 conversion; the public dequantized path and gradient parity are not measured.

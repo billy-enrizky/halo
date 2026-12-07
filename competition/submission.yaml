@@ -109,7 +109,6 @@ artifacts:
 - "halo/models/families/mistral3.py"
 - "halo/model_loading/model_preparation.py"
 - "competition/bench/compare_mistral.py"
-- "examples/sft/mistral4/mistral4-fineweb-lora-ep8.yaml"
 - "examples/sft/mistral4/mistral4-fineweb-lora-ep8-hub.yaml"
 - "competition/data/mistral-fineweb-1048576"
 - "competition/results/mistral-s1024-b1.json"

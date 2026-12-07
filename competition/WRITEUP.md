@@ -27,7 +27,7 @@ The five batch-1 ratios give 1.0532x. The largest-batch points add 1.008x at 1,0
 
 The 8,192 point shows why the warm-up matters. The raw base launches are 10.9575, 5.4425 and 5.655 s; the raw head launches are 5.3075, 5.1975 and 5.15 s. The harness's default now discards the first launch on each side, so a clean rerun prints the same 5.5488 and 5.1738 s as this table. `--keep-warmup` restores the raw all-launch mean for inspection.
 
-The loss moves less than 0.3 percent. There is no gradient-parity record on the public dequantized path, so this entry claims loss parity, not gradient parity.
+The loss moves less than 0.3 percent. There is no gradient-parity record on the public dequantized path, and the loss parity was measured on the local BF16 conversion, not the public dequantized path.
 
 ## Reproduce
 
@@ -43,7 +43,7 @@ The harness materializes both commits from Git, copies the same recipe and token
 
 ## Limits
 
-Two measured launches remain per side after the warm-up. The noise margins are wide, and the 1.0439x is nominal: the five batch-1 points range from 1.018x to 1.087x, and the 1,024 x8 point is 1.008x. One GPU type is measured. The 16,384 x2 and 32,768 batch-1 gains are memory wins, not time ratios. The public dequantized path has loss parity but no gradient parity record.
+Two measured launches remain per side after the warm-up. The noise margins are wide, and the 1.0439x is nominal: the five batch-1 points range from 1.018x to 1.087x, and the 1,024 x8 point is 1.008x. One GPU type is measured. The 16,384 x2 and 32,768 batch-1 gains are memory wins, not time ratios. The measured local BF16 path has loss parity; the public dequantized path has not been measured for parity.
 
 ## What Halo did not have before
 
