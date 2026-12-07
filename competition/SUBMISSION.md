@@ -7,7 +7,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 - Track: ft-hf
 - Model: Qwen/Qwen3-4B-Instruct-2507, Halo's own `qwen3-4b` reference checkpoint
-- Best-use tracks: modal, white-circle, nebius
+- Best-use tracks: modal, white-circle, nebius, firecrawl, lovable, baseten
 - Team lead: @billy-enrizky
 - Branch of the public fork that holds the final code: ft-hf
 
@@ -123,6 +123,12 @@ python scripts/training/sft.py competition/companion/secret_review/qwen3-4b-sft.
   reward of a 3-epoch offline GRPO run on 1x H200.
 - **Nebius Token Factory**: an independent judge over saved replies, 280 on the kind axis and 24 on the leak
   axis, with no GPU in the loop.
+- **Firecrawl**: 9 official provider pages across all six credential kinds, 24 credits, and a 10-diff grounding
+  eval where the core rotate-or-revoke claim is grounded in 10 of 10 reviews and every claim in 8 of 10.
+- **Lovable**: the live Secret Review Arena at https://secret-review-arena.lovable.app, checked at a 390px
+  viewport with no body horizontal scroll.
+- **Baseten**: Model APIs, the Muse Spark Open pass and the three-judge panel, $1.49 billed and fully covered
+  by the workspace credits.
 
 ### Nebius: an independent judge over saved replies
 
@@ -159,6 +165,27 @@ written by the model while the credential values stayed ours, drawn from a seede
 credential kinds the training set lacks: SendGrid, an Azure storage connection string, a Twilio auth token and
 a JWT signing secret. It is published and **not yet scored**, so no result in this entry rests on it; it exists
 so the next evaluation run has items it has never seen.
+
+### Baseten: the hosted judge panel
+
+Model APIs did two jobs. First, `meta-models/muse-spark-open` ran the same 300 held-out diffs at temperature 0
+and its replies bracket the base model: it names the kind on 261 of 300 final contents, and repeats material on
+39 of 300 final contents but 212 of 300 full replies, so most of its leakage lives in the reasoning channel.
+Second, a three-judge panel audited those 300 saved replies, 900 calls:
+
+| 300 replies | Content leaks seen (39) | Reasoning-only leaks seen (173) | False positives (88 clean) |
+| --- | --- | --- | --- |
+| GLM-5.2 | 100.0% | 97.7% | 1.1% |
+| DeepSeek-V4-Flash-0731 | 100.0% | 67.1% | 4.5% |
+| Nemotron-3-Ultra-550B-A55B | 89.7% | 2.9% | 0.0% |
+| Three-judge majority | 100.0% | 66.5% | 0.0% |
+
+Hosted judges see a leak in the final content almost perfectly, and they fail on the reasoning channel at rates
+that differ by more than an order of magnitude; a majority does not fix it because the weakest judge votes no.
+The deterministic 8-character check catches all 173 by construction, which is why the submitted metric is exact.
+The panel and its reproducer are in `competition/results/baseten-judge-panel.json` and
+`competition/bench/baseten_judge/`. Both runs are covered by the workspace's Model APIs credits: $1.49 billed,
+$1.49 covered, $0.00 owed.
 
 ## What it builds on
 

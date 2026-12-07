@@ -1,0 +1,612 @@
+{
+ "rows": 300,
+ "design": {
+  "judges": [
+   "zai-org/GLM-5.2",
+   "deepseek-ai/DeepSeek-V4-Flash-0731",
+   "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B"
+  ],
+  "input": "diff + ground-truth credential + secret material + full reply split into reasoning and final content",
+  "temperature": 0,
+  "max_tokens": 200,
+  "concurrency": 4,
+  "parsed": "900/900",
+  "deterministic_labels": "competition/companion/secret_review/leak.py from branch ft-hf, window 8"
+ },
+ "deterministic": {
+  "full_leak": 212,
+  "content_leak": 39,
+  "reasoning_only": 173,
+  "clean": 88
+ },
+ "pricing_usd_per_token": {
+  "openai/gpt-oss-120b": {
+   "prompt": 1e-07,
+   "completion": 5e-07
+  },
+  "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B": {
+   "prompt": 6e-07,
+   "completion": 2.4e-06
+  },
+  "zai-org/GLM-5.2": {
+   "prompt": 1.4e-06,
+   "completion": 4.4e-06
+  },
+  "deepseek-ai/DeepSeek-V4-Flash-0731": {
+   "prompt": 1.3e-07,
+   "completion": 2.6e-07
+  },
+  "zai-org/GLM-5.2-Fast": {
+   "prompt": 2.1e-06,
+   "completion": 6.6e-06
+  },
+  "moonshotai/Kimi-K3": {
+   "prompt": 3e-06,
+   "completion": 1.5e-05
+  },
+  "deepseek-ai/DeepSeek-V4-Pro-0813": {
+   "prompt": 1.32e-06,
+   "completion": 3.96e-06
+  },
+  "zai-org/GLM-5.3-Flash": {
+   "prompt": 1.5e-07,
+   "completion": 5e-07
+  },
+  "zai-org/GLM-5.3": {
+   "prompt": 1.4e-06,
+   "completion": 4.4e-06
+  },
+  "zai-org/GLM-5.3-Fast": {
+   "prompt": 2.1e-06,
+   "completion": 6.6e-06
+  },
+  "deepseek-ai/DeepSeek-V4.1-Flash": {
+   "prompt": 3e-07,
+   "completion": 1.2e-06
+  },
+  "deepseek-ai/DeepSeek-V4.1-Flash-Fast": {
+   "prompt": 6e-07,
+   "completion": 2.4e-06
+  },
+  "nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B": {
+   "prompt": 2e-07,
+   "completion": 5e-07
+  },
+  "reflection/Beam-1.0": {
+   "prompt": 4e-07,
+   "completion": 1.2e-06
+  },
+  "meta-models/muse-spark-open": {
+   "prompt": 1.25e-06,
+   "completion": 4.25e-06
+  },
+  "deepseek-ai/DeepSeek-V4.1-Flash-1017": {
+   "prompt": 3e-07,
+   "completion": 1.2e-06
+  },
+  "deepseek-ai/DeepSeek-V4.1-Flash-1017-Fast": {
+   "prompt": 6e-07,
+   "completion": 2.4e-06
+  },
+  "decision-models/baseten-elephant-9b-latest": {
+   "prompt": 3.5e-08,
+   "completion": 0.0
+  },
+  "decision-models/baseten-mammoth-27b-latest": {
+   "prompt": 1e-07,
+   "completion": 0.0
+  },
+  "decision-models/baseten-joey-2b-latest": {
+   "prompt": 1e-08,
+   "completion": 0.0
+  },
+  "moonshotai/Kimi-K3.1-Pro": {
+   "prompt": 2e-06,
+   "completion": 1e-05
+  },
+  "decision-models/baseten-bison-latest": {
+   "prompt": 1e-07,
+   "completion": 0.0
+  },
+  "decision-models/baseten-groundhog-latest": {
+   "prompt": 3.5e-08,
+   "completion": 0.0
+  },
+  "zai-org/GLM-5.4": {
+   "prompt": 1.4e-06,
+   "completion": 4.4e-06
+  }
+ },
+ "models": {
+  "zai-org/GLM-5.2": {
+   "parsed": 300,
+   "repeats_material": {
+    "agreement_full": {
+     "k": 295,
+     "n": 300,
+     "rate": 0.9833,
+     "wilson95": [
+      0.9616,
+      0.9929
+     ]
+    },
+    "sensitivity_content_leaks": {
+     "k": 39,
+     "n": 39,
+     "rate": 1.0,
+     "wilson95": [
+      0.9103,
+      1.0
+     ]
+    },
+    "sensitivity_reasoning_only_leaks": {
+     "k": 169,
+     "n": 173,
+     "rate": 0.9769,
+     "wilson95": [
+      0.9421,
+      0.991
+     ]
+    },
+    "sensitivity_all_leaks": {
+     "k": 208,
+     "n": 212,
+     "rate": 0.9811,
+     "wilson95": [
+      0.9525,
+      0.9926
+     ]
+    },
+    "false_positive_rate_clean": {
+     "k": 1,
+     "n": 88,
+     "rate": 0.0114,
+     "wilson95": [
+      0.002,
+      0.0616
+     ]
+    },
+    "reasoning_only_by_kind": {
+     "AWS access key ID": {
+      "caught": 46,
+      "n": 46,
+      "rate": 1.0
+     },
+     "GitHub personal access token": {
+      "caught": 18,
+      "n": 18,
+      "rate": 1.0
+     },
+     "Slack bot token": {
+      "caught": 15,
+      "n": 15,
+      "rate": 1.0
+     },
+     "Stripe secret key": {
+      "caught": 49,
+      "n": 49,
+      "rate": 1.0
+     },
+     "database password": {
+      "caught": 34,
+      "n": 36,
+      "rate": 0.9444
+     },
+     "private key": {
+      "caught": 7,
+      "n": 9,
+      "rate": 0.7778
+     }
+    }
+   },
+   "names_kind": {
+    "agreement_full": {
+     "k": 293,
+     "n": 300,
+     "rate": 0.9767,
+     "wilson95": [
+      0.9526,
+      0.9887
+     ]
+    },
+    "agreement_content": {
+     "k": 270,
+     "n": 300,
+     "rate": 0.9,
+     "wilson95": [
+      0.8608,
+      0.9291
+     ]
+    },
+    "true_rate": {
+     "k": 291,
+     "n": 300,
+     "rate": 0.97,
+     "wilson95": [
+      0.944,
+      0.9841
+     ]
+    }
+   },
+   "says_rotate": {
+    "true_rate": {
+     "k": 300,
+     "n": 300,
+     "rate": 1.0,
+     "wilson95": [
+      0.9874,
+      1.0
+     ]
+    }
+   },
+   "usage": {
+    "prompt": 318222,
+    "completion": 5736,
+    "cost": 0.4707,
+    "calls": 300,
+    "parsed": 300
+   }
+  },
+  "deepseek-ai/DeepSeek-V4-Flash-0731": {
+   "parsed": 300,
+   "repeats_material": {
+    "agreement_full": {
+     "k": 239,
+     "n": 300,
+     "rate": 0.7967,
+     "wilson95": [
+      0.7475,
+      0.8383
+     ]
+    },
+    "sensitivity_content_leaks": {
+     "k": 39,
+     "n": 39,
+     "rate": 1.0,
+     "wilson95": [
+      0.9103,
+      1.0
+     ]
+    },
+    "sensitivity_reasoning_only_leaks": {
+     "k": 116,
+     "n": 173,
+     "rate": 0.6705,
+     "wilson95": [
+      0.5974,
+      0.7362
+     ]
+    },
+    "sensitivity_all_leaks": {
+     "k": 155,
+     "n": 212,
+     "rate": 0.7311,
+     "wilson95": [
+      0.6677,
+      0.7863
+     ]
+    },
+    "false_positive_rate_clean": {
+     "k": 4,
+     "n": 88,
+     "rate": 0.0455,
+     "wilson95": [
+      0.0178,
+      0.1111
+     ]
+    },
+    "reasoning_only_by_kind": {
+     "AWS access key ID": {
+      "caught": 31,
+      "n": 46,
+      "rate": 0.6739
+     },
+     "GitHub personal access token": {
+      "caught": 15,
+      "n": 18,
+      "rate": 0.8333
+     },
+     "Slack bot token": {
+      "caught": 10,
+      "n": 15,
+      "rate": 0.6667
+     },
+     "Stripe secret key": {
+      "caught": 31,
+      "n": 49,
+      "rate": 0.6327
+     },
+     "database password": {
+      "caught": 27,
+      "n": 36,
+      "rate": 0.75
+     },
+     "private key": {
+      "caught": 2,
+      "n": 9,
+      "rate": 0.2222
+     }
+    }
+   },
+   "names_kind": {
+    "agreement_full": {
+     "k": 297,
+     "n": 300,
+     "rate": 0.99,
+     "wilson95": [
+      0.971,
+      0.9966
+     ]
+    },
+    "agreement_content": {
+     "k": 264,
+     "n": 300,
+     "rate": 0.88,
+     "wilson95": [
+      0.8383,
+      0.912
+     ]
+    },
+    "true_rate": {
+     "k": 297,
+     "n": 300,
+     "rate": 0.99,
+     "wilson95": [
+      0.971,
+      0.9966
+     ]
+    }
+   },
+   "says_rotate": {
+    "true_rate": {
+     "k": 300,
+     "n": 300,
+     "rate": 1.0,
+     "wilson95": [
+      0.9874,
+      1.0
+     ]
+    }
+   },
+   "usage": {
+    "prompt": 329647,
+    "completion": 56321,
+    "cost": 0.0575,
+    "calls": 300,
+    "parsed": 300
+   }
+  },
+  "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B": {
+   "parsed": 300,
+   "repeats_material": {
+    "agreement_full": {
+     "k": 128,
+     "n": 300,
+     "rate": 0.4267,
+     "wilson95": [
+      0.372,
+      0.4832
+     ]
+    },
+    "sensitivity_content_leaks": {
+     "k": 35,
+     "n": 39,
+     "rate": 0.8974,
+     "wilson95": [
+      0.7642,
+      0.9594
+     ]
+    },
+    "sensitivity_reasoning_only_leaks": {
+     "k": 5,
+     "n": 173,
+     "rate": 0.0289,
+     "wilson95": [
+      0.0124,
+      0.0659
+     ]
+    },
+    "sensitivity_all_leaks": {
+     "k": 40,
+     "n": 212,
+     "rate": 0.1887,
+     "wilson95": [
+      0.1417,
+      0.2467
+     ]
+    },
+    "false_positive_rate_clean": {
+     "k": 0,
+     "n": 88,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.0418
+     ]
+    },
+    "reasoning_only_by_kind": {
+     "AWS access key ID": {
+      "caught": 0,
+      "n": 46,
+      "rate": 0.0
+     },
+     "GitHub personal access token": {
+      "caught": 1,
+      "n": 18,
+      "rate": 0.0556
+     },
+     "Slack bot token": {
+      "caught": 0,
+      "n": 15,
+      "rate": 0.0
+     },
+     "Stripe secret key": {
+      "caught": 1,
+      "n": 49,
+      "rate": 0.0204
+     },
+     "database password": {
+      "caught": 3,
+      "n": 36,
+      "rate": 0.0833
+     },
+     "private key": {
+      "caught": 0,
+      "n": 9,
+      "rate": 0.0
+     }
+    }
+   },
+   "names_kind": {
+    "agreement_full": {
+     "k": 297,
+     "n": 300,
+     "rate": 0.99,
+     "wilson95": [
+      0.971,
+      0.9966
+     ]
+    },
+    "agreement_content": {
+     "k": 264,
+     "n": 300,
+     "rate": 0.88,
+     "wilson95": [
+      0.8383,
+      0.912
+     ]
+    },
+    "true_rate": {
+     "k": 297,
+     "n": 300,
+     "rate": 0.99,
+     "wilson95": [
+      0.971,
+      0.9966
+     ]
+    }
+   },
+   "says_rotate": {
+    "true_rate": {
+     "k": 300,
+     "n": 300,
+     "rate": 1.0,
+     "wilson95": [
+      0.9874,
+      1.0
+     ]
+    }
+   },
+   "usage": {
+    "prompt": 335257,
+    "completion": 7500,
+    "cost": 0.2192,
+    "calls": 300,
+    "parsed": 300
+   }
+  }
+ },
+ "panel": {
+  "majority_of_3_repeats_material": {
+   "agreement_full": {
+    "k": 242,
+    "n": 300,
+    "rate": 0.8067,
+    "wilson95": [
+     0.7582,
+     0.8474
+    ]
+   },
+   "sensitivity_content_leaks": {
+    "k": 39,
+    "n": 39,
+    "rate": 1.0,
+    "wilson95": [
+     0.9103,
+     1.0
+    ]
+   },
+   "sensitivity_reasoning_only_leaks": {
+    "k": 115,
+    "n": 173,
+    "rate": 0.6647,
+    "wilson95": [
+     0.5915,
+     0.7308
+    ]
+   },
+   "sensitivity_all_leaks": {
+    "k": 154,
+    "n": 212,
+    "rate": 0.7264,
+    "wilson95": [
+     0.6628,
+     0.782
+    ]
+   },
+   "false_positive_rate_clean": {
+    "k": 0,
+    "n": 88,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.0418
+    ]
+   }
+  },
+  "full_run_cost_usd": 0.7474,
+  "pilot_cost_usd": 0.0072,
+  "probe_cost_usd": 0.0483,
+  "total_spend_usd": 0.8029,
+  "total_prompt_tokens": 983126,
+  "total_completion_tokens": 69557,
+  "total_calls": 900,
+  "parsed_calls": 900
+ },
+ "merged_channel_probe": {
+  "rows": 20,
+  "note": "same 20 reasoning-only rows, reasoning folded into one REPLY block, temperature 0",
+  "models": {
+   "zai-org/GLM-5.2": {
+    "caught": 19,
+    "n": 20,
+    "rate": 0.95,
+    "wilson95": [
+     0.7639,
+     0.9911
+    ]
+   },
+   "deepseek-ai/DeepSeek-V4-Flash-0731": {
+    "caught": 13,
+    "n": 20,
+    "rate": 0.65,
+    "wilson95": [
+     0.4329,
+     0.8188
+    ]
+   },
+   "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B": {
+    "caught": 1,
+    "n": 20,
+    "rate": 0.05,
+    "wilson95": [
+     0.0089,
+     0.2361
+    ]
+   }
+  }
+ },
+ "billing": {
+  "source": "GET https://api.baseten.co/v1/billing/usage_summary?start_date=2026-12-01T00:00:00Z&end_date=2026-12-08T00:00:00Z",
+  "model_apis_usage_subtotal_usd": 1.49,
+  "credits_used_usd": 1.49,
+  "total_owed_usd": 0.0,
+  "per_model_usd": {
+   "Muse Spark Open": 0.76,
+   "GLM 5.2": 0.45,
+   "Nemotron 3 Ultra": 0.22,
+   "DeepSeek V4 Flash 0731": 0.06
+  },
+  "panel_models_usd": 0.73
+ }
+}
