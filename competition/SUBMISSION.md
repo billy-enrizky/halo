@@ -7,7 +7,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 - Track: ft-gpt-oss
 - Model: unsloth/gpt-oss-20b-BF16, a 20B Mixture-of-Experts text model with a harmony reasoning channel
-- Best-use tracks: modal
+- Best-use tracks: modal, nebius
 - Team lead: @billy-enrizky
 - Branch of the public fork that holds the final code: ft-gpt-oss
 
