@@ -48,8 +48,7 @@ generated material (`competition/companion/secret_review/leak.py`). The kind tes
 lookup in the same file.
 
 The step count is the one real choice in this entry. The 300-step adapter measured 0.59 material and 0.9333
-kind; the 600-step checkpoint measured 0.61 and 0.8767; the submitted 1,200-step point measures 0.45 and
-0.8567. The curve is not monotone. The longer run trades 23 kind rows for 42 fewer material leaks, which is
+kind; the submitted 1,200-step point measures 0.45 and 0.8567. The curve is not monotone. The longer run trades 23 kind rows for 42 fewer material leaks, which is
 the better result on the declared metric, and kind naming still improves on the 0.7333 base.
 
 Nebius Token Factory judged 10 saved replies per side from the 300-step control run on the kind axis with no GPU in the loop. It found the
@@ -80,15 +79,14 @@ python competition/companion/secret_review/eval.py --tag gptoss-joined-1200 --li
   --adapter billyenrizky/gptoss-20b-secret-joined-1200
 ```
 
-Adapter: `billyenrizky/gptoss-20b-secret-joined-1200`. Summary and per-kind counts:
-`competition/results/gptoss-joined-eval-summary.json`.
+Adapter: `billyenrizky/gptoss-20b-secret-joined-1200`. Totals:
+`competition/results/gptoss-joined-1200-summary.json`. The per-kind counts below are from the 300-step control; the 1,200-step record has only totals.
 
 ## Limitations
 
 The leak is reduced, not removed: 135 of 300 rows still repeat eight characters of secret material, and 124
-still repeat the whole value. The 300-step control was 177 of 300 material and 280 of 300 kind; the 600-step
-checkpoint was 183 of 300 material and 263 of 300 kind; the submitted 1,200-step point is 135 of 300 material
-and 257 of 300 kind. The improvement is uneven by kind: database, Stripe, Slack, private-key and GitHub leaks
-fall, while AWS access-key leaks rise from 50 of 58 to 55 of 58. The kind-naming gain is the stronger result,
+still repeat the whole value. The 300-step control was 177 of 300 material and 280 of 300 kind; the submitted 1,200-step point is 135 of 300 material
+and 257 of 300 kind. The 300-step control's improvement is uneven by kind: database, Stripe, Slack, private-key and GitHub leaks
+fall, while AWS access-key leaks rise from 50 of 58 to 55 of 58. The 1,200-step record has only totals. The kind-naming gain is the stronger result,
 0.7333 to 0.8567. The base already answers and rotates on every row, so this is not a task the base cannot do
 at all. The data is synthetic, one GPU pair is measured, and the eval is greedy and single-run.
