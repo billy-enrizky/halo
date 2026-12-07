@@ -1,0 +1,202 @@
+[
+  {
+    "purpose": "slack-auth-revoke",
+    "query": "site:docs.slack.dev auth.revoke method revoke access token",
+    "limit": 6,
+    "ran_at": "2026-12-07T05:07:35.723563+00:00",
+    "results": [
+      {
+        "title": "auth.revoke method - Slack Developer Docs",
+        "url": "https://docs.slack.dev/reference/methods/auth.revoke",
+        "description": "## Facts [​](https://docs.slack.dev/reference/methods/auth.revoke/#facts)\n```text\napp.client().authRevoke\n```\n\n## Usage info [​](https://docs.slack.dev/reference/methods/auth.revoke/#usage-info)\nThis method revokes an access token.\n\n## Response [​](https://docs.slack.dev/reference/methods/auth.revoke/#response)\n#### Typical success response\n```json\n{\n\n  \"ok\": true,\n\n  \"revoked\": true\n\n}\n```\n\n#### Typical error response\n```json\n{\n\n  \"ok\": false,\n\n  \"error\": \"invalid_auth\"\n\n}\n```\n\n## Errors [​](https://docs.slack.dev/reference/methods/auth.revoke/#errors)\nThe token used is not granted the specific workspace access required to complete this request."
+      },
+      {
+        "title": "Using token rotation | Slack Developer Docs",
+        "url": "https://docs.slack.dev/authentication/using-token-rotation",
+        "description": "## Exchange the long-lived access token [​](https://docs.slack.dev/authentication/using-token-rotation/#exchange)\nPlease don't try to revoke it yourself using the [`auth.revoke`](https://docs.slack.dev/reference/methods/auth.revoke) API method, or you'll end up making the user go through the whole OAuth installation process again ( _yikes!_).\n\n## Refresh a token [​](https://docs.slack.dev/authentication/using-token-rotation/#refresh)\n```text\nPOST /api/oauth.v2.access\n\nHOST slack.com\n\nContent-Type: application/x-www-form-urlencoded\n\nclient_id=60503450.61416\n\nclient_secret=8bc5fc53901afc11c\n\ngrant_type=refresh_token\n\nrefresh_token=xoxe-1-...\n```\n\n```text\n    \"id\": \"U1234\",\n\n    \"scope\": \"chat:write\",\n\n    \"access_token\": \"xoxe.xoxp-1-1234-...\",\n\n    \"expires_in\": 43200, // 12 hours\n\n    \"refresh_token\": \"xoxe-1-...\"\n\n    \"token_type\": \"user\"\n```\n\n```json\ncurl -X POST https://slack.com/api/oauth.v2.access \\\n\n  -d client_id=YOUR_CLIENT_ID \\\n\n  -d client_secret=YOUR_CLIENT_SECRET \\\n\n  -d grant_type=refresh_token \\\n\n  -d refresh_token=xoxe-1-Your-Refresh-Token\n```\n\nIf you need to immediately revoke an access token, you can call the [`auth.revoke`](https://docs.slack.dev/reference/methods/auth.revoke) API method.\n\n## Uninstalling apps [​](https://docs.slack.dev/authentication/using-token-rotation/#uninstall)\nThe [`auth.revoke`](https://docs.slack.dev/reference/methods/auth.revoke) API method is used to revoke a single token of an installation.\n\nFor apps _with_ token rotation, the `auth.revoke` API method will revoke a single token without changing the underlying installation."
+      },
+      {
+        "title": "Installing via OAuth authorization code flow | Slack Developer Docs",
+        "url": "https://docs.slack.dev/authentication/installing-with-oauth",
+        "description": "## Obtaining access tokens with OAuth [​](https://docs.slack.dev/authentication/installing-with-oauth/#obtaining)\n### 1. Request scopes [​](https://docs.slack.dev/authentication/installing-with-oauth/#asking)\n#### Optional scopes [​](https://docs.slack.dev/authentication/installing-with-oauth/#optional-scopes)\n```json\n\"oauth_config\": {\n\n    \"scopes\": {\n\n        \"bot\": [\\\n\\\n            \"commands\",\\\n\\\n            \"chat:write\",\\\n\\\n            \"chat:write.public\",\\\n\\\n            \"metadata.message:read\",\\\n\\\n            \"links:read\",\\\n\\\n            \"assistant:write\",\\\n\\\n            \"im:history\",\\\n\\\n            \"reactions:write\"\\\n\\\n        ],\n\n        \"bot_optional\": [\\\n\\\n            \"chat:write\"\\\n\\\n        ],\n\n        \"user\": [\\\n\\\n            \"channels:history\",\\\n\\\n            \"reactions:read\",\\\n\\\n            \"reactions:write\"\\\n\\\n        ],\n\n        \"user_optional\": [\\\n\\\n            \"reactions:write\"\\\n\\\n        ]\n\n    },\n\n    \"redirect_urls\": [\\\n\\\n        \"https://example.com/slack/auth\"\\\n\\\n    ],\n\n    \"token_management_enabled\": true\n\n},\n```\n\n## More about tokens [​](https://docs.slack.dev/authentication/installing-with-oauth/#tokens)\n### Revoking tokens [​](https://docs.slack.dev/authentication/installing-with-oauth/#revoking)\nAPI access tokens are revoked via the [`auth.revoke`](https://docs.slack.dev/reference/methods/auth.revoke) method."
+      },
+      {
+        "title": "slack auth revoke - Slack Developer Docs",
+        "url": "https://docs.slack.dev/tools/slack-cli/reference/commands/slack_auth_revoke",
+        "description": "Revoke an authentication token. Revoke an authentication token … set the access token associated with a team"
+      },
+      {
+        "title": "Tokens - Slack Developer Docs",
+        "url": "https://docs.slack.dev/authentication/tokens",
+        "description": "Revoking a legacy bot token with auth.revoke does not uninstall the bot user. A new token may be obtained via OAuth or, for internal integrations, your app ..."
+      },
+      {
+        "title": "Legacy custom integrations: tokens | Slack Developer Docs",
+        "url": "https://docs.slack.dev/legacy/legacy-custom-integrations/legacy-custom-integrations-tokens",
+        "description": "## Revoking legacy tokens [​](https://docs.slack.dev/legacy/legacy-custom-integrations/legacy-custom-integrations-tokens/#revoke)\nProgrammatically revoke your tester tokens by using them with the [`auth.revoke`](https://docs.slack.dev/reference/methods/auth.revoke) method."
+      }
+    ],
+    "credits_used": 2,
+    "ok": true
+  },
+  {
+    "purpose": "slack-token-rotation",
+    "query": "site:docs.slack.dev using token rotation refresh token",
+    "limit": 6,
+    "ran_at": "2026-12-07T05:07:40.873593+00:00",
+    "results": [
+      {
+        "title": "Using token rotation | Slack Developer Docs",
+        "url": "https://docs.slack.dev/authentication/using-token-rotation",
+        "description": "## Overview [​](https://docs.slack.dev/authentication/using-token-rotation/#overview)\nAn OAuth flow with token rotation involves exchanging one expiring access token for a new one, using an additional token: the refresh token. The refresh token is then revoked, and a new refresh token is used to exchange the new expiring access token when it expires.\n\nThe [access token types](https://docs.slack.dev/authentication/tokens) that may be refreshed are granular [bot](https://docs.slack.dev/authentication/tokens#bot), [user](https://docs.slack.dev/authentication/tokens#user), or [app-level](https://docs.slack.dev/authentication/tokens#app-level-rotation) tokens.\n\n## Turn on token rotation [​](https://docs.slack.dev/authentication/using-token-rotation/#turn)\nYou'll want to be sure you're prepared to refresh any newly issued or migrated tokens within 12 hours.\n\n## Refresh a token [​](https://docs.slack.dev/authentication/using-token-rotation/#refresh)\n```text\nPOST /api/oauth.v2.access\n\nHOST slack.com\n\nContent-Type: application/x-www-form-urlencoded\n\nclient_id=60503450.61416\n\nclient_secret=8bc5fc53901afc11c\n\ngrant_type=refresh_token\n\nrefresh_token=xoxe-1-...\n```\n\n![](https://docs.slack.dev/img/devhub-icons/copy.svg)\n\nNote that `client_id` and `client_secret` are still required for this call as well.\n\nExpect a response that contains the following new fields:\n\n```text\n    ...\n\n    \"expires_in\": 43200, // 12 hours\n\n    \"refresh_token\": \"xoxe-1-...\",\n\n    ...\n```\n\n![](https://docs.slack.dev/img/devhub-icons/copy.svg)\n\nYou can receive refresh tokens for both user tokens and bot tokens in the same `oauth.v2.access` API method response (only applies to the initial `oauth.v2.access` API method response before token rotation is enabled).\n\nIf you make use of a [user token](https://docs.slack.dev/authentication/tokens#user), expect those two new fields along with your access token in the response:\n\n```text\n    \"id\": \"U1234\",\n\n    \"scope\": \"chat:write\",\n\n    \"access_token\": \"xoxe.xoxp-1-1234-...\",\n\n    \"expires_in\": 43200, // 12 hours\n\n    \"refresh_token\": \"xoxe-1-...\"\n\n    \"token_type\": \"user\"\n```\n\n```json\n{\n\n  \"ok\": true,\n\n  \"access_token\": \"xoxe.xapp-1-...\",\n\n  \"token_type\": \"app_level\",\n\n  \"expires_in\": 43200,\n\n  \"refresh_token\": \"xoxe-1-...\",\n\n  \"scope\": \"connections:write,authorizations:read\",\n\n  \"app_id\": \"A0123456789\"\n\n}\n```\n\n![](https://docs.slack.dev/img/devhub-icons/copy.svg)\n\nPersist the `refresh_token` from every response. Use the new `refresh_token` when you need to refresh the tokens. Schedule a task to refresh your access token before the `expires_in` time. If you don't refresh your access token in time, you'll receive an error when you make an API call with the expired access token.\n\nStore the refresh token as you would an access token, in a database or secure datastore (not in code). Refresh tokens are designed to be used once. After calling the `oauth.v2.access` API method, the refresh token you used is revoked after a short grace period.\n\n2 active token limit\n\nIf you refresh your credentials repeatedly before expiration (e.g., by calling the `oauth.v2.access` API method multiple times for the same token within a 12 hour period), we will enforce a limit of 2 active tokens.\n\nOnce you've successfully refreshed an access token, congratulations!"
+      },
+      {
+        "title": "Token rotation - Slack Developer Docs",
+        "url": "https://docs.slack.dev/tools/bolt-python/concepts/token-rotation",
+        "description": "A refresh token acts as a long-lived way to refresh your access tokens. Bolt for Python supports and will handle token rotation automatically so long as the ..."
+      },
+      {
+        "title": "tooling.tokens.rotate method - Slack Developer Docs",
+        "url": "https://docs.slack.dev/reference/methods/tooling.tokens.rotate",
+        "description": "## Arguments [​](https://docs.slack.dev/reference/methods/tooling.tokens.rotate/#arguments)\n### Required arguments\n**`refresh_token`**`string`Required\n\nThe `xoxe` refresh token that was issued along with the old app configuration token.\n\n## Rotating configuration tokens [​](https://docs.slack.dev/reference/methods/tooling.tokens.rotate/#rotating)\nIn order to continually rotate your config tokens, you are also provided with a **refresh token**.\n\nIn order to refresh config tokens, make a call to [`tooling.tokens.rotate`](https://docs.slack.dev/reference/methods/tooling.tokens.rotate), using the refresh token in the `refresh_token` argument.\n\n```json\n{\n\n\t\"ok\": true,\n\n\t\"token\": \"xoxe.xoxp-...\",\n\n\t\"refresh_token\": \"xoxe-...\",\n\n\t\"team_id\": \"...\",\n\n\t\"user_id\": \"...\",\n\n\t\"iat\": 1633095660,\n\n\t\"exp\": 1633138860\n\n}\n```\n\nThe `refresh_token` field contains a _new_ refresh token.\n\n## Response [​](https://docs.slack.dev/reference/methods/tooling.tokens.rotate/#response)\n#### Typical success response\n```json\n{\n\n  \"ok\": true,\n\n  \"token\": \"xoxe.xoxp-...\",\n\n  \"refresh_token\": \"xoxe-...\",\n\n  \"team_id\": \"...\",\n\n  \"user_id\": \"...\",\n\n  \"iat\": 1633095660,\n\n  \"exp\": 1633138860\n\n}\n```\n\n#### Typical error response if incorrect refresh token used\n```json\n{\n\n  \"ok\": false,\n\n  \"error\": \"invalid_refresh_token\"\n\n}\n```\n\n## Errors [​](https://docs.slack.dev/reference/methods/tooling.tokens.rotate/#errors)\nThe given refresh token is invalid."
+      },
+      {
+        "title": "Tokens - Slack Developer Docs",
+        "url": "https://docs.slack.dev/authentication/tokens",
+        "description": "## User tokens [​](https://docs.slack.dev/authentication/tokens/#user)\n### Rotating a short token secret for a longer secret [​](https://docs.slack.dev/authentication/tokens/#short-token-rotation)\n```text\n// Slack tokens created before August 2016\n\nxoxp-111-222-333-d6bc76\n\nxoxp-111-222-333-d6bc768412\n\n// A Slack token with a long secret\n\nxoxp-111-222-333-d6bc768406e5c2e6958cfc399b438004\n```\n\n## App-level tokens [​](https://docs.slack.dev/authentication/tokens/#app-level)\n### Rotating app-level tokens [​](https://docs.slack.dev/authentication/tokens/#app-level-rotation)\nOnce enabled, each new app-level token your app creates is short-lived, and comes with a refresh token that follows the same [token rotation model](https://docs.slack.dev/authentication/using-token-rotation/) as bot and user tokens.\n\nA token can have up to two live access tokens at once, so you can refresh ahead of expiry without interrupting an open connection. Each refresh returns a new access token and a new refresh token.\n\nCopy both the access and refresh token values when you create the rotating app-level token."
+      },
+      {
+        "title": "Workspace token rotation - Slack Developer Docs",
+        "url": "https://docs.slack.dev/changelog/2018/08/01/workspace-token-rotation",
+        "description": "We're releasing a OAuth 2.0-based token expiration and rotation system that will make workspace tokens short-lived while providing your app a secure means to refresh tokens as needed.\n\n## How do I prepare? [​](https://docs.slack.dev/changelog/2018/08/01/workspace-token-rotation/#how)\nToken rotation is supported by `node-slack-sdk` today: refer to its [refresh token docs](http://docs.slack.dev/tools/node-slack-sdk/web-api#using-refresh-tokens) to learn how."
+      },
+      {
+        "title": "oauth.v2.exchange method - Slack Developer Docs",
+        "url": "https://docs.slack.dev/reference/methods/oauth.v2.exchange",
+        "description": "## Arguments [​](https://docs.slack.dev/reference/methods/oauth.v2.exchange/#arguments)\n### Required arguments\nThe legacy xoxb or xoxp token being migrated to use token rotation."
+      }
+    ],
+    "credits_used": 2,
+    "ok": true
+  },
+  {
+    "purpose": "private-key-rotation",
+    "query": "site:cloud.google.com rotate SSH keys remove SSH keys official",
+    "limit": 6,
+    "ran_at": "2026-12-07T05:07:46.446158+00:00",
+    "results": [
+      {
+        "title": "Restrict SSH keys from VMs | Compute Engine",
+        "url": "https://docs.cloud.google.com/compute/docs/connect/restrict-ssh-keys",
+        "description": "# Restrict SSH keys from VMs    Stay organized with collections      Save and categorize content based on your preferences.\n## Remove SSH keys\n### Remove SSH keys from VMs that use OS Login\n```\ngcloud compute os-login ssh-keys remove --key=KEY\n```\n\n### Remove SSH keys from VMs that use metadata-based keys\n#### Remove a public key from project metadata\n```\ngcloud compute project-info describe\n```\n\n```\n...\nmetadata:\n     ...\n  - key: ssh-keys\n    value: |-\n      cloudysanfrancisco:ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDAu5kKQCPF\n      baklavainthebalkans:ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDQDx3FNVC8 google-ssh {\"userName\":\"baklavainthebalkans\",\"expireOn\":\"2021-06-14T16:59:03+0000\"}\n...\n```\n\n```\ngcloud compute project-info add-metadata --metadata-from-file=ssh-keys=KEY_FILE\n```\n\n#### Remove a public SSH key from instance metadata\n```\n...\nmetadata:\n...\n- key: ssh-keys\nvalue: |-\ncloudysanfrancisco:ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDAu5kKQCPF\nbaklavainthebalkans:ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDQDx3FNVC8 google-ssh {\"userName\":\"baklavainthebalkans\",\"expireOn\":\"2021-06-14T16:59:03+0000\"}\n...\n```"
+      },
+      {
+        "title": "Add SSH keys to VMs | Compute Engine",
+        "url": "https://docs.cloud.google.com/compute/docs/connect/add-ssh-keys",
+        "description": "# Add SSH keys to VMs    Stay organized with collections      Save and categorize content based on your preferences.\n## Add keys to VMs that use OS Login\n```\ngcloud compute os-login ssh-keys add \\\n      --key-file=KEY_FILE_PATH \\\n      --project=PROJECT \\\n      --ttl=EXPIRE_TIME\n```\n\n## Add SSH keys to VMs that use metadata-based SSH keys\n### Add SSH keys to instance metadata\n#### Add SSH keys to instance metadata after VM creation\n```\n\n\nReplace the following:\n\n- `PROJECT_ID`: your project ID\n- `EXISTING_SSH_KEYS`: the value of the `ssh-keys`\n  key from the response of the `instances.get` request\n- `FINGERPRINT`: the `fingerprint`\n  from the response of the `projects.get` request\n- `NEW_SSH_KEY`: the new SSH key, in one of the\n  following formats:\n\n\n  - Format for a key without an expiration time:\n\n\n\n\n\n\n\n\n\n    ```\n    USERNAME:KEY_VALUE\n    ```\n\n  - Format for a key with an expiration time:\n\n\n\n\n\n\n\n\n\n    ```\n    USERNAME:KEY_VALUE google-ssh {\"userName\":\"USERNAME\",\"expireOn\":\"EXPIRE_TIME\"}\n    ```\n\n\nReplace the following:\n\n  - `KEY_VALUE`: the public SSH key value\n  - `USERNAME`: your username. For example,\n     `cloudysanfrancisco`, or `cloudysanfrancisco_gmail_com`.\n\n    For Linux VMs, the `USERNAME` can't be `root`, unless you\n     configure your VM to allow root login. For more information, see\n     [Connecting to instances as the root user](https://docs.cloud.google.com/compute/docs/connect/root-ssh).\n\n    For Windows VMs that use Active Directory (AD), the username must be prepended with the AD\n     domain, in the format of `DOMAIN\\`. For example, the user\n     `cloudysanfrancisco` within the `ad.example.com` AD has a\n     `USERNAME` of `example\\cloudysanfrancisco`.\n\n  - `EXPIRE_TIME`: the time the key expires, in\n     [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html)\n     format. For example: `2021-12-04T20:12:00+0000`\n\n## What's next?\n\n- Learn how to [connect to VMs](https://docs.cloud.google.com/compute/docs/connect/standard-ssh).\n- Learn how to [manage access to VMs](https://docs.cloud.google.com/compute/docs/instances/access-overview).\n- Learn how to [transfer files to VMs](https://docs.cloud.google.com/compute/docs/instances/transfer-files).\n- Learn how [SSH connections to Linux VMs](https://docs.cloud.google.com/compute/docs/instances/ssh)\nwork on Compute Engine.\n\nWas this helpful?\n\n\n\nSend feedback\n\n\n\nExcept as otherwise noted, the content of this page is licensed under the [Creative Commons Attribution 4.0 License](https://creativecommons.org/licenses/by/4.0/), and code samples are licensed under the [Apache 2.0 License](https://www.apache.org/licenses/LICENSE-2.0). For details, see the [Google Developers Site Policies](https://developers.google.com/site-policies). Java is a registered trademark of Oracle and/or its affiliates.\n\nLast updated 2026-12-05 UTC.\n\n\nNeed to tell us more?\n\n\n\n\n\n\n\\[\\[\\[\"Easy to understand\",\"easyToUnderstand\",\"thumb-up\"\\],\\[\"Solved my problem\",\"solvedMyProblem\",\"thumb-up\"\\],\\[\"Other\",\"otherUp\",\"thumb-up\"\\]\\],\\[\\[\"Hard to understand\",\"hardToUnderstand\",\"thumb-down\"\\],\\[\"Incorrect information or sample code\",\"incorrectInformationOrSampleCode\",\"thumb-down\"\\],\\[\"Missing the information/samples I need\",\"missingTheInformationSamplesINeed\",\"thumb-down\"\\],\\[\"Other\",\"otherDown\",\"thumb-down\"\\]\\],\\[\"Last updated 2026-12-05 UTC.\"\\],\\[\\],\\[\\]\\]\n```"
+      },
+      {
+        "title": "Create SSH keys | Compute Engine",
+        "url": "https://docs.cloud.google.com/compute/docs/connect/create-ssh-keys",
+        "description": "This document describes how to create an SSH key pair for Compute Engine virtual machine (VM) instances to securely connect to your Compute ..."
+      },
+      {
+        "title": "Best practices for protecting SSH credentials | Compute Engine",
+        "url": "https://docs.cloud.google.com/compute/docs/connect/ssh-best-practices/credentials",
+        "description": "# Best practices for protecting SSH credentials    Stay organized with collections      Save and categorize content based on your preferences.\n## Use ephemeral SSH keys for machine users\n```\n# Generate RSA key pair without passphrase\nssh-keygen -t rsa -f ephemeral_key -q -N \"\" -V 30m\n\n# Publish key to the service account's OS Login profile, with 30 min expiry\ngcloud compute os-login ssh-keys add --key-file ephemeral_key.pub --ttl 30m\n\n# Look up the service account's UNIX username\nUSERNAME=$(gcloud compute os-login describe-profile --format \"value(posixAccounts[0].username)\")\n\n# Authenticate using the service account's UNIX user and public key\nssh $USERNAME@VM whoami\n\n# Remove key\ngcloud compute os-login ssh-keys remove --key-file ephemeral_key.pub\n```"
+      },
+      {
+        "title": "Enable security keys with OS Login | Compute Engine",
+        "url": "https://docs.cloud.google.com/compute/docs/oslogin/security-keys",
+        "description": "# Enable security keys with OS Login    Stay organized with collections      Save and categorize content based on your preferences.\n## Limitations\n```\nssh -Q key | grep ^sk-\n```\n\n## Connect to a VM using a security key\n```\ngcloud beta compute ssh VM_NAME\n```\n\n```\nimport argparse\nimport os\nimport subprocess\nfrom typing import Optional\n\nimport googleapiclient.discovery\n\n\ndef write_ssh_key_files(security_keys: list[dict], directory: str) -> list[str]:\n       \"\"\"\n       Store the SSH key files.\n\n       Saves the SSH keys into files inside specified directory. Using the naming\n       template of `google_sk_{i}`.\n\n       Args:\n           security_keys: list of dictionaries representing security keys retrieved\n               from the OSLogin API.\n           directory: path to directory in which the security keys will be stored.\n\n       Returns:\n           List of paths to the saved keys.\n       \"\"\"\n       key_files = []\n       for index, key in enumerate(security_keys):\n           key_file = os.path.join(directory, f\"google_sk_{index}\")\n           with open(key_file, \"w\") as f:\n               f.write(key.get(\"privateKey\"))\n               os.chmod(key_file, 0o600)\n               key_files.append(key_file)\n       return key_files\n\n\ndef ssh_command(key_files: list[str], username: str, ip_address: str) -> list[str]:\n       \"\"\"\n       Construct the SSH command for a given IP address and key files.\n\n       Args:\n           key_files: SSH keys to be used for authentication.\n           username: username used to authenticate.\n           ip_address: the IP address or hostname of the remote system.\n\n       Returns:\n           SSH command as a list of strings.\n       \"\"\"\n       command = [\"ssh\"]\n       for key_file in key_files:\n           command.extend([\"-i\", key_file])\n       command.append(f\"{username}@{ip_address}\")\n       return command\n\n\ndef main(\n       user_key: str, ip_address: str, dryrun: bool, directory: Optional[str] = None\n) -> None:\n       \"\"\"\n       Configure SSH key files and print SSH command.\n\n       Args:\n           user_key: name of the user you want to authenticate as. Usually an email address.\n           ip_address: the IP address of the machine you want to connect to.\n           dryrun: bool flag to do dry run, without connecting to the remote machine.\n           directory: the directory to store SSH private keys.\n       \"\"\"\n       directory = directory or os.path.join(os.path.expanduser(\"~\"), \".ssh\")\n\n       # Create the OS Login API object.\n       oslogin = googleapiclient.discovery.build(\"oslogin\", \"v1beta\")\n\n       # Retrieve security keys and OS Login username from a user's Google account.\n       profile = (\n           oslogin.users()\n           .getLoginProfile(name=f\"users/{user_key}\", view=\"SECURITY_KEY\")\n           .execute()\n       )\n\n       if \"posixAccounts\" not in profile:\n           print(\"You don't have a POSIX account configured.\")\n           print(\"Please make sure that you have enabled OS Login for your VM.\")\n           return\n\n       username = profile.get(\"posixAccounts\")[0].get(\"username\")\n\n       # Write the SSH private key files.\n       security_keys = profile.get(\"securityKeys\")\n\n       if security_keys is None:\n           print(\n               \"The account you are using to authenticate does not have any security keys assigned to it.\"\n           )\n           print(\n               \"Please check your Application Default Credentials \"\n               \"(https://cloud.google.com/docs/authentication/application-default-credentials).\"\n           )\n           print(\n               \"More info about using security keys: https://cloud.google.com/compute/docs/oslogin/security-keys\"\n           )\n           return\n\n       key_files = write_ssh_key_files(security_keys, directory)\n\n       # Compose the SSH command.\n       command = ssh_command(key_files, username, ip_address)\n\n       if dryrun:\n           # Print the SSH command.\n           print(\" \".join(command))\n       else:\n           # Connect to the IP address over SSH.\n           subprocess.call(command)\n\n\nif __name__ == \"__main__\":\n       parser = argparse.ArgumentParser(\n           description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter\n       )\n       parser.add_argument(\"--user_key\", help=\"Your primary email address.\")\n       parser.add_argument(\n           \"--ip_address\", help=\"The external IP address of the VM you want to connect to.\"\n       )\n       parser.add_argument(\"--directory\", help=\"The directory to store SSH private keys.\")\n       parser.add_argument(\n           \"--dryrun\",\n           dest=\"dryrun\",\n           default=False,\n           action=\"store_true\",\n           help=\"Turn off dryrun mode to execute the SSH command\",\n       )\n       args = parser.parse_args()\n\n       main(args.user_key, args.ip_address, args.dryrun, args.directory)\n```"
+      },
+      {
+        "title": "Service account key rotation | Identity and Access Management (IAM)",
+        "url": "https://docs.cloud.google.com/iam/docs/key-rotation",
+        "description": "Key rotation is the process of replacing your existing keys with new keys and then invalidating the replaced keys. Disable the replaced keys. Delete the ..."
+      }
+    ],
+    "credits_used": 2,
+    "ok": true
+  },
+  {
+    "purpose": "private-key-aws",
+    "query": "site:docs.aws.amazon.com rotate SSH key pair EC2 official",
+    "limit": 6,
+    "ran_at": "2026-12-07T05:07:52.233359+00:00",
+    "results": [
+      {
+        "title": "Rotate SSH keys - AWS Transfer Family",
+        "url": "https://docs.aws.amazon.com/transfer/latest/userguide/keyrotation.html",
+        "description": "Under Users, select the check box of the user whose SSH public key that you want to rotate, then choose Actions, and then choose Add key to see the Add key page ..."
+      },
+      {
+        "title": "Amazon EC2 key pairs and Amazon EC2 instances",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-key-pairs.html",
+        "description": "A key pair, consisting of a public key and a private key, is a set of security credentials that you use to prove your identity when connecting to an Amazon EC2 ..."
+      },
+      {
+        "title": "Create a key pair for your Amazon EC2 instance",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/create-key-pairs.html",
+        "description": "Learn how to create key pairs using Amazon EC2 or a third-party tool. If you use a third-party tool you import the key pair to Amazon EC2."
+      },
+      {
+        "title": "Add or replace a public key on your Linux instance",
+        "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/replacing-key-pair.html",
+        "description": "To add or replace a key pair · Create a new key pair using the Amazon EC2 console or a third-party tool. · Retrieve the public key from your new key pair."
+      },
+      {
+        "title": "Create a key pair for your instances - AWS Batch",
+        "url": "https://docs.aws.amazon.com/batch/latest/userguide/create-a-key-pair.html",
+        "description": "Create Amazon EC2 key pairs for secure SSH access to AWS Batch compute environment container instances using public-key cryptography."
+      },
+      {
+        "title": "create-key-pair — AWS CLI 2.43.3 Command Reference",
+        "url": "https://docs.aws.amazon.com/cli/latest/reference/ec2/create-key-pair.html",
+        "description": "# create-key-pair [¶](https://docs.aws.amazon.com/cli/latest/reference/ec2/create-key-pair.html#create-key-pair)\n## Examples [¶](https://docs.aws.amazon.com/cli/latest/reference/ec2/create-key-pair.html#examples)\n### Note\n```\naws ec2 create-key-pair \\\n    --key-name MyKeyPair\n```"
+      }
+    ],
+    "credits_used": 2,
+    "ok": true
+  },
+  {
+    "purpose": "cabforum-private-key",
+    "query": "site:cabforum.org private key compromise revocation",
+    "limit": 6,
+    "ran_at": "2026-12-07T05:07:57.014273+00:00",
+    "results": [
+      {
+        "title": "Ballot 93 – Reasons for Revocation (BR issues 6, 8, 10, 21)",
+        "url": "https://cabforum.org/2012/11/07/ballot-93-reasons-for-revocation-br-issues-6-8-10-21/",
+        "description": "A Private Key is said to be compromised if its value has been disclosed to an unauthorized person, an unauthorized person has had access to it, ..."
+      },
+      {
+        "title": "Ballot CSC-18: Update Revocation Requirements",
+        "url": "https://cabforum.org/2023/05/24/ballot-csc-18-update-revocation-requirements/",
+        "description": "This ballot updates … set stricter requirements for revocation due to Private Key Compromise and use in Suspect Code."
+      },
+      {
+        "title": "Ballot 32 – Revocation for Well-Known Private Key",
+        "url": "https://cabforum.org/2009/07/29/ballot-32-revocation-for-well-known-private-key/",
+        "description": "The ballot review period comes into effect at 2100 UTC on 15 July 09 and will close at 2100 UTC on 22 July 2009. Unless the motion is withdrawn during the ..."
+      },
+      {
+        "title": "Ballot SC006: Revocation Timeline Extension",
+        "url": "https://cabforum.org/2018/09/14/ballot-sc006-revocation-timeline-extension/",
+        "description": "Key Compromise: A Private Key is said to be compromised if its value has been disclosed to an unauthorized person or an unauthorized person has ..."
+      },
+      {
+        "title": "1. The Subscriber requests revocation (e.g. for key compro",
+        "url": "https://cabforum.org/2025/10/16/minutes-of-the-f2f-66-meeting-in-warsaw-poland-scwg-october-16-2025/BRedits4.9.1.1and7.2.2.pdf",
+        "description": "When the compromise or suspected compromise relates to an individual Subscriber's private key, the CA MUST revoke the certificate within 24 ..."
+      },
+      {
+        "title": "Ballot 173 – Removal of requirement to cease use of private key due ...",
+        "url": "https://cabforum.org/2016/07/28/ballot-173-removal-of-requirement-to-cease-use-of-private-key-due-to-incorrect-certificate-info/",
+        "description": "Revocation: An obligation and warranty to promptly cease using a Certificate and its associated Private Key, and promptly request the CA to ..."
+      }
+    ],
+    "credits_used": 2,
+    "ok": true
+  }
+]

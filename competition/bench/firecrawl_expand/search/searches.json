@@ -1,0 +1,402 @@
+[
+  {
+    "purpose": "aws-access-key",
+    "query": "AWS IAM rotate access key deactivate delete access keys official documentation",
+    "limit": 8,
+    "ran_at": "2026-12-07T05:06:42.186843+00:00",
+    "results": [
+      {
+        "title": "Identity and Access Management (IAM) | Delete or Deactivate Access Key - AMS Advanced Change Type Reference",
+        "url": "https://docs.aws.amazon.com/managedservices/latest/ctref/management-advanced-identity-and-access-management-iam-delete-or-deactivate-access-key.html",
+        "description": "Deactivates AWS IAM Access key ID for the specified user and conditionally deletes associated secrets based on the Delete parameter. rotate IAM user access keys"
+      },
+      {
+        "title": "How to Rotate Access Keys for IAM Users",
+        "url": "https://aws.amazon.com/blogs/security/how-to-rotate-access-keys-for-iam-users/",
+        "description": "# How to Rotate Access Keys for IAM Users\n### Key Rotation Example\n```\naws iam list-access-keys --user-name Alice\n```\n\n#### Step 3: Change the state of the previous access key to inactive.\n```\naws iam list-access-keys --user-name Alice\n```\n\n#### Step 5: Delete the inactive access key.\n```\naws iam delete-access-key --access-key-id [REDACTED:AWS_EXAMPLE] --user-name Alice\n```\n\n```\naws iam list-access-keys --user-name Alice\n```\n\n```\n{\n    \"AccessKeyMetadata\": [\\\n        {\\\n            \"UserName\": \"Alice\",\\\n            \"Status\": \"Active\",\\\n            \"CreateDate\": \"2013-09-06T17:09:10.384Z\",\\\n            \"AccessKeyId\": \"[REDACTED:AWS_EXAMPLE]\"\\\n        }\\\n    ]\n}\n```"
+      },
+      {
+        "title": "Manage access keys for IAM users",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html",
+        "description": "If you lose your secret access key, you must delete the access key and create a new one. For more instructions, see Update access keys. You can have a maximum ..."
+      },
+      {
+        "title": "How an IAM administrator can manage IAM user access keys - AWS Documentation",
+        "url": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-keys-admin-managed.html",
+        "description": "On Security credentials tab, in the Access keys section, choose the Actions drop-down menu, then choose Deactivate. In the Deactivate dialog box ..."
+      },
+      {
+        "title": "Rotating the Old AWS Access Key, for a New AWS Access Key in WorkMail",
+        "url": "https://repost.aws/questions/QU0E9xA8BLRUe4VmSITT-SYA/rotating-the-old-aws-access-key-for-a-new-aws-access-key-in-workmail",
+        "description": "To switch out access keys, check out AWS's documentation. How do I delete, deactivate, or rotate root access keys in AWS GovCloud (US) accounts?"
+      },
+      {
+        "title": "AWS Access Keys Security Guide: Detection and Rotation",
+        "url": "https://nhimg.org/aws-access-keys-security-guide",
+        "description": "# AWS Access Keys Security Guide: IAM User Keys, Detection, Rotation and Replacement\n## Key takeaways\n- **Deactivate first, delete later.** Setting a key to Inactive stops use, is reversible and keeps the key ID for investigation.\n\n## Hardening baseline\n| Control | Setting or check | Evidence |\n|-|-|-|\n| Rotation | Rotate IAM user keys within 90 days | Security Hub IAM.3 (access-keys-rotated) |\n\n### Rotation that does not break production\n4. **Deactivate, do not delete:**`aws iam update-access-key` to set the first key to Inactive.\n6. **Delete:** remove the old key with `aws iam delete-access-key` once nothing has broken for an agreed period. See the [Secrets Rotation Runbook Template](https://nhimg.org/secrets-rotation-runbook-template-guide)."
+      },
+      {
+        "title": "access-keys-rotated - AWS Config",
+        "url": "https://docs.aws.amazon.com/config/latest/developerguide/access-keys-rotated.html",
+        "description": "To delete or rotate your root user access keys, use your root user credentials to sign in to the My Security Credentials page in the AWS Management Console"
+      },
+      {
+        "title": "How to Rotate IAM Access Keys Safely",
+        "url": "https://oneuptime.com/blog/post/2026-02-12-rotate-iam-access-keys-safely/view",
+        "description": "A practical guide to rotating IAM access keys without downtime, Step 1: Check Current Keys. Step 2: Create a New Key. Deactivate (Don't Delete) ..."
+      }
+    ],
+    "credits_used": 2,
+    "ok": true
+  },
+  {
+    "purpose": "github-pat",
+    "query": "GitHub revoke personal access token rotate token official documentation",
+    "limit": 8,
+    "ran_at": "2026-12-07T05:06:47.863312+00:00",
+    "results": [
+      {
+        "title": "Reviewing and revoking personal access tokens in your organization",
+        "url": "https://docs.github.com/en/organizations/managing-programmatic-access-to-your-organization/reviewing-and-revoking-personal-access-tokens-in-your-organization",
+        "description": "When a token is revoked , any personal access token (classic) can access organization resources until the token expires. To revoke access by the token to the ..."
+      },
+      {
+        "title": "Manage personal access tokens - ...",
+        "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens",
+        "description": "# Managing your personal access tokens\n## [Using a personal access token on the command line](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens#using-a-personal-access-token-on-the-command-line)\n```shell\n$ git clone https://github.com/USERNAME/REPO.git\nUsername: YOUR-USERNAME\nPassword: YOUR-PERSONAL-ACCESS-TOKEN\n```"
+      },
+      {
+        "title": "Token expiration and revocation",
+        "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/token-expiration-and-revocation",
+        "description": "# Token expiration and revocation\n## [Token expired due to lack of use](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/token-expiration-and-revocation#token-expired-due-to-lack-of-use)\nGitHub will automatically revoke an OAuth token or personal access token when the token hasn't been used in one year."
+      },
+      {
+        "title": "Can you revoke a departing employee's GitHub tokens? What",
+        "url": "https://safeguard.sh/resources/blog/github-tokens-when-an-employee-leaves-what-org-owners-can-revoke",
+        "description": "Owners can see and revoke fine-grained personal access tokens that reach their organization, but they cannot see or revoke classic tokens ..."
+      },
+      {
+        "title": "GitHub Changelog",
+        "url": "https://blog.github.com/changelog/2026-08-18-credential-revocation-and-deauthorization-by-token-type/",
+        "description": "Manage enterprise credentials permission can revoke all tokens of a specific credential type (e.g., Personal access tokens, SSH keys, OAuth app ..."
+      },
+      {
+        "title": "Secret scanning: on-demand revocation for GitHub personal ...",
+        "url": "https://github.com/orgs/community/discussions/139967",
+        "description": "GitHub will treat the token like a publicly leaked token and revoke it. This change simplifies remediation and makes it more easily actionable."
+      },
+      {
+        "title": "GitHub Changelog",
+        "url": "https://github.blog/changelog/2025-04-29-credential-revocation-api-to-revoke-exposed-pats-is-now-generally-available/",
+        "description": "You can now revoke an exposed GitHub personal access token (PAT) you found outside of repositories, even if it's not yours, to help quickly ..."
+      },
+      {
+        "title": "Stolen GitHub Token (PAT)",
+        "url": "https://www.invictus-ir.com/research/a-github-token-was-stolen-now-what",
+        "description": "### Assess: Blast Radius\nRevoking a token does nothing."
+      }
+    ],
+    "credits_used": 2,
+    "ok": true
+  },
+  {
+    "purpose": "stripe-key",
+    "query": "Stripe rotate API secret key rolling keys official documentation",
+    "limit": 8,
+    "ran_at": "2026-12-07T05:06:52.445491+00:00",
+    "results": [
+      {
+        "title": "API keys | Stripe Documentation",
+        "url": "https://docs.stripe.com/keys",
+        "description": "# APIkeys\n## Key types\n| Type | Safe to expose | Description |\n|-|-|-|\n| Secret API key`sk_...` | No | API key that has unrestricted permissions on all Stripe APIs. Because you can’t limit their permissions, we don’t recommend using secret keys for new use cases, and for existing integrations, we recommend migrating secret key usage to RAKs. |\n\n## Protect your keys\n- [Rotate keys](https://docs.stripe.com/keys#rolling-keys) when team members with access to the keys leave your organization."
+      },
+      {
+        "title": "How do I rotate/change/update my Stripe API key?",
+        "url": "https://support.stripe.com/questions/how-do-i-rotate-change-update-my-stripe-api-key",
+        "description": "Rotating a key revokes it and generates a replacement key. You can rotate a key immediately or schedule a key to rotate after a certain time. See the [technical documentation](https://docs.stripe.com/keys#rolling-keys) for specific instructions."
+      },
+      {
+        "title": "Best practices for managing secret API keys",
+        "url": "https://docs.stripe.com/keys-best-practices",
+        "description": "# Best practices for managing secret APIkeys\n## Protect secret API keys\n- **Rotate secret API keys periodically**: Define and practice a process for [rotating your Stripe API keys](https://docs.stripe.com/keys#rolling-keys). Periodic rotation confirms that you know where each key is used and that your team can replace a key on short notice. Write down a contingency plan so that if a key is exposed or compromised, your team can respond with minimum impact on your business.\n\n## Store API keys securely\n### Use the API key in your code\n```\nclient = Stripe::StripeClient.new(ENV[\"STRIPE_API_KEY\"])\n```"
+      },
+      {
+        "title": "How to Rotate Stripe API Keys Without Downtime",
+        "url": "https://infisical.com/blog/stripe-api-key-rotation",
+        "description": "## How to rotate Stripe API keys automatically with Infisical\nInfisical's [Stripe API key rotation](https://infisical.com/docs/documentation/platform/secret-rotation/stripe-api-key) replaces the manual process.\n\n### Create the rotation\n- **API Key**: the name of the Infisical secret that holds the current key, such as `STRIPE_API_KEY`.\n\n```bash\ncurl --request POST \\\n  --url https://us.infisical.com/api/v2/secret-rotations/stripe-api-key \\\n  --header 'Authorization: Bearer <access-token>' \\\n  --header 'Content-Type: application/json' \\\n  --data '{\n    \"name\": \"checkout-service-stripe\",\n    \"projectId\": \"<project-id>\",\n    \"connectionId\": \"<stripe-connection-id>\",\n    \"environment\": \"prod\",\n    \"secretPath\": \"/\",\n    \"isAutoRotationEnabled\": true,\n    \"rotationInterval\": 30,\n    \"rotateAtUtc\": { \"hours\": 3, \"minutes\": 0 },\n    \"parameters\": {\n      \"keyName\": \"checkout-service\",\n      \"permissions\": [\"payment_intent_write\", \"customer_write\", \"product_read\"]\n    },\n    \"secretsMapping\": {\n      \"apiKey\": \"STRIPE_API_KEY\"\n    }\n  }'\n```"
+      },
+      {
+        "title": "Stripe API Keys Security Guide: Restricted Keys, Rotation and Leak Response",
+        "url": "https://nhimg.org/stripe-api-keys-security-guide",
+        "description": "# Stripe API Keys Security Guide: Restricted Keys, Rotation and Leak Response\n## How identity and access work in Stripe\n### Key types\n| Credential | Prefix | Where it may live | What it can do | Main control |\n|-|-|-|-|-|\n| Secret API key | `sk_test_`, `sk_live_` | Server side only | Unrestricted access to all Stripe APIs | Migrate to RAKs; if kept, strict access policy and short exposure |"
+      },
+      {
+        "title": "Stripe - How to Rotate Leaked API Keys",
+        "url": "https://howtorotate.com/docs/tutorials/stripe/",
+        "description": "This tutorial provides step-by-step instructions on how to rotate a Stripe API key. Keys, secret and restricted keys."
+      },
+      {
+        "title": "How to handle Stripe Webhook signing Secret Key rotation on the server side",
+        "url": "https://stackoverflow.com/questions/77818995/how-to-handle-stripe-webhook-signing-secret-key-rotation-on-the-server-side",
+        "description": "From the following Stripe's documentation of Webhooks, it is visible that the webhook signing secret key will be rotated within max 24-hour of duration ..."
+      },
+      {
+        "title": "How to Rotate a Stripe API Key (Replace It Safely)",
+        "url": "https://www.youtube.com/watch?v=qe0PoMVhPvg",
+        "description": "If you're looking to enhance your security, learning how to rotate a Stripe API key is essential. This video guides you through every step ..."
+      }
+    ],
+    "credits_used": 2,
+    "ok": true
+  },
+  {
+    "purpose": "slack-token",
+    "query": "Slack revoke access token auth.revoke token rotation official developer documentation",
+    "limit": 8,
+    "ran_at": "2026-12-07T05:06:57.070903+00:00",
+    "results": [
+      {
+        "title": "files.remote.remove method - Slack Developer Docs",
+        "url": "https://docs.slack.dev/reference/methods/files.remote.remove",
+        "description": "## Facts [​](https://docs.slack.dev/reference/methods/files.remote.remove/#facts)\n```text\nPOST https://slack.com/api/files.remote.remove\n```\n\n```text\nslack api files.remote.remove\n```\n\n```text\napp.client.files.remote.remove\n```\n\n## Response [​](https://docs.slack.dev/reference/methods/files.remote.remove/#response)\n#### Typical success response\n```json\n{\n\n  \"ok\": true\n\n}\n```"
+      },
+      {
+        "title": "Investigate a Compromised Slack Token",
+        "url": "https://nhimg.org/how-to-investigate-a-compromised-slack-token-guide",
+        "description": "Slack's documentation states that revoking a bot token deactivates the bot user and removes its channel memberships but does not uninstall the ..."
+      },
+      {
+        "title": "Sign in with Slack (`openid.connect.*`) and `auth.revoke` (feature request) · Issue #327",
+        "url": "https://github.com/vercel-labs/emulate/issues/327",
+        "description": "Request Two Slack API areas used by apps that link Slack members to their own accounts, auth.revoke (feature request) Docs: https://api.slack. ..."
+      },
+      {
+        "title": "admin.conversations.removeCustomRetention method - Slack Developer Docs",
+        "url": "https://docs.slack.dev/reference/methods/admin.conversations.removeCustomRetention",
+        "description": "## Response [​](https://docs.slack.dev/reference/methods/admin.conversations.removeCustomRetention/#response)\n#### Typical success response\n```json\n{\n\n  \"ok\": true\n\n}\n```"
+      },
+      {
+        "title": "apps.auth.external.get method - Slack Developer Docs",
+        "url": "https://docs.slack.dev/reference/methods/apps.auth.external.get",
+        "description": "## Usage info [​](https://docs.slack.dev/reference/methods/apps.auth.external.get/#usage-info)\n```javascript\n// Collect Google access token of the reactor\n\nconst auth = await client.apps.auth.external.get({\n\n\texternal_token_id: inputs.reactor_access_token_id,\n\n\t});\n\n\tif (!auth.ok) {\n\n\t\treturn { error: `Failed to collect Google auth token: ${auth.error}` };\n\n\t}\n\n// ...\n```\n\n## Response [​](https://docs.slack.dev/reference/methods/apps.auth.external.get/#response)\n#### Typical success response\n```json\n{\n\n  \"ok\": true,\n\n  \"external_token\": \"[REDACTED:SALESFORCE_ID]!AQ4AQMAl46qme3wdZiKo5j3WHcJujZXoB0FtsFuC5JxWZdje2aiecF9vY5KdY5wTPUZIYBekIraDWuw_u_ZUgeIA1.opF6L9\"\n\n}\n```\n\n#### Typical error response\n```json\n{\n\n  \"ok\": false,\n\n  \"error\": \"not_allowed_token_type\"\n\n}\n```"
+      },
+      {
+        "title": "Methods | Slack Developer Docs",
+        "url": "https://docs.slack.dev/tools/node-slack-sdk/reference/web-api/classes/Methods/",
+        "description": "## Properties [​](https://docs.slack.dev/tools/node-slack-sdk/reference/web-api/classes/Methods/#properties)\n### auth [​](https://docs.slack.dev/tools/node-slack-sdk/reference/web-api/classes/Methods/#auth-1)\n#### revoke [​](https://docs.slack.dev/tools/node-slack-sdk/reference/web-api/classes/Methods/#revoke)\n```ts\nrevoke: Method<AuthRevokeArguments, AuthRevokeResponse>;\n```\n\n##### Description [​](https://docs.slack.dev/tools/node-slack-sdk/reference/web-api/classes/Methods/#description-129)\nRevokes a token.\n\n### tooling [​](https://docs.slack.dev/tools/node-slack-sdk/reference/web-api/classes/Methods/#tooling)\n#### tokens [​](https://docs.slack.dev/tools/node-slack-sdk/reference/web-api/classes/Methods/#tokens)\n##### tokens.rotate [​](https://docs.slack.dev/tools/node-slack-sdk/reference/web-api/classes/Methods/#tokensrotate)\n```ts\nrotate: MethodWithRequiredArgument<ToolingTokensRotateArguments, ToolingTokensRotateResponse>;\n```"
+      },
+      {
+        "title": "Native Slack token rotation support (oauth.v2.access refresh flow) #42747",
+        "url": "https://github.com/openclaw/openclaw/issues/42747",
+        "description": "Add native support for Slack's token rotation feature, enabling OpenClaw to automatically refresh expiring bot tokens using the oauth.v2.access ..."
+      },
+      {
+        "title": "admin.apps.permissions.list method - Slack Developer Docs",
+        "url": "https://docs.slack.dev/reference/methods/admin.apps.permissions.list",
+        "description": "Tokens should be passed as an HTTP Authorization header or alternatively, as a POST parameter. Example: xxxx-xxxxxxxxx-xxxx. app_id string Required."
+      }
+    ],
+    "credits_used": 2,
+    "ok": true
+  },
+  {
+    "purpose": "database-password",
+    "query": "PostgreSQL change role password ALTER ROLE official documentation",
+    "limit": 8,
+    "ran_at": "2026-12-07T05:07:03.516079+00:00",
+    "results": [
+      {
+        "title": "Documentation: 19: ALTER ROLE",
+        "url": "https://www.postgresql.org/docs/current/sql-alterrole.html",
+        "description": "## Examples\n```\nALTER ROLE davide WITH PASSWORD 'hu8jmn3';\n```\n\n```\nALTER ROLE davide WITH PASSWORD NULL;\n```"
+      },
+      {
+        "title": "Documentation: 19: 21.2. Role Attributes",
+        "url": "https://www.postgresql.org/docs/current/role-attributes.html",
+        "description": "## 21.2. Role Attributes [#](https://www.postgresql.org/docs/current/role-attributes.html#ROLE-ATTRIBUTES)\n```\nCREATE ROLE name LOGIN;\nCREATE USER name;\n```\n\n```\nALTER ROLE myname SET enable_indexscan TO off;\n```"
+      },
+      {
+        "title": "How can I change a PostgreSQL user password?",
+        "url": "https://stackoverflow.com/questions/12720967/how-can-i-change-a-postgresql-user-password",
+        "description": "How do I change the password for a PostgreSQL user?"
+      },
+      {
+        "title": "Documentation: 9.1: Authentication Methods",
+        "url": "https://www.postgresql.org/docs/9.1/auth-methods.html",
+        "description": "Passwords can be managed with the SQL commands CREATE USER and ALTER ROLE, e.g., CREATE USER foo WITH PASSWORD 'secret' . If no password has been set up for ..."
+      },
+      {
+        "title": "PostgreSQL ALTER ROLE Statement",
+        "url": "https://neon.com/postgresql/administration/alter-role",
+        "description": "# PostgreSQL ALTER ROLE Statement\n## Using the PostgreSQL ALTER ROLE to modify attributes of roles [Link to Using the PostgreSQL ALTER ROLE to modify attributes of roles](https://neon.com/postgresql/administration/alter-role#using-the-postgresql-alter-role-to-modify-attributes-of-roles)\n```\ncreate role calf login password 'securePwd1';\n```"
+      },
+      {
+        "title": "ALTER ROLE",
+        "url": "https://postgresql.kr/docs/8.2/sql-alterrole.html",
+        "description": "psql contains a command \\password that can be used to safely change a role's password. It is also possible to tie a session default to a specific database ..."
+      },
+      {
+        "title": "How to give admin on a role to another user/role in PostgreSQL",
+        "url": "https://dba.stackexchange.com/questions/343336/how-to-give-admin-on-a-role-to-another-user-role-in-postgresql",
+        "description": "ERROR: permission denied to alter role DETAIL: To change another role's password, the current user must have the CREATEROLE attribute and the ..."
+      },
+      {
+        "title": "Documentation: 19: ALTER USER",
+        "url": "https://www.postgresql.org/docs/current/sql-alteruser.html",
+        "description": "ALTER USER is now an alias for ALTER ROLE . Compatibility. The ALTER USER statement is a PostgreSQL extension. The SQL standard leaves the definition of users ..."
+      }
+    ],
+    "credits_used": 2,
+    "ok": true
+  },
+  {
+    "purpose": "mysql-password",
+    "query": "MySQL ALTER USER change password password management official documentation",
+    "limit": 8,
+    "ran_at": "2026-12-07T05:07:07.560885+00:00",
+    "results": [
+      {
+        "title": "MySQL 8.4 Reference Manual :: 15.7.1.1 ALTER USER Statement",
+        "url": "https://dev.mysql.com/doc/refman/8.4/en/alter-user.html",
+        "description": "#### 15.7.1.1 ALTER USER Statement\n##### ALTER USER Overview\nThis syntax enables changing your own password without naming\n\npassword-management, and locking properties.\n\n##### ALTER USER Authentication Options\n[Section 8.2.15, “Password Management”](https://dev.mysql.com/doc/refman/8.4/en/password-management.html).\n\n[Section 8.2.15, “Password Management”](https://dev.mysql.com/doc/refman/8.4/en/password-management.html).\n\n##### ALTER USER Password-Management Options\nmanagement:\n\n[Section 8.2.15, “Password Management”](https://dev.mysql.com/doc/refman/8.4/en/password-management.html).\n\n[Section 8.2.15, “Password Management”](https://dev.mysql.com/doc/refman/8.4/en/password-management.html).\n\n[Section 8.2.16, “Server Handling of Expired Passwords”](https://dev.mysql.com/doc/refman/8.4/en/expired-password-handling.html))."
+      },
+      {
+        "title": "Change mysql user password using command line",
+        "url": "https://stackoverflow.com/questions/22774739/change-mysql-user-password-using-command-line",
+        "description": "As of MySQL 5.7.6, use ALTER USER Example: ALTER USER is now the preferred statement for assigning passwords. After this you need to restart ..."
+      },
+      {
+        "title": "MySQL 9.7 Reference Manual :: B.3.3.2 How to Reset the Root Password",
+        "url": "https://dev.mysql.com/doc/en/resetting-permissions.html",
+        "description": "#### B.3.3.2 How to Reset the Root Password\nchange it, see [Section 15.7.1.1, “ALTER USER Statement”](https://dev.mysql.com/doc/refman/9.7/en/alter-user.html), and\n\n##### B.3.3.2.1 Resetting the Root Password: Windows Systems\n```\nIf you installed MySQL to a different location, adjust\nthe **cd** command accordingly.\n\n\n\nThe server executes the contents of the file named by\nthe [`init_file`](https://dev.mysql.com/doc/refman/9.7/en/server-system-variables.html#sysvar_init_file) system\nvariable at startup, changing the\n`'root'@'localhost'` account password.\n\n\n\nTo have server output to appear in the console window\nrather than in a log file, add the\n[`--console`](https://dev.mysql.com/doc/refman/9.7/en/server-options.html#option_mysqld_console) option to the\n[**mysqld**](https://dev.mysql.com/doc/refman/9.7/en/mysqld.html \"6.3.1 mysqld — The MySQL Server\") command.\n\n\n\nIf you installed MySQL using the MySQL Installation\nWizard, you may need to specify a\n[`--defaults-file`](https://dev.mysql.com/doc/refman/9.7/en/option-file-options.html#option_general_defaults-file) option.\nFor example:\n```\n\n##### B.3.3.2.3 Resetting the Root Password: Generic Instructions\n```sql\nPress CTRL+C to copy\n\n\nmysql> FLUSH PRIVILEGES;\n```\n\n```sql\nPress CTRL+C to copy\n\n\nmysql> ALTER USER 'root'@'localhost' IDENTIFIED BY 'MyNewPass';\n```"
+      },
+      {
+        "title": "ALTER USER | Server | MariaDB Documentation",
+        "url": "https://mariadb.com/docs/server/reference/sql-statements/account-management-sql-statements/alter-user",
+        "description": "## Syntax[Direct link to heading](https://mariadb.com/docs/server/reference/sql-statements/account-management-sql-statements/alter-user#syntax)\n```\nALTER USER [IF EXISTS]\n user_specification [,user_specification] ...\n  [REQUIRE {NONE | tls_option [[AND] tls_option] ...}]\n  [WITH resource_option [resource_option] ...]\n  [lock_option] [password_option]\n\nuser_specification:\n  username [authentication_option]\n\nauthentication_option:\n  IDENTIFIED BY 'password'\n| IDENTIFIED BY PASSWORD 'password_hash'\n| IDENTIFIED {VIA|WITH} authentication_rule [OR authentication_rule] ...\n\nauthentication_rule:\n  authentication_plugin\n| authentication_plugin {USING|AS} 'authentication_string'\n| authentication_plugin {USING|AS} PASSWORD('password')\n\ntls_option:\n  SSL\n| X509\n| CIPHER 'cipher'\n| ISSUER 'issuer'\n| SUBJECT 'subject'\n\nresource_option:\n  MAX_QUERIES_PER_HOUR count\n| MAX_UPDATES_PER_HOUR count\n| MAX_CONNECTIONS_PER_HOUR count\n| MAX_USER_CONNECTIONS count\n| MAX_STATEMENT_TIME time\n\npassword_option:\n  PASSWORD EXPIRE\n| PASSWORD EXPIRE DEFAULT\n| PASSWORD EXPIRE NEVER\n| PASSWORD EXPIRE INTERVAL N DAY\n\nlock_option:\n    ACCOUNT LOCK\n| ACCOUNT UNLOCK\n```\n\n## Authentication Options[Direct link to heading](https://mariadb.com/docs/server/reference/sql-statements/account-management-sql-statements/alter-user#authentication-options)\n### IDENTIFIED BY PASSWORD 'password_hash'[Direct link to heading](https://mariadb.com/docs/server/reference/sql-statements/account-management-sql-statements/alter-user#identified-by-password-password_hash)\n```\nSELECT PASSWORD('mariadb');\n```\n\n```\nALTER USER foo2@test\n  IDENTIFIED BY PASSWORD '*54958E764CE10E50764C2EECBB71D01F08549980';\n```"
+      },
+      {
+        "title": "MySQL 9.7 Reference Manual :: 15.7.1.10 SET PASSWORD Statement",
+        "url": "https://dev.mysql.com/doc/refman/9.4/en/set-password.html",
+        "description": "Note Rather than using SET PASSWORD to assign passwords, ALTER USER is the preferred statement for account alterations, including assigning passwords. ..."
+      },
+      {
+        "title": "Changing Your MySQL Password KB0011580",
+        "url": "https://ut.service-now.com/sp?id=kb_article&number=KB0011580",
+        "description": "One way of updating the password is to use the MySQL command line client. The same procedure can be used for both the administrative user and database user."
+      },
+      {
+        "title": "How to Change MySQL Password - University IT",
+        "url": "https://uit.stanford.edu/service/sql/changepassword",
+        "description": "To change your cloud MySQL password, sign in to the new phpMyAdmin using your username and default password that was provided to you. · Click the ..."
+      },
+      {
+        "title": "MySQL 8.4 Reference Manual :: 8.2.15 Password Management",
+        "url": "https://dev.mysql.com/doc/refman/8.1/en/password-management.html",
+        "description": "### 8.2.15 Password Management\n#### Password Expiration Policy\n[`ALTER USER`](https://dev.mysql.com/doc/refman/8.4/en/alter-user.html) statement:\n\n[`ALTER USER`](https://dev.mysql.com/doc/refman/8.4/en/alter-user.html) statements.\n\n```sql\nPress CTRL+C to copy\n\n\nmysql> SELECT 1;\nERROR 1820 (HY000): You must reset your password using ALTER USER\nstatement before executing this statement.\n\nmysql> ALTER USER USER() IDENTIFIED BY 'password';\nQuery OK, 0 rows affected (0.01 sec)\n\nmysql> SELECT 1;\n+---+\n| 1 |\n+---+\n| 1 |\n+---+\n1 row in set (0.00 sec)\n```\n\n#### Password Reuse Policy\n[`ALTER USER`](https://dev.mysql.com/doc/refman/8.4/en/alter-user.html) statements.\n\n#### Password Verification-Required Policy\nSee [Section 15.7.1.3, “CREATE USER Statement”](https://dev.mysql.com/doc/refman/8.4/en/create-user.html), and [Section 15.7.1.1, “ALTER USER Statement”](https://dev.mysql.com/doc/refman/8.4/en/alter-user.html).\n\nchanges a password using the [`ALTER\\\\\n        USER`](https://dev.mysql.com/doc/refman/8.4/en/alter-user.html) or [`SET PASSWORD`](https://dev.mysql.com/doc/refman/8.4/en/set-password.html)\n\n#### Dual Password Support\n- The `DISCARD OLD PASSWORD` clause for\n[`ALTER USER`](https://dev.mysql.com/doc/refman/8.4/en/alter-user.html) discards an\naccount secondary password, leaving only the primary\npassword."
+      }
+    ],
+    "credits_used": 2,
+    "ok": true
+  },
+  {
+    "purpose": "private-key-github",
+    "query": "GitHub SSH key compromised delete rotate SSH keys official documentation",
+    "limit": 8,
+    "ran_at": "2026-12-07T05:07:12.592608+00:00",
+    "results": [
+      {
+        "title": "How to find unused GitHub deploy keys and SSH keys: inventory, last use and safe removal",
+        "url": "https://nhimg.org/how-to-find-unused-github-deploy-keys-and-ssh-keys",
+        "description": "This guide shows how to list every deploy key in an organisation with its last use date, how to see the SSH keys members have authorised for a ..."
+      },
+      {
+        "title": "coreos/update-ssh-keys: Deprecated tool for managing authorized ...",
+        "url": "https://github.com/coreos/update-ssh-keys",
+        "description": "update-ssh-keys is a command line tool and a library for managing openssh authorized public keys. It keeps track of sets of keys with names, ..."
+      },
+      {
+        "title": "How To Remove Github SSH Key Relics From Past User",
+        "url": "https://stackoverflow.com/questions/71040812/how-to-remove-github-ssh-key-relics-from-past-user",
+        "description": "I deleted the past keys in the .ssh folder, created a new key, and added it to GitHub. I changed the .ssh/config file to reflect my information, ..."
+      },
+      {
+        "title": "How to Rotate SSH Keys Safely",
+        "url": "https://www.facebook.com/fb-answers/rotate-ssh-keys/",
+        "description": "Rotate SSH keys immediately if you suspect compromise, and use ed25519 for new keys. For teams, manage keys from a single source or use SSH certificates..."
+      },
+      {
+        "title": "docs/content/authentication/connecting-to-github-with-ssh/managing-deploy-keys.md at ...",
+        "url": "https://github.com/github/docs/blob/main/content/authentication/connecting-to-github-with-ssh/managing-deploy-keys.md",
+        "description": "No keys are stored on the server, so in case the server is compromised, you don't need to hunt down and remove the compromised keys."
+      },
+      {
+        "title": "GitHub SSH Deprecation Information & Resolutions - Integrations and Accounts",
+        "url": "https://discuss.circleci.com/t/github-ssh-deprecation-information-resolutions/42887",
+        "description": "On March 15th, 2022 GitHub will be deprecating the types of SSH keys that can be utilized to access their service. created a script to help ..."
+      },
+      {
+        "title": "Github just leaked and revoked their SSH key : r/programming",
+        "url": "https://www.reddit.com/r/programming/comments/120bqaf/github_just_leaked_and_revoked_their_ssh_key/",
+        "description": "Github just leaked and revoked their SSH key ... At approximately 05:00 UTC on March 24, out of an abundance of caution, we replaced our RSA SSH ..."
+      },
+      {
+        "title": "git - Change github user / private key",
+        "url": "https://stackoverflow.com/questions/23478235/change-github-user-private-key",
+        "description": "You can check your cached ssh keys with ssh-add -l . You can delete all cached keys with ssh-add -D . How to remove ssh Key from github account ..."
+      }
+    ],
+    "credits_used": 2,
+    "ok": true
+  },
+  {
+    "purpose": "private-key-ca",
+    "query": "CA/Browser Forum private key compromise revocation subscriber key official requirements",
+    "limit": 8,
+    "ran_at": "2026-12-07T05:07:16.992501+00:00",
+    "results": [
+      {
+        "title": "Latest Baseline Requirements",
+        "url": "https://cabforum.org/working-groups/server/baseline-requirements/requirements/",
+        "description": "# 4. CERTIFICATE LIFE-CYCLE OPERATIONAL REQUIREMENTS\n## 4.9 Certificate revocation and suspension\n### 4.9.1 Circumstances for revocation\n#### 4.9.1.1 Reasons for Revoking a Subscriber Certificate\n3. The CA obtains evidence that the Subscriber’s Private Key\ncorresponding to the Public Key in the Certificate suffered a Key\nCompromise (CRLReason #1, keyCompromise);\n4. The CA is made aware of a demonstrated or proven method that can\neasily compute the Subscriber’s Private Key based on the Public Key in\nthe Certificate, including but not limited to those identified in [Section 6.1.1.3(5)](https://cabforum.org/working-groups/server/baseline-requirements/requirements/#6113-subscriber-key-pair-generation)\n(CRLReason #1, keyCompromise);\n\n16. The CA is made aware of a demonstrated or proven method that exposes\nthe Subscriber’s Private Key to compromise or if there is clear evidence\nthat the specific method used to generate the Private Key was flawed\n(CRLReason #1, keyCompromise).\n\n# 6. TECHNICAL SECURITY CONTROLS\n## 6.1 Key pair generation and installation\n### 6.1.2 Private key delivery to subscriber\nor an organization not affiliated with the Subscriber, then the CA SHALL\n\n# 7. CERTIFICATE, CRL, AND OCSP PROFILES\n## 7.2 CRL profile\n### 7.2.2 CRL and CRL entry extensions\n| keyCompromise | 1 | Indicates that it is known or suspected that the Subscriber’s<br>Private Key has been compromised."
+      },
+      {
+        "title": "Latest Code Signing Baseline Requirements",
+        "url": "https://cabforum.org/working-groups/code-signing/requirements/",
+        "description": "# 1. INTRODUCTION\n## 1.2 Document name and identification\n### 1.2.2 Relevant Dates\n| 2023-06-01 | 6.2.7.4.2 | Effective June 1, 2023, for Code Signing Certificates, CAs SHALL<br>ensure that the Subscriber’s Private Key is generated, stored, and used<br>in a suitable Hardware Crypto Module that meets or exceeds the<br>requirements specified in section 6.2.7.4.1 (7-9). | 2023-06-01 | 6.2.7.4.2 | Effective June 1, 2023, for Code Signing Certificates, CAs SHALL<br>ensure that the Subscriber’s Private Key is generated, stored, and used<br>in a suitable Hardware Crypto Module that meets or exceeds the<br>requirements specified in section 6.2.7.4.1 using one of the methods in<br>6.2.7.4.2. | 2023-06-01 | 6.2.7.4.2 | Any other method the CA uses to satisfy the Subscriber’s compliance<br>with the private key protection requirements.\n\n# 4. CERTIFICATE LIFE-CYCLE OPERATIONAL REQUIREMENTS\n## 4.9 Certificate revocation and suspension\n### 4.9.1 Circumstances for revocation\n#### 4.9.1.1 Reasons for Revoking a Subscriber Certificate\n3. The CA obtains evidence that the Subscriber’s Private Key\ncorresponding to the Public Key in the Certificate suffered a Key\nCompromise;\n5. The CA is made aware of a demonstrated or proven method that exposes\nthe Subscriber’s Private Key to compromise or if there is clear evidence\nthat the specific method used to generate the Private Key was flawed;\nor\n\n# 6. TECHNICAL SECURITY CONTROLS\n## 6.1 Key pair generation and installation\n### 6.1.1 Key pair generation\n#### 6.1.1.3 Subscriber Key Pair Generation\n4. The CA has previously been made aware that the Applicant’s Private\nKey has suffered a Key Compromise, such as through the provisions of [Section\\\n4.9.1.1](https://cabforum.org/working-groups/code-signing/requirements/#4911-reasons-for-revoking-a-subscriber-certificate);\n\n### 6.1.2 Private key delivery to subscriber\nor an organization not affiliated with the Subscriber, then the CA SHALL Key on behalf of the Subscriber, that Private Key SHALL NOT be\n\n## 6.2 Private Key Protection and Cryptographic Module Engineering Controls\n### 6.2.7 Private key storage on cryptographic module\n#### 6.2.7.4 Subscriber Private Key protection and verification\n##### 6.2.7.4.1 Subscriber Private Key protection\nCA MUST recommend that the Subscriber protect Private Keys using the\n\n##### 6.2.7.4.2 Subscriber Private Key verification\nCAs SHALL ensure that the Subscriber’s Private Key is generated,"
+      },
+      {
+        "title": "Baseline Requirements for the Issuance and Management of Publicly-Trusted S/MIME Certificates",
+        "url": "https://cabforum.org/uploads/CA-Browser-Forum-SMIMEBR-1.0.13.pdf",
+        "description": "The CA obtains evidence that the Subscriber's Private Key corresponding to the Public Key in the Certificate suffered a Key Compromise;"
+      },
+      {
+        "title": "Baseline Requirements for the Issuance and Management of Publicly-Trusted Certificates",
+        "url": "https://cabforum.org/uploads/CA-Browser-Forum-BR-v2.0.0.pdf",
+        "description": "Key Compromise: A Private Key is said to be compromised if its value has been disclosed to an unauthorized person, or an unauthorized person ..."
+      },
+      {
+        "title": "CA/B Forum Code Signing Requirements for Private Keys",
+        "url": "https://cpl.thalesgroup.com/blog/encryption/ca-b-forum-code-signing-requirements-private-keys",
+        "description": "Subscription at the level that manages the private key must be configured to log all access, operations, and configuration changes on the ..."
+      },
+      {
+        "title": "What are the CA/Browser forum requirements for code signing certificate private keys? Are you prepared?",
+        "url": "https://www.encryptionconsulting.com/what-are-the-ca-browser-forum-requirements-for-code-signing-certificate-private-keys-are-you-prepared/",
+        "description": "Option 1. Use a Hardware Crypto Module operated by them that adheres to the prescribed standards. · Option 2. Employ a cloud-based key generation ..."
+      },
+      {
+        "title": "Baseline Requirements for the Issuance and Management of Publicly-Trusted Code Signing Certificates",
+        "url": "https://cabforum.org/uploads/Baseline-Requirements-for-the-Issuance-and-Management-of-Code-Signing.v3.7.pdf",
+        "description": "# Baseline Requirements for the Issuance and Management of Publicly‐Trusted Code Signing Certificates\n## TableofContents\n### 1.2Documentnameandidentification\n#### 1.2.2RelevantDates\n| Compliance | Section(s) | Summary Description (See Full Text for Details) |\n|-|-|-|\n| 2023-06-01 | 6.2.7.4.2 | Effective June 1, 2023, for Code Signing Certificates, CAs SHALL ensure that the Subscriber's Private Key is generated, stored, and used in a suitable Hardware Crypto Module that meets or exceeds the requirements specified in section 6.2.7.4.1 (7-9). |\n| 2023-06-01 | 6.2.7.4.2 | Effective June 1, 2023, for Code Signing Certificates, CAs SHALL ensure that the Subscriber's Private Key is generated, stored, and used in a suitable Hardware Crypto Module that meets or exceeds the requirements specified in section 6.2.7.4.1 using one of the methods in 6.2.7.4.2. |\n| 2024-04-15 | 4.9.1 | This ballot updates the \"Circumstances for revocation\" in order to align it with the TLS and S/MIME BRs and set stricter requirements for revocation due to Private Key Compromise and use in Suspect Code. |\n\n### 4.9Certificaterevocationandsuspension\n#### 4.9.1Circumstancesforrevocation\n##### 4.9.1.1ReasonsforRevokingaSubscriberCertificate\n3. The CA obtains evidence that the Subscriber’s Private Key corresponding to the Public Key in\nthe Certificate suffered a Key Compromise;\n\n5. The CA is made aware of a demonstrated or proven method that exposes the Subscriber’s\nPrivate Key to compromise or if there is clear evidence that the specific method used to\ngenerate the Private Key was flawed; or\n\n### 6.2PrivateKeyProtectionandCryptographicModuleEngineeringCon‑ trols\n#### 6.2.7Privatekeystorageoncryptographicmodule\n##### 6.2.7.4.1 Subscriber Private Key protection\nThe CA MUST obtain a contractual representation from the Subscriber that the\n\n8. Subscriber uses a cloud‐base key generation and protection solution with the following\nrequirements: a. Key creation, storage, and usage of Private Key must remain within the\nsecurity boundaries of the cloud solution’s Hardware Crypto Module that conforms to the\nspecified requirements; b. Subscription at the level that manages the Private Key must be\nconfigured to log all access, operations, and configuration changes on the resources securing\nthe Private Key.\n\n##### 6.2.7.4.2 Subscriber Private Key verification\nCAs SHALL ensure that the Subscriber’s Private Key is generated, stored, and used in a suitable\n\n## Required/Optional: Required\n### 9.2Financialresponsibility\n#### 9.6.1CArepresentationsandwarranties\n7. **Subscriber Agreement:** The CA represents that the CA entered into a legally valid and\nenforceable Subscriber Agreement with the Applicant that satisfies these Requirements or, if\nthey are affiliated, the Applicant Representative has acknowledged and accepted the Terms\nof Use.\n9. **Revocation:** The CA represents that it will revoke a Certificate upon the occurrence of a\nrevocation event specified in these Requirements.\n\n#### 9.6.3Subscriberrepresentationsandwarranties\n3. **Private Key Reuse:** To not apply for a Code Signing Certificate if the Public Key in the\nCertificate is or will be used with a non‐Code Signing Certificate.\n4. **Use:** To use the Certificate and associated Private Key only for authorized and legal purposes,\nincluding not using the Certificate to sign Suspect Code and to use the Certificate and Private\nKey solely in compliance with all applicable laws and solely in accordance with the\nSubscriber Agreement or Terms of Use.\n6. **Prevention of Misuse:** To provide adequate network and other security controls to protect\nagainst misuse of the Private Key and that the CA will revoke the Certificate without\nrequiring prior notification if there is unauthorized access to the Private Keys.\n8. **Reporting and Revocation:** To promptly cease using a Certificate and its associated Private\nKey and promptly request that the CA revoke the Certificate if the Subscriber believes that (a)\nany information in the Certificate is, or becomes, incorrect or inaccurate, (b) the Private Key\nassociated with the Public Key contained in the Certificate was misused or compromised, or\n(c) there is evidence that the Certificate was used to sign Suspect Code.\n10. **Termination of Use of Certificate:** To promptly cease using the Private Key corresponding to\nthe Public Key listed in a Certificate upon expiration or revocation of the Certificate.\n\n#### 9.6.5Representationsandwarrantiesofotherparticipants\nimmediate notice to the CA if a Subscriber’s Private Key, or Private Key activation data, is"
+      },
+      {
+        "title": "Baseline Requirements for the Issuance and Management of Publicly-Trusted TLS Server Certificates",
+        "url": "https://cabforum.org/working-groups/server/baseline-requirements/documents/CA-Browser-Forum-TLS-BR-2.3.1.pdf",
+        "description": "# Baseline Requirements for the Issuance and Management of Publicly‐Trusted TLS Server Certificates\n## TableofContents\n### 4.9Certificaterevocationandsuspension\n#### 4.9.1Circumstancesforrevocation\n##### 4.9.1.1ReasonsforRevokingaSubscriberCertificate\n3. The CA obtains evidence that the Subscriber’s Private Key corresponding to the Public Key in\nthe Certificate suffered a Key Compromise (CRLReason #1, keyCompromise);\n\n### 6.1Keypairgenerationandinstallation\n#### 6.1.2Privatekeydeliverytosubscriber\nParties other than the Subscriber SHALL NOT archive the Subscriber Private Key without\n\n### 7.1Certificateprofile\n#### 7.1.2CertificateContentandExtensions\n##### Notes:\n###### 7.1.2.7.11 Subscriber Certificate Key Usage\nREQUIRED for use with modern protocols, such as TLS 1.3, and secure ciphersuites, while the\n\n### 9.OTHERBUSINESSANDLEGALMATTERS\n#### 9.6.3Subscriberrepresentationsandwarranties\nPrivate Key, if there is any actual or suspected misuse or compromise of the Subscriber’s"
+      }
+    ],
+    "credits_used": 2,
+    "ok": true
+  }
+]

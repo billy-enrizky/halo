@@ -64,13 +64,16 @@ lost 133 of 200 rows to the API's rate limit, so every call is spaced 1.6 s apar
 
 ## Firecrawl: grounding the rotation advice in provider documentation
 
-Firecrawl fetched 9 official provider pages covering all six credential kinds (AWS IAM access keys, GitHub
-PATs and SSH keys, Stripe API keys, Slack token rotation, PostgreSQL `ALTER ROLE`, OpenSSH) for 24 credits.
-The corpus is published at `billyenrizky/security-rotation-corpus`.
+Firecrawl fetched 17 official provider pages covering all six credential kinds for 44 credits. The corpus is
+published at `billyenrizky/security-rotation-corpus`, and the saved pages are committed with the reproducer.
 
-A 10-diff grounding eval asks whether each review's rotation advice is supported by the page for its kind. The
-core rotate-or-revoke claim is grounded in 10 of 10 reviews; every claim is grounded in 8 of 10. The two gaps
-are secret-store distribution steps that the provider pages do not document, not errors in the reviews.
+A 30-diff grounding eval extracts every factual claim from a tuned review and judges it against the retrieved
+passages. The core rotate-or-revoke claim is grounded in 30 of 30 reviews (95% CI 88.65 to 100). Every
+rotation-mechanics claim is grounded in 25 of 30 (83.3%, CI 66.44 to 92.66); all five misses are Slack, where the
+reviews point at the app settings and Slack's current docs document `auth.revoke`. The strict every-claim rate is
+0 of 30, because every review appends generic remediation steps that provider rotation pages do not own: remove the
+value from the diff, load it from a secret manager, purge git history, and check an audit log. That is a scope
+finding, not a review error, and it is why the entry reports both metrics.
 
 ## Lovable: the live Secret Review Arena
 
