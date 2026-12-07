@@ -132,16 +132,16 @@ reads it back every step.
 
 | Sequence | Batch | Base (s) | Fused (s) | Speedup |
 | --- | --- | --- | --- | --- |
-| 1,024 | 1 | 0.3400 | 0.2700 | 1.2593x |
-| 2,048 | 1 | 0.3700 | 0.3050 | 1.2131x |
-| 4,096 | 1 | 0.5467 | 0.3800 | 1.4386x |
-| 8,192 | 1 | 0.9733 | 0.6833 | 1.4244x |
-| 1,024 | 8 | 0.9033 | 0.5800 | 1.5575x |
-| 2,048 | 4 | 0.9900 | 0.6825 | 1.4505x |
-| 4,096 | 2 | 1.0300 | 0.7200 | 1.4306x |
+| 1,024 | 1 | 0.3100 | 0.3000 | 1.0333x |
+| 2,048 | 1 | 0.3700 | 0.3033 | 1.2198x |
+| 4,096 | 1 | 0.5733 | 0.3833 | 1.4957x |
+| 8,192 | 1 | 0.9767 | 0.6833 | 1.4293x |
+| 1,024 | 8 | 0.8867 | 0.5833 | 1.5200x |
+| 2,048 | 4 | 0.9633 | 0.6633 | 1.4523x |
+| 4,096 | 2 | 1.0167 | 0.7100 | 1.4319x |
 
-Geometric mean **1.3918x** over seven defined points, which is higher than the Muse entry's 1.3217x on the
-same kind of test. Peak allocation falls from 128.60 to 98.91 GiB at 8,192 tokens.
+Geometric mean **1.3580x** over seven defined points, which is higher than the Muse entry's 1.3212x on the
+same kind of test. Peak allocation falls from 128.50 to 98.92 GiB at 8,192 tokens.
 
 At 16,384 and 32,768 tokens both sides run out of memory at every batch that fits two H200 at EP2, so those
 required points are recorded as OOM rather than omitted.
