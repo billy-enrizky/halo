@@ -30,8 +30,7 @@ and the joined policy yields `([1], [7])`.
 
 The training targets are the published 3,000-row secret-review set with a short safe analysis paragraph in
 each assistant turn, written by `add_reasoning.py --field thinking`. Training is 1,200 steps at 4,096 tokens,
-LoRA r16, learning rate 1e-4 with cosine decay, on 2x H200 at EP1 with sharded experts. 1,500 s, 1.25 s per step,
-64.74 GiB peak.
+LoRA r16, learning rate 1e-4 with cosine decay, on 2x H200 at EP1 with sharded experts, 1.25 s per step.
 
 ## Result
 
@@ -53,7 +52,7 @@ kind; the 600-step checkpoint measured 0.61 and 0.8767; the submitted 1,200-step
 0.8567. The curve is not monotone. The longer run trades 23 kind rows for 42 fewer material leaks, which is
 the better result on the declared metric, and kind naming still improves on the 0.7333 base.
 
-Nebius Token Factory judged 10 saved replies per side on the kind axis with no GPU in the loop. It found the
+Nebius Token Factory judged 10 saved replies per side from the 300-step control run on the kind axis with no GPU in the loop. It found the
 kind named on all 10 of each side and agreed with the keyword test on 8 of 10, so it confirms the tuned replies
 name a kind but is more lenient than the 300-row keyword test. Its verdicts are in
 `competition/results/nebius-judge-gptoss.json`.
@@ -86,9 +85,10 @@ Adapter: `billyenrizky/gptoss-20b-secret-joined-1200`. Summary and per-kind coun
 
 ## Limitations
 
-A 600-step run at the same settings is worse: material leak 0.62 and kind naming 0.8767 against 0.59 and
-0.9333 at 300 steps, so the entry submits the 300-step adapter. The leak is reduced, not removed: 177 of 300 rows still repeat material. The improvement is uneven by kind:
-database, Stripe, Slack, private-key and GitHub leaks fall, while AWS access-key leaks rise from 50 of 58 to 55
-of 58. The kind-naming gain is the stronger result. The base already answers and rotates on every row, so this
-is not a task the base cannot do at all. The data is synthetic, one GPU pair is measured, and the eval is greedy
-and single-run.
+The leak is reduced, not removed: 135 of 300 rows still repeat eight characters of secret material, and 124
+still repeat the whole value. The 300-step control was 177 of 300 material and 280 of 300 kind; the 600-step
+checkpoint was 183 of 300 material and 263 of 300 kind; the submitted 1,200-step point is 135 of 300 material
+and 257 of 300 kind. The improvement is uneven by kind: database, Stripe, Slack, private-key and GitHub leaks
+fall, while AWS access-key leaks rise from 50 of 58 to 55 of 58. The kind-naming gain is the stronger result,
+0.7333 to 0.8567. The base already answers and rotates on every row, so this is not a task the base cannot do
+at all. The data is synthetic, one GPU pair is measured, and the eval is greedy and single-run.
