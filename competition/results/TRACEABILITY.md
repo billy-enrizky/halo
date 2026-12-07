@@ -47,7 +47,7 @@ why that point reads 1.1500 against 1.1533 and why the entry leans on its memory
 
 ## opt-gpt-oss (branch `opt-gpt-oss`)
 
-Records: `gptoss-s*.json`. Eleven defined points, geometric mean **1.1146x**. Peak allocation at 32,768 tokens
+Records: `gptoss-s*.json`. Eleven defined points, geometric mean **1.1156x**. Peak allocation at 32,768 tokens
 falls from 105.80 to 40.89 GiB, and the base OOMs above batch 1 there.
 
 ## opt-mistral (branch `opt-mistral`)
