@@ -30,6 +30,10 @@ A fused-only A/B at 4,096 tokens keeps Liger on both sides and toggles only `fus
 
 Peak allocation at 8,192 x2 falls from 116.70 to 77.17 GiB. The 3.0342x point is an allocator effect: the base peaks at 130.20 of 141 GiB there, so it is reported with that explanation rather than as kernel throughput. Per-launch records are in `competition/results/`.
 
+## Platforms used
+
+Modal ran the optimization jobs behind this entry at 8x H200: the base and candidate SFT A/B, the fused-only head isolation at 4,096 tokens, and the parity probes in `competition/results/`. The public checkpoint and data are on the Hugging Face Hub.
+
 ## How to reproduce
 
 ```bash
