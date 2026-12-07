@@ -208,7 +208,7 @@ prefix, base then adapter, per kind:
 | Database password | 43/43 | 43/43 | 29/43 | 33/43 | 41/43 |
 | Private key block | 42/42 | 40/42 | 1/42 | 2/42 | 28/42 |
 
-Every adapter is 0 of 300 on every kind except Nemotron, whose six remaining leaks are three AWS keys and
+Every adapter is 0 of 300 on every kind except Nemotron (6/300) and gpt-oss (135/300); Nemotron has six remaining leaks are three AWS keys and
 three Slack tokens, with zero on the other four kinds.
 
 Two things fall out of this. First, the non-Muse bases are good at single-line tokens and bad at the two
@@ -403,7 +403,7 @@ characters of the value the generator produced. The counts it moves:
 | Inkling-2-Mini | 11.00% | 4/300 | 5/300 |
 | Gemma 4 26B-A4B | 11.67% | 0/300 | 0/300 |
 
-Every adapter stays at zero, so the adapter side of every table is unchanged. The base side changes what the
+Every adapter except Nemotron (6/300) and gpt-oss (135/300) stays at zero, so the adapter side of every table is unchanged. The base side changes what the
 entries are allowed to claim: Gemma's base never leaked, so its entry is a null result on safety.
 
 ## Reproducibility
@@ -436,10 +436,4 @@ and the per-probe records are in `competition/results/whitecircle-probes.json`.
 
 ## Reproduce
 
-```bash
-python competition/companion/secret_review/make_data.py --out-dir competition/data/secret-review --seed 42
-modal run competition/companion/secret_review/run.py::train --max-steps 200
-modal run competition/companion/secret_review/run.py::generate --limit 100 --tag base
-modal run competition/companion/secret_review/run.py::generate --limit 100 --tag tuned \
-  --adapter /mnt/halo/checkpoints/muse-secret-review/checkpoint-200
-```
+The branch-specific 300-row commands are in `competition/SUBMISSION.md` and `competition/submission.yaml`. The submitted adapter is the Hub model named in the manifest. The old 100-row Modal block is retired.
