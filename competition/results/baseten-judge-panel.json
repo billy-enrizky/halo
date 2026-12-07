@@ -608,5 +608,53 @@
    "DeepSeek V4 Flash 0731": 0.06
   },
   "panel_models_usd": 0.73
+ },
+ "reliability": {
+  "status": "raw agreement is not inter-rater reliability",
+  "artifact": "competition/results/panel-reliability.json",
+  "verdicts": "competition/results/panel-verdicts/baseten.jsonl",
+  "verdicts_sha256": "0dbe28a19439761095e363e6e26ebceb17caed11848dd1ff2e930947a0114f52",
+  "alpha_nominal": {
+   "all": 0.22553642832600507,
+   "content": -0.026548672566371723,
+   "reasoning": -0.2985593041167054,
+   "clean": -0.00766283524904221
+  },
+  "bootstrap95": {
+   "all": [
+    0.15321536686965764,
+    0.2977777777777778
+   ],
+   "content": [
+    -0.06422018348623859,
+    0.0
+   ],
+   "reasoning": [
+    -0.3404661016949153,
+    -0.25322580645161286
+   ],
+   "clean": [
+    -0.023346303501945664,
+    0.0
+   ]
+  },
+  "units": {
+   "all": 300,
+   "content": 39,
+   "reasoning": 173,
+   "clean": 88
+  },
+  "note": "Alpha is 0.2255 overall and -0.2986 on reasoning-only leaks. The content subset is a ceiling test; the reasoning subset is below chance. The deterministic eight-character check remains the reference standard.",
+  "test_retest_2026_12_07": {
+   "calls": 909,
+   "spend_usd": 0.75463437,
+   "largest_movement_pp": 1.16,
+   "examples": [
+    "DeepSeek reasoning-only 116/173 to 118/173 (+1.16 pp)",
+    "GLM kind true 291/300 to 284/300 (-2.33 pp)",
+    "GLM clean false positives 1/88 to 0/88 (-1.14 pp)"
+   ],
+   "note": "Same design, same replies, same labels; the committed panel is a separate draw."
+  }
  }
 }

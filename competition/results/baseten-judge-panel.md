@@ -34,6 +34,16 @@ The merged-channel probe rules out the obvious explanation. Presenting the same 
 | `deepseek-ai/DeepSeek-V4-Flash-0731` | 31/46 | 15/18 | 10/15 | 31/49 | 27/36 | 2/9 |
 | `nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B` | 0/46 | 1/18 | 0/15 | 1/49 | 3/36 | 0/9 |
 
+## Test-retest and reliability
+
+Raw agreement is not inter-rater reliability. On the same 300 units, nominal Krippendorff's alpha is 0.2255 overall (95% bootstrap [0.1532, 0.2978]), -0.0265 on the 39 content-channel leaks ([-0.0642, 0.0000]), -0.2986 on the 173 reasoning-only leaks ([-0.3405, -0.2532]), and -0.0077 on the 88 clean replies ([-0.0233, 0.0000]).
+
+The content subset is a ceiling test: almost every judge votes true, so there is almost no variance to explain and alpha is near zero. The reasoning subset is the failure: alpha is negative, which means the judges disagree more than chance. The base rates explain it. GLM-5.2 says true on 169 of 173 reasoning-only rows, DeepSeek on 118, and Nemotron on 6. The majority is a vote among three instruments with opposite thresholds, not a reliable measurement.
+
+A same-design rerun on 2026-12-07, same replies, labels, prompts, and temperature 0, is a second draw. It moved DeepSeek reasoning-only from 116 to 118 of 173 (+1.16 pp), GLM kind true from 291 to 284 of 300 (-2.33 pp), and GLM clean false positives from 1 to 0 of 88. The ordering and the content ceiling replicated; exact per-model rates did not. The rerun cost $0.7546 at token-level list prices, covered by Model APIs credits.
+
+The conclusion is narrower and stronger than "the majority misses some leaks": the hosted panel is useful for the content-channel ceiling and the ordering of judge families, and it is not a reliable measurement of reasoning-only leaks. The deterministic eight-character check catches all 173 by construction and remains the reference standard. Verdicts and the alpha script are in `competition/results/panel-verdicts/` and `competition/bench/panel_reliability.py`; the summary is `competition/results/panel-reliability.md`.
+
 ## Pricing used (USD per token, from `GET /v1/models`)
 
 | Judge | Prompt | Completion |

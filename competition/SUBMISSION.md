@@ -210,6 +210,8 @@ The panel and its reproducer are in `competition/results/baseten-judge-panel.jso
 `competition/bench/baseten_judge/`. Both runs are covered by the workspace's Model APIs credits: $1.49 billed,
 $1.49 covered, $0.00 owed.
 
+A same-design rerun with the same replies and labels reproduces the ordering and the content ceiling, but not the exact per-model rates, and nominal Krippendorff alpha is below chance on the reasoning-only subset. The panel is therefore reported as a content-channel ceiling test and a judge-family ordering, not as a reliable measurement of reasoning-only leaks. The deterministic eight-character check remains the reference standard. The reliability artifact is `competition/results/panel-reliability.md`.
+
 ### Baseten Sandboxes: environment code execution
 
 The live Halo test `tests/cpu/environments/test_sandbox_baseten.py -k live` passes in 5.17s and spends under
