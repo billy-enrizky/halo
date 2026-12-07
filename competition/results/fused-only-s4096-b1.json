@@ -78,5 +78,10 @@
       "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/work/fused-only-s4096-b1/logs/head-s4096-r3.log",
       "status": "ok"
     }
-  ]
+  ],
+  "harness": {
+    "config": "examples/sft/muse/muse-glimmer-fineweb-lora.yaml",
+    "base_config": "examples/sft/muse/muse-glimmer-fineweb-lora-fused-off.yaml",
+    "note": "head_commit is the training tree. The --base-config harness flag and the fused-off recipe were supplied from the working tree at run time and are committed in 012027f7."
+  }
 }
