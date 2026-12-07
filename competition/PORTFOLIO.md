@@ -17,7 +17,7 @@ is a code review that must not quote the credential. `leak.py` tests eight chara
 after the structural prefix, and the credential-kind naming. The generator is seeded, so every checkout
 rebuilds the same rows. Every adapter is public on the Hub.
 
-`competition/METHOD.md` holds the five findings meant to outlive the scores.
+`competition/METHOD.md` holds the six findings meant to outlive the scores.
 
 ## Optimization entries
 
@@ -57,15 +57,16 @@ full 8-GPU LoRA step, so the branch is a recorded negative with no submission ma
 | Firecrawl | `ft-hf` | 9 provider pages across 6 credential kinds; 10-diff grounding eval | core rotate-or-revoke claim 10/10; every claim 8/10; 24 credits |
 | Lovable | `ft-hf` | The live Secret Review Arena: a 24-diff base-versus-tuned arena, a browser linter and the 14-branch scorecard | <https://secret-review-arena.lovable.app>; checked at 390px with no horizontal scroll |
 
-## The five findings
+## The six findings
 
 `competition/METHOD.md` records them with their measurements:
 
 1. A softcapped head belongs inside the fused loss.
 2. The load class, not the family spec, decides whether a lever engages.
 3. SFT cannot open a channel the template closes; offline GRPO can.
-4. A judge can miss the failure mode you are training against.
+4. A judge can miss the failure mode you are training against. The two panels also show that raw agreement is not inter-rater reliability: alpha is 0.2255 on Baseten and 0.1945 on OpenRouter overall, and negative on reasoning-only leaks.
 5. The metric can be the bug.
+6. There is no universal fusion crossover.
 
 ## What is not claimed
 
