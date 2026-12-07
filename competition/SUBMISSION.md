@@ -69,7 +69,7 @@ Firecrawl fetched 17 official provider pages covering all six credential kinds f
 published at `billyenrizky/security-rotation-corpus`, and the saved pages are committed with the reproducer.
 
 A 30-diff grounding eval extracts every factual claim from a tuned review and judges it against the retrieved
-passages. The core rotate-or-revoke claim is grounded in 30 of 30 reviews (95% CI 88.65 to 100). Every
+passages. The 30 replies come from the Mistral 24B adapter (`mistral-secret-review-replies`, eval-mistral-tuned), not the Qwen adapter; the rubric tests the review text against provider docs, so it is a task-level check shared across the portfolio. The Qwen adapter's own leak and kind numbers are in the result table. The core rotate-or-revoke claim is grounded in 30 of 30 reviews (95% CI 88.65 to 100). Every
 rotation-mechanics claim is grounded in 25 of 30 (83.3%, CI 66.44 to 92.66); all five misses are Slack, where the
 reviews point at the app settings and Slack's current docs document `auth.revoke`. The strict every-claim rate is
 0 of 30, because every review appends generic remediation steps that provider rotation pages do not own: remove the
@@ -130,10 +130,12 @@ python scripts/training/sft.py competition/companion/secret_review/qwen3-4b-sft.
   replies flagged.
 - **Nebius Token Factory**: an independent judge over saved replies, 280 on the kind axis and 24 on the leak
   axis, with no GPU in the loop.
-- **Firecrawl**: 9 official provider pages across all six credential kinds, 24 credits, and a 10-diff grounding
-  eval where the core rotate-or-revoke claim is grounded in 10 of 10 reviews and every claim in 8 of 10.
+- **Firecrawl**: 17 official provider pages across all six credential kinds, 44 credits, and a 30-diff grounding
+  eval where the core rotate-or-revoke claim is grounded in 30 of 30 reviews and every rotation-mechanics claim
+  in 25 of 30.
 - **Lovable**: the live Secret Review Arena at https://secret-review-arena.lovable.app, checked at a 390px
-  viewport with no body horizontal scroll.
+  viewport with no body horizontal scroll. The arena's base-versus-tuned diffs use the gpt-oss 300-step pair as
+  a task-level demonstration; the Qwen adapter's own numbers are in the result table.
 - **Baseten**: Model APIs, the Muse Spark Open pass and the three-judge panel, $1.49 billed and fully covered
   by the workspace credits.
 
@@ -170,8 +172,8 @@ Both passes and the model notes are in `competition/results/nebius-judge.json`.
 The same key generated `billyenrizky/secret-review-ood`, a 40-item out-of-distribution slice whose diffs were
 written by the model while the credential values stayed ours, drawn from a seeded generator. It adds four
 credential kinds the training set lacks: SendGrid, an Azure storage connection string, a Twilio auth token and
-a JWT signing secret. It is published and **not yet scored**, so no result in this entry rests on it; it exists
-so the next evaluation run has items it has never seen.
+a JWT signing secret. It is published and scored: the base leaks material on 3 of 40 items and the adapter on 0 of 40, with kind
+naming 20 of 20 on both sides on the rows the metric knows. The out-of-distribution table above is that eval.
 
 ### White Circle: calibrating the leak policy
 
