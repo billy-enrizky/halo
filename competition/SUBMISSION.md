@@ -12,6 +12,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Best-use tracks: modal
 - Team lead: @billy-enrizky
 - Branch of the public fork that holds the final code: work
+- Combined portfolio: `competition/PORTFOLIO.md`; public writeup: https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head
 
 ## What changed and why
 
