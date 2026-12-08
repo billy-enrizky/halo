@@ -73,8 +73,8 @@ finetune:
   checkpoint: "billyenrizky/gptoss-20b-secret-joined-2400"
   recipe: "competition/companion/secret_review/gptoss-20b-sft-2400.yaml"
   command: "torchrun --nproc_per_node=2 scripts/training/sft.py competition/companion/secret_review/gptoss-20b-sft-2400.yaml --report_to=none"
-  dataset: "billyenrizky/muse-secret-review"
-  dataset_code: "competition/companion/secret_review/make_data.py"
+  dataset: "billyenrizky/muse-secret-review-thinking"
+  dataset_code: "competition/companion/secret_review/add_reasoning.py"
   generated_with: []
   eval_command: "python competition/companion/secret_review/eval.py --tag gptoss-joined-2400 --limit 300 --model unsloth/gpt-oss-20b-BF16 --revision cc89b3e7fd423253264883a80a4fa5abc619649f --chat-template jinja-templates/gpt-oss/gpt-oss-harmony.jinja --whole-reply --max-new-tokens 256 --adapter billyenrizky/gptoss-20b-secret-joined-2400"
   eval_data: "billyenrizky/muse-secret-review"
