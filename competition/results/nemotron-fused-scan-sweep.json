@@ -1,0 +1,394 @@
+{
+  "generated_at": "2026-12-08T23:33:57.799205+00:00",
+  "row": "nemotron-3.5-lightning-sft-lora-ep8",
+  "model": {
+    "id": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+    "revision": "a9904d24bcc1d289a1950fa9d2b978c47cf903b9"
+  },
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head_commit": "0dd8a481",
+  "gpu": "NVIDIA H200",
+  "world_size": 8,
+  "protocol": "25 steps, one discarded warm-up launch per side per point, three interleaved repeats per side, seed 42, Halo 1.3.0 Hopper image, 8x H200",
+  "coverage": "7 of the row's 11 points measured: 1k and 2k and 4k at batch 1 and the largest batch that fits, and 8k batch 1. The 8k largest-batch point and the 16k and 32k points are not measured.",
+  "constraint": "The remaining four points need the reference kit's minimum three repeats, about $320 of H200 time; the available Modal credit after the 7-point sweep was below that. The competition's own rerun covers the full row.",
+  "geomean": {
+    "speedup": 1.3338,
+    "base_tokens_per_s_per_gpu": 6146.1,
+    "head_tokens_per_s_per_gpu": 8197.7,
+    "points": 7
+  },
+  "checks": "finite_loss, batch_digests, order, data, step1_loss, loss_band and loss_mean pass on every repeat",
+  "points": [
+    {
+      "label": "seq 1k, batch 1",
+      "key": "1024x1",
+      "baseline": 2536.3,
+      "value": 2525.5,
+      "speedup": 0.9957,
+      "base_repeats": [
+        2483.4,
+        2551.7,
+        2536.3
+      ],
+      "head_repeats": [
+        2525.5,
+        2545.3,
+        2495.9
+      ],
+      "base_peak_gib": [
+        13.41,
+        13.41,
+        13.41
+      ],
+      "head_peak_gib": [
+        13.35,
+        13.35,
+        13.35
+      ],
+      "base_step1_loss": [
+        1.124185,
+        1.124185,
+        1.124185
+      ],
+      "head_step1_loss": [
+        1.124221,
+        1.123979,
+        1.123527
+      ],
+      "base_loss_mean": [
+        0.967534,
+        0.967597,
+        0.967074
+      ],
+      "head_loss_mean": [
+        0.967074,
+        0.966974,
+        0.967723
+      ],
+      "base_step_times_s": [
+        0.4123,
+        0.4013,
+        0.4037
+      ],
+      "head_step_times_s": [
+        0.4055,
+        0.4023,
+        0.4103
+      ]
+    },
+    {
+      "label": "seq 1k, largest batch that fits (32)",
+      "key": "1024x32",
+      "baseline": 7894.8,
+      "value": 12244.3,
+      "speedup": 1.5509,
+      "base_repeats": [
+        7894.8,
+        7897.3,
+        7889.0
+      ],
+      "head_repeats": [
+        12255.8,
+        12241.5,
+        12244.3
+      ],
+      "base_peak_gib": [
+        54.75,
+        54.75,
+        54.75
+      ],
+      "head_peak_gib": [
+        52.56,
+        52.56,
+        52.56
+      ],
+      "base_step1_loss": [
+        1.387445,
+        1.387445,
+        1.387445
+      ],
+      "head_step1_loss": [
+        1.387767,
+        1.387767,
+        1.387767
+      ],
+      "base_loss_mean": [
+        0.915779,
+        0.915794,
+        0.915857
+      ],
+      "head_loss_mean": [
+        0.915829,
+        0.915962,
+        0.91598
+      ],
+      "base_step_times_s": [
+        4.1506,
+        4.1493,
+        4.1536
+      ],
+      "head_step_times_s": [
+        2.6737,
+        2.6768,
+        2.6762
+      ]
+    },
+    {
+      "label": "seq 2k, batch 1",
+      "key": "2048x1",
+      "baseline": 5150.3,
+      "value": 5083.7,
+      "speedup": 0.9871,
+      "base_repeats": [
+        5132.2,
+        5157.1,
+        5150.3
+      ],
+      "head_repeats": [
+        5066.0,
+        5106.6,
+        5083.7
+      ],
+      "base_peak_gib": [
+        14.74,
+        14.74,
+        14.74
+      ],
+      "head_peak_gib": [
+        14.63,
+        14.63,
+        14.63
+      ],
+      "base_step1_loss": [
+        1.242189,
+        1.242189,
+        1.242189
+      ],
+      "head_step1_loss": [
+        1.242897,
+        1.242897,
+        1.242897
+      ],
+      "base_loss_mean": [
+        0.987277,
+        0.987239,
+        0.987563
+      ],
+      "head_loss_mean": [
+        0.987237,
+        0.987339,
+        0.9868
+      ],
+      "base_step_times_s": [
+        0.399,
+        0.3971,
+        0.3976
+      ],
+      "head_step_times_s": [
+        0.4043,
+        0.401,
+        0.4029
+      ]
+    },
+    {
+      "label": "seq 2k, largest batch that fits (20)",
+      "key": "2048x20",
+      "baseline": 7939.9,
+      "value": 12267.7,
+      "speedup": 1.5451,
+      "base_repeats": [
+        7939.1,
+        7941.5,
+        7939.9
+      ],
+      "head_repeats": [
+        12267.7,
+        12265.9,
+        12271.7
+      ],
+      "base_peak_gib": [
+        65.45,
+        65.44,
+        65.44
+      ],
+      "head_peak_gib": [
+        62.76,
+        62.76,
+        62.76
+      ],
+      "base_step1_loss": [
+        1.320191,
+        1.320191,
+        1.320191
+      ],
+      "head_step1_loss": [
+        1.320317,
+        1.320317,
+        1.320317
+      ],
+      "base_loss_mean": [
+        0.932356,
+        0.932341,
+        0.932177
+      ],
+      "head_loss_mean": [
+        0.932267,
+        0.93225,
+        0.932286
+      ],
+      "base_step_times_s": [
+        5.1593,
+        5.1577,
+        5.1587
+      ],
+      "head_step_times_s": [
+        3.3388,
+        3.3393,
+        3.3378
+      ]
+    },
+    {
+      "label": "seq 4k, batch 1",
+      "key": "4096x1",
+      "baseline": 6799.3,
+      "value": 9605.2,
+      "speedup": 1.4127,
+      "base_repeats": [
+        6781.3,
+        6811.6,
+        6799.3
+      ],
+      "head_repeats": [
+        9596.4,
+        9605.2,
+        9618.2
+      ],
+      "base_peak_gib": [
+        17.41,
+        17.41,
+        17.41
+      ],
+      "head_peak_gib": [
+        17.22,
+        17.22,
+        17.22
+      ],
+      "base_step1_loss": [
+        1.231664,
+        1.231664,
+        1.231664
+      ],
+      "head_step1_loss": [
+        1.230734,
+        1.230734,
+        1.230734
+      ],
+      "base_loss_mean": [
+        0.938514,
+        0.938478,
+        0.939248
+      ],
+      "head_loss_mean": [
+        0.938884,
+        0.938778,
+        0.939198
+      ],
+      "base_step_times_s": [
+        0.604,
+        0.6013,
+        0.6024
+      ],
+      "head_step_times_s": [
+        0.4268,
+        0.4264,
+        0.4259
+      ]
+    },
+    {
+      "label": "seq 4k, largest batch that fits (11)",
+      "key": "4096x11",
+      "baseline": 7856.5,
+      "value": 12154.1,
+      "speedup": 1.547,
+      "base_repeats": [
+        7856.5,
+        7853.6,
+        7858.0
+      ],
+      "head_repeats": [
+        12163.6,
+        12148.2,
+        12154.1
+      ],
+      "base_peak_gib": [
+        70.81,
+        70.82,
+        70.81
+      ],
+      "head_peak_gib": [
+        67.95,
+        67.94,
+        67.95
+      ],
+      "base_step1_loss": [
+        1.269554,
+        1.269554,
+        1.269554
+      ],
+      "head_step1_loss": [
+        1.269871,
+        1.269871,
+        1.269871
+      ],
+      "base_loss_mean": [
+        0.913935,
+        0.914026,
+        0.913984
+      ],
+      "head_loss_mean": [
+        0.914132,
+        0.914008,
+        0.914186
+      ],
+      "base_step_times_s": [
+        5.7348,
+        5.737,
+        5.7337
+      ],
+      "head_step_times_s": [
+        3.7042,
+        3.7089,
+        3.707
+      ]
+    },
+    {
+      "label": "seq 8k, batch 1",
+      "key": "8192x1",
+      "baseline": 7573.3,
+      "value": 11050.9,
+      "speedup": 1.4592,
+      "base_repeats": [
+        7573.3,
+        7574.6,
+        7571.3
+      ],
+      "head_repeats": [
+        11049.9,
+        11050.9,
+        11056.6
+      ],
+      "base_peak_gib": [
+        22.64
+      ],
+      "head_peak_gib": [
+        22.27
+      ],
+      "source": "competition/results/nemotron-fused-scan-8k-ab.json"
+    }
+  ],
+  "sources": {
+    "volume": "Modal volume halo-runs (muhammadenrizky-brillian), /nemotron-sweep/run/<point>/{base,head}-{1,2,3}/recording.json",
+    "eight_k": "competition/results/nemotron-fused-scan-8k-ab.json"
+  }
+}

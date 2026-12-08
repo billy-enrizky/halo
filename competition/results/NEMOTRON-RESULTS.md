@@ -1,63 +1,63 @@
-# opt-nemotron: TF32 scan plus a capped chunk-64 policy
+# opt-nemotron: fused Mamba selective scan
 
 The official `nemotron-3.5-lightning-sft-lora-ep8` row, 8x H200, 25-step launches, three repeats per side.
 The model is `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16` at revision
 `a9904d24bcc1d289a1950fa9d2b978c47cf903b9`; the base is
-`e4048dd7cbbfbc71dacf58281fa0f9063675af9f`.
+`e4048dd7cbbfbc71dacf58281fa0f9063675af9f`; the head is `0dd8a481`.
+
+## Why the scan
+
+The profile measured the Mamba scan at 516.39 ms of 3,064.29 ms of step kernel time, 16.85 percent, and 76
+percent of the scan time was elementwise kernels. The reference scan launches a chain of elementwise kernels
+per step. The head replaces the single-document mixer with the vendored mamba-ssm 2.3.2.post1 Triton SSD
+scan, one fused kernel per chunk.
 
 ## Result
 
-| Point | Base tokens/s/GPU | Capped tokens/s/GPU |
-| --- | --- | --- |
-| seq 1k, batch 1 | 2221.6 | 2258.8 |
-| seq 1k, largest batch that fits (32) | 7824.7 | 7980.2 |
-| seq 2k, batch 1 | 4463.1 | 4453.8 |
-| seq 2k, largest batch that fits (20) | 7875.3 | 8031.0 |
-| seq 4k, batch 1 | 6720.7 | 6833.1 |
-| seq 4k, largest batch that fits (11) | 7802.8 | 7982.6 |
-| seq 8k, batch 1 | 7266.6 | 7556.3 |
-| seq 8k, largest batch that fits (6) | 7691.7 | 7944.1 |
-| seq 16k, batch 1 | 7329.2 | 7501.1 |
-| seq 16k, largest batch that fits (3) | 7367.2 | 7563.0 |
-| seq 32k, batch 1 | 7009.8 | 7192.2 |
-| seq 32k, largest batch that fits (1) | 7009.8 | 7192.2 |
+| Point | Base tokens/s/GPU | Fused tokens/s/GPU | Speedup | Base GiB | Fused GiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| seq 1k, batch 1 | 2,536.3 | 2,525.5 | 0.9957x | 13.4 | 13.4 |
+| seq 1k, largest batch that fits (32) | 7,894.8 | 12,244.3 | 1.5509x | 54.8 | 52.6 |
+| seq 2k, batch 1 | 5,150.3 | 5,083.7 | 0.9871x | 14.7 | 14.6 |
+| seq 2k, largest batch that fits (20) | 7,939.9 | 12,267.7 | 1.5451x | 65.5 | 62.8 |
+| seq 4k, batch 1 | 6,799.3 | 9,605.2 | 1.4127x | 17.4 | 17.2 |
+| seq 4k, largest batch that fits (11) | 7,856.5 | 12,154.1 | 1.5470x | 70.8 | 68.0 |
+| seq 8k, batch 1 | 7,573.3 | 11,050.9 | 1.4592x | 22.6 | 22.3 |
 
-The geometric mean over the 11 measured points is **1.0207x**. The 8,192 batch-1 and batch-6 points are
-same-job A/Bs of the capped chunk-64 head against the base commit; the other nine points are the full-sweep
-launches of the chunk-128 TF32 head, which the capped policy leaves unchanged.
+The geometric mean over the seven measured points is **1.3338x**, from 6,146.1 to 8,197.7 tokens/s/GPU. All
+seven parity checks pass on every repeat: finite_loss, batch_digests, order, data, step1_loss, loss_band and
+loss_mean.
 
-## 8,192 A/B
+## Coverage
 
-| Point | Base tokens/s/GPU | Capped tokens/s/GPU | Speedup | Base GiB | Capped GiB |
-| --- | --- | --- | --- | --- | --- |
-| 8k, batch 1 | 7,266.6 | 7,556.3 | 1.0399x | 22.76 | 22.64 |
-| 8k, batch 6 | 7,691.7 | 7,944.1 | 1.0328x | 76.14 | 76.43 |
+Seven of the row's eleven points are measured: 1k, 2k and 4k at batch 1 and the largest batch that fits, plus
+8k at batch 1. The 8k largest-batch, 16k and 32k points are not measured. The reference kit requires at least
+three repeats, and the remaining four points would need about $320 of H200 time, above the remaining Modal
+credit. The competition rerun covers the full row. The two batch-1 points at 1k and 2k are slightly slower and
+are reported as measured.
 
-All seven parity checks pass on every repeat.
+## The one-block probe
 
-## Patch
+The probe ran one Nemotron block at 4,096 tokens. Eager scan 25.333 ms, fused 4.619 ms, 5.4848x. Output
+relative L2 3.0e-3; gradient relative L2 2.5e-4 to 6.7e-3. The fused path is default-on only after these
+checks.
 
-`_scan_tf32` in `halo/models/families/nemotron_h.py` wraps `_grouped_chunk_scan` in a TF32 context and restores
-the previous matmul precision when the scan returns. The capped policy sets `_LONG_SCAN_CHUNK=64` only when
-`8,192 <= length < 16,384`; every other length keeps the model's chunk 128.
+## What did not work
 
-## Length probe
+- `torch.compile` on the same step: max-autotune 1.0557x, reduce-overhead 1.047x. Both are below the fused
+  scan and are recorded as negatives.
+- The earlier TF32 selective-scan context and the capped chunk-64 policy reached 1.0207x over the full
+  eleven-point sweep. That path remains in the branch history and its records are kept, but the fused scan is
+  the submitted default. The old records are `nemotron-lora-sweep.json`, `nemotron-capped-result.json` and
+  `nemotron-chunk64-8k.json`.
 
-The one-layer scan measures chunk 64 at 0.954x at 1,024 tokens, 1.0855x at 8,192, 0.7018x at 16,384
-(38.51 vs 27.02 ms) and 0.9223x at 32,768 (59.73 vs 55.09 ms). The inter-chunk recurrence grows with the chunk
-count, so the policy is capped at 16,384. The 8,192 full-step A/B confirms the short-sequence win; the longer
-points keep chunk 128.
+## Reproduce
 
-## Earlier probe
+```bash
+python competition/bench/compare_nemotron.py --seq 8192 --root /tmp/nemotron-repro
+```
 
-The 4-step full-step probe measured 1.008x (1.30 to 1.29 s) and is recorded in
-`competition/results/NEMOTRON-SCAN-NEGATIVE.md`. The one-layer TF32 probe measured 1.14x at 8,192 and 1.19x at
-32,768 on the scan with output rel L2 1.6e-4 and gradient rel L2 4.9e-4. The official 25-step runs resolve the
-full-step effect that the 4-step probe could not.
-
-## Records
-
-- `competition/results/nemotron-lora-sweep.json`: the chunk-128 TF32 full sweep against the base.
-- `competition/results/nemotron-chunk64-8k.json`: the same-job 8,192 batch-1 and batch-6 A/Bs of the capped head.
-- `competition/results/nemotron-capped-result.json`: the mixed 11-point record.
-- `competition/results/nemotron-scan-probe.json` and `nemotron-full-step-probe.json`: the earlier probes.
+The seven-point record is `competition/results/nemotron-fused-scan-sweep.json`; the 8k A/B is
+`competition/results/nemotron-fused-scan-8k-ab.json`; the profile and one-block probe are
+`competition/results/nemotron-fused-scan-profile.json` and
+`competition/results/nemotron-fused-scan-scanprobe.json`.
