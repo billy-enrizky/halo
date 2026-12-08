@@ -129,7 +129,7 @@ finetune:
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
   used: "Modal: the parity probe, the batch-1 sweep and the 1,024 x32 largest-batch point, 8x H200 on the Halo 1.3.0 hopper image, with the halo-runs volume holding the per-launch JSON. Hugging Face Jobs: the 2,048 x16, 4,096 x8, 8,192 x4 and 16,384 x2 largest-batch points, same flavor, because the Modal workspace reached its spend limit."
-  url: ""           # where to look at what you built, for example a demo
+  url: "https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head"
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
