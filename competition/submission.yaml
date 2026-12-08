@@ -120,7 +120,8 @@ notes: The patch is `_scan_tf32` and the capped `_LONG_SCAN_*` constants in `hal
   at revision `a9904d24bcc1d289a1950fa9d2b978c47cf903b9`; the base is `e4048dd7cbbfbc71dacf58281fa0f9063675af9f`. The full
   sweep is `competition/results/nemotron-lora-sweep.json`; the 8k A/B is `competition/results/nemotron-chunk64-8k.json`; the
   mixed record is `competition/results/nemotron-capped-result.json`; the earlier probes are `competition/results/nemotron-scan-probe.json`
-  and `competition/results/nemotron-full-step-probe.json`.
+  and `competition/results/nemotron-full-step-probe.json`. An earlier 4-step full-step probe measured 1.008x (1.30 to 1.29
+  s), inside noise; the official 25-step runs resolve the effect.
 limitations: One GPU type, one seed, three repeats per side. The 8,192 batch-1 and batch-6 points are same-job A/Bs of the
   capped chunk-64 head against the base commit; the other nine points are the full-sweep launches of the chunk-128 TF32 head,
   which the capped policy leaves unchanged. The 16,384 and 32,768 points keep chunk 128 because chunk 64 is slower there (0.7018x
