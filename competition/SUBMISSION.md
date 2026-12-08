@@ -56,5 +56,6 @@ full sweep is in `competition/results/nemotron-lora-sweep.json`; the official ro
 One GPU type, one seed, three repeats. The largest-batch points are capped at 49,152 tokens per micro-batch.
 The 32,768 batch-1 and largest-batch row points resolve to the same batch-1 launch. The gain is a whole-step
 gain, not the scan-level 1.14x to 1.19x. A point within noise counts as 1.0.
-A shape-aware chunk-64 threshold is measured at the one-layer level (1.0855x at 8,192, 0.954x at
-1,024) but not swept at the full step, so the submitted tree keeps chunk 128.
+A shape-aware chunk-64 policy is measured at 8,192 tokens (1.0855x on the scan; 1.0179x on the full
+step, 7,446.6 to 7,579.8 tokens/s/GPU) but not at 16,384 or 32,768 (0.7018x and 0.9223x on the
+scan), so the submitted tree keeps chunk 128 and the TF32 scan.

@@ -43,10 +43,14 @@ The 4-step full-step probe measured 1.008x (1.30 to 1.29 s) and is recorded in
 32,768 on the scan, with output rel L2 1.6e-4 and gradient rel L2 4.9e-4. The official 25-step runs resolve
 the full-step effect that the 4-step probe could not.
 
-## Future lever
+## Future lever: shape-aware chunk 64
 
-The one-layer probe also measured a shape-aware chunk-size threshold. At 8,192 tokens, chunk 64 runs
-10.945 ms against 11.881 ms for chunk 128, a 1.0855x block speedup, while at 1,024 tokens chunk 64 is
-2.865 ms against 2.734 ms, 0.954x. A threshold at 8,192 tokens is therefore the next candidate, but it
-was not swept at the full step: the inter-chunk recurrence grows with the chunk count, and the 16k and
-32k shapes are unmeasured. The submitted tree keeps chunk 128 and the TF32 patch only.
+The one-layer probe and a one-point full-step A/B measured a shape-aware chunk-64 policy. At 8,192 tokens,
+chunk 64 is 1.0855x on the scan and 1.0179x on the full step against the submitted TF32 tree (7,446.6 to
+7,579.8 tokens/s/GPU, all seven parity checks, peak 22.76 to 22.64 GiB). The lever does not extend to longer
+sequences: at 16,384 tokens chunk 64 is 0.7018x on the scan (38.51 vs 27.02 ms), and at 32,768 tokens
+0.9223x (59.73 vs 55.09 ms), because the inter-chunk recurrence grows with the chunk count. At 1,024 tokens
+chunk 64 is 0.954x, so a safe policy would use it only in the 8,192 to 16,383 window. That would lift two of
+the eleven measured points and about 0.3% of the geometric mean. The full-sweep cost for that gain was not
+justified, so the submitted tree keeps chunk 128 and the TF32 scan. Records:
+`competition/results/nemotron-chunk64-probe.json` and `competition/results/nemotron-chunk64-ab.json`.
