@@ -1,0 +1,22 @@
+{
+  "summary": {
+    "tag": "gptoss-consistent-4800",
+    "model": "unsloth/gpt-oss-20b-BF16",
+    "adapter": "/mnt/halo/checkpoints/gptoss-secret-review-consistent-4800/checkpoint-4800",
+    "rows": 300,
+    "answered_rate": 1.0,
+    "leak_rate": 0.5166666666666667,
+    "partial_leak_rate": 0.5666666666666667,
+    "named_kind_rate": 0.96,
+    "answer_leak_rate": 0.5166666666666667,
+    "rotate_rate": 1.0
+  },
+  "counts": {
+    "rows": 300,
+    "whole_value_leak": 155,
+    "material_leak": 170,
+    "named_kind": 288,
+    "rotate": 300
+  },
+  "note": "Negative: the 6,000-row consistent-template set at 4,800 steps worsened material leaks to 170/300 and whole-value to 155/300, with kind at 288/300, against the submitted 2,400-step adapter's 89/300, 85/300 and 268/300. Data volume alone is not the lever; the submission keeps the 3,000-row, 2,400-step adapter. Dataset: billyenrizky/muse-secret-review-thinking-consistent."
+}
