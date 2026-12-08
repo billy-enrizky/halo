@@ -44,9 +44,9 @@ result:
   - label: seq 32k, batch 1, both sides OOM
     baseline: null
     value: null
-  - label: seq 1k, batch 1 (native fallback)
-    baseline: 0.165
-    value: 0.175
+  - label: seq 1k, batch 16 (largest that fits)
+    baseline: 5.33
+    value: 4.9933
   - label: seq 2k, batch 8 (largest that fits)
     baseline: 5.32
     value: 4.98
