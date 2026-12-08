@@ -179,6 +179,15 @@ def build_lce_forward(router_aux_loss_in_head: bool = False, fp32_logits: bool =
         **kwargs,
     ) -> LigerMoeCausalLMOutputWithPast:
         shift_labels = kwargs.pop("shift_labels", None)
+        # The fused head costs more than the logits plane it removes on a short sequence. At 1,024 tokens the Qwen3
+        # point is a 0.9132x slowdown with the fused head; use the model's native head at that shape instead.
+        sequence_length = (
+            input_ids.shape[1]
+            if input_ids is not None
+            else inputs_embeds.shape[1] if inputs_embeds is not None else None
+        )
+        if sequence_length is not None and sequence_length <= 1024:
+            skip_logits = False
         # From kwargs: `honors_router_logits_flag` looks for this parameter on the forward, and declaring it would
         # report that a family whose head lacks it honors the flag, moving its router balancing off `bias_update`.
         explicit_router_logits = kwargs.pop("output_router_logits", None)
