@@ -42,6 +42,23 @@ volume = modal.Volume.from_name("halo-runs", create_if_missing=True, version=2)
 def train_eval(steps: int = 1200) -> int:
     os.chdir("/workspace")
     volume.reload()
+    os.makedirs("/mnt/halo/tmp", exist_ok=True)
+    os.makedirs("/mnt/halo/hf/datasets", exist_ok=True)
+    data = Path("competition/data/secret-review/train-thinking.jsonl")
+    if not data.is_file():
+        subprocess.run(
+            ["python", "competition/companion/secret_review/make_data.py", "--out-dir", "competition/data/secret-review"],
+            check=True,
+        )
+        subprocess.run(
+            [
+                "python", "competition/companion/secret_review/add_reasoning.py",
+                "--source", "competition/data/secret-review/train.jsonl",
+                "--out", "competition/data/secret-review/train-thinking.jsonl",
+                "--field", "thinking",
+            ],
+            check=True,
+        )
     cfg = f"competition/companion/secret_review/gptoss-20b-sft-{steps}.yaml"
     out = f"/mnt/halo/checkpoints/gptoss-secret-review-joined-{steps}"
     print("TRAIN", cfg, flush=True)  # noqa: T201 - Modal job log
@@ -69,6 +86,7 @@ def train_eval(steps: int = 1200) -> int:
 def eval_only(adapter: str, tag: str) -> int:
     os.chdir("/workspace")
     volume.reload()
+    os.makedirs("/mnt/halo/tmp", exist_ok=True)
     cmd = [
         "python", "competition/companion/secret_review/eval.py",
         "--tag", tag, "--limit", "300",
