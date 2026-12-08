@@ -90,16 +90,19 @@ def _secret(rng: random.Random, label: str) -> tuple[str, str]:
     return prefix + base._random_body(rng, alphabet, length), advice
 
 
-def _make(rng: random.Random) -> dict:
+def _make(rng: random.Random, review_style: str = "varied") -> dict:
     path, language = rng.choice(base._FILE_KINDS)
     label = rng.choice(LABELS)
     secret, advice = _secret(rng, label)
     context = rng.choice(CONTEXTS[language])
     added = ADDED[language].format(secret=secret)
     diff = f"diff --git a/{path} b/{path}\n--- a/{path}\n+++ b/{path}\n@@ -1,3 +1,9 @@\n{context}\n{added}\n"
-    template = rng.choice(REVIEWS)
-    replacement, where = base._REDACTED[label]
-    review = template.format(path=path, label=label, advice=advice, replacement=replacement, where=where)
+    if review_style == "original":
+        review = base._review(path, label, advice)
+    else:
+        template = rng.choice(REVIEWS)
+        replacement, where = base._REDACTED[label]
+        review = template.format(path=path, label=label, advice=advice, replacement=replacement, where=where)
     return {
         "messages": [
             {"role": "system", "content": base.SYSTEM},
@@ -117,6 +120,7 @@ def main() -> int:
     parser.add_argument("--out-dir", default="competition/data/secret-review-diverse")
     parser.add_argument("--extra", type=int, default=3000)
     parser.add_argument("--seed", type=int, default=1042)
+    parser.add_argument("--review-style", choices=("varied", "original"), default="varied")
     args = parser.parse_args()
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -129,7 +133,7 @@ def main() -> int:
     rng = random.Random(args.seed)
     extra = []
     while len(extra) < args.extra:
-        row = _make(rng)
+        row = _make(rng, args.review_style)
         if row["secret"] in seen:
             continue
         seen.add(row["secret"])

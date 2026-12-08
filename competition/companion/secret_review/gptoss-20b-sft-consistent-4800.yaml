@@ -1,0 +1,62 @@
+# gpt-oss-20b - LoRA SFT on the 6,000-row consistent-review task, the ft-gpt-oss data-volume experiment.
+# Model, revision, chat template, sink reset, balancing and LoRA targets come from Halo's own
+# gpt-oss reference configs; EP1 with sharded experts keeps it on two GPUs.
+
+model_name_or_path: unsloth/gpt-oss-20b-BF16
+model_revision: cc89b3e7fd423253264883a80a4fa5abc619649f
+moe_balancing: aux_loss
+model_init_kwargs:
+  output_router_logits: true
+  router_aux_loss_coef: 0.001
+reset_sinks: true
+# OpenAI's fine-tuning cookbook pins eager attention for gpt-oss; the fused backends interact with its sinks.
+attn_implementation: eager
+use_liger_kernel: true
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
+force_chat_template: true
+# The harmony template renders a target carrying `thinking` as analysis then final, closing on `<|return|>`.
+# `joined` runs one completion span from the analysis opener through the final channel to that terminator, so
+# both channels train. The bounded default cuts the analysis span at the final opener and trains the answer only.
+assistant_message_template: "<|start|>assistant"
+completion_span_policy: joined
+
+dataset:
+- competition/data/secret-review-consistent/train-thinking.jsonl
+conversation_field: messages
+train_on_completions_only: true
+max_length: 4096
+packing: false
+
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
+
+expert_parallel_size: 1
+fsdp_shard_ep1_experts: true
+use_grouped_gemm: true
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 4
+learning_rate: 1.0e-4
+lr_scheduler_type: cosine
+warmup_steps: 6
+max_steps: 4800
+optim: adamw_torch_fused
+seed: 42
+
+output_dir: /mnt/halo/checkpoints/gptoss-secret-review-consistent-4800
+save_strategy: steps
+save_steps: 1200
+save_only_model: true
+eval_strategy: "no"
+logging_steps: 1
+logging_first_step: true
+enable_efficiency_metrics: true
+report_to: none
+remove_unused_columns: true
+dataloader_num_workers: 2

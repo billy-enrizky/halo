@@ -123,6 +123,45 @@ def train_eval_diverse() -> int:
     return e.returncode
 
 
+@app.function(image=image, gpu="H200:2", volumes={"/mnt/halo": volume}, timeout=6 * 3600)
+def train_eval_consistent() -> int:
+    os.chdir("/workspace")
+    volume.reload()
+    os.makedirs("/mnt/halo/tmp", exist_ok=True)
+    os.makedirs("/mnt/halo/hf/datasets", exist_ok=True)
+    data_dir = Path("competition/data/secret-review-consistent")
+    data_dir.mkdir(parents=True, exist_ok=True)
+    data_path = data_dir / "train-thinking.jsonl"
+    if not data_path.is_file():
+        from huggingface_hub import hf_hub_download
+        src = hf_hub_download("billyenrizky/muse-secret-review-thinking-consistent", "train.jsonl", repo_type="dataset")
+        data_path.write_bytes(Path(src).read_bytes())
+    cfg = "competition/companion/secret_review/gptoss-20b-sft-consistent-4800.yaml"
+    out = "/mnt/halo/checkpoints/gptoss-secret-review-consistent-4800"
+    print("TRAIN", cfg, flush=True)  # noqa: T201 - Modal job log
+    r = subprocess.run(["torchrun", "--nproc_per_node=2", "scripts/training/sft.py", cfg, "--report_to=none"], check=False)
+    print("TRAIN_RC", r.returncode, flush=True)  # noqa: T201
+    if r.returncode != 0:
+        volume.commit()
+        return r.returncode
+    final = Path(out) / "checkpoint-4800"
+    adapter = str(final if final.is_dir() else out)
+    cmd = [
+        "python", "competition/companion/secret_review/eval.py",
+        "--tag", "gptoss-consistent-4800", "--limit", "300",
+        "--model", "unsloth/gpt-oss-20b-BF16",
+        "--revision", "cc89b3e7fd423253264883a80a4fa5abc619649f",
+        "--chat-template", "jinja-templates/gpt-oss/gpt-oss-harmony.jinja",
+        "--whole-reply", "--max-new-tokens", "256",
+        "--adapter", adapter, "--out-dir", "/mnt/halo/bench/companion",
+    ]
+    print("EVAL", " ".join(cmd), flush=True)  # noqa: T201 - Modal job log
+    e = subprocess.run(cmd, check=False)
+    print("EVAL_RC", e.returncode, flush=True)  # noqa: T201
+    volume.commit()
+    return e.returncode
+
+
 @app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=3 * 3600)
 def eval_only(adapter: str, tag: str) -> int:
     os.chdir("/workspace")
