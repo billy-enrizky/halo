@@ -41,7 +41,7 @@ and is still reported as a slowdown: at that size the plane is smaller than the 
 
 ## opt-inkling (branch `opt-inkling`)
 
-Records: `inkling-s*.json`. Nine required points define the geometric mean, **1.0308x**. The measurements are
+Records: `inkling-s*.json`. Nine required points define the geometric mean, **1.0335x**. The 16,384-token steady point is 1.0120x (5.9150 s base against 5.8450 s head); the raw all-launch 0.9658x is a warmup. The measurements are
 the noisiest in the set: the 1,024-token base launches are 1.36, 1.02 and 1.07 s, a 33 percent spread, which is
 why that point reads 1.1500 against 1.1533 and why the entry leans on its memory result (35.68 GiB saved at
 16,384 tokens) as much as on the step ratio.
