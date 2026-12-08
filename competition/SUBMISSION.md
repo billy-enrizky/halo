@@ -7,7 +7,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 - Track: ft-hf
 - Model: Qwen/Qwen3-4B-Instruct-2507, Halo's own `qwen3-4b` reference checkpoint
-- Best-use tracks: modal, white-circle, nebius, firecrawl, lovable, baseten
+- Best-use tracks: modal, white-circle, nebius, firecrawl, lovable, baseten, openrouter
 - Team lead: @billy-enrizky
 - Branch of the public fork that holds the final code: ft-hf
 
