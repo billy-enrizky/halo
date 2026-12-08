@@ -29,7 +29,7 @@ rebuilds the same rows. Every adapter is public on the Hub.
 | `opt-inkling` | opt-inkling | Inkling-2-Mini | **1.0281x** over 9 required points; 35.68 GiB saved at 16k; a 3.4% slowdown at 16k batch 1 |
 | `opt-gpt-oss` | opt-gpt-oss | GPT-OSS 20B | **1.1156x** over 11 defined points; peak 105.80 to 40.89 GiB at 32k |
 | `opt-mistral` | opt-mistral | Mistral Small 4 119B | **1.0451x** over 9 defined ratios on the public BF16 checkpoint (1.0493x over the five batch-1 points); 1k x8 1.0465x, 2k x4 1.0397x, 4k x2 1.0430x, 8k x2 1.0305x; 16k x2 and 32k b1 base OOM, heads fit |
-| `opt-nemotron` | opt-nemotron | Nemotron 3.5 Lightning 30B-A3B | **1.0182x** over 11 measured points; the 8k b1 point is 7262.4 to 7419.2 tokens/s/GPU (1.0216x) |
+| `opt-nemotron` | opt-nemotron | Nemotron 3.5 Lightning 30B-A3B | **1.0207x** over 11 measured points; the capped chunk-64 policy lifts 8k b1 to 7266.6 to 7556.3 tokens/s/GPU (1.0399x) and 8k b6 to 7691.7 to 7944.1 (1.0328x) |
 
 ## Post-training entries
 
