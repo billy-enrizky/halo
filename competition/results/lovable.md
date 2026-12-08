@@ -11,7 +11,7 @@
 1. Hero with the result line, the track count, the platform count and the out-of-distribution strip.
 2. Diff arena: 24 held-out diffs, the base and tuned replies side by side, and the material, kind and rotation badges.
 3. Paste-a-reply linter: the same eight-character material test, kind terms and rotation test in the browser.
-4. Scorecard: the 13 submitted model-track entries; the opt-nemotron negative result stays in the Space and repo.
+4. Scorecard: the 14 submitted model-track entries, including the Nemotron TF32 scan result.
 5. Platforms: the seven partner rows in the app (Modal, White Circle, Nebius, Baseten, OpenRouter,
    Firecrawl and Lovable).
 6. Reproduce: the commands and links to the Space, the GitHub repo and the adapter.
