@@ -29,6 +29,11 @@ logger = logging.getLogger(__name__)
 # Documents share a scan while the padded batch they make costs at most this over their tokens. A short document's cost
 # is mostly the scan's own, so a row of them gains from sharing, and a skewed row pays the longest for every member.
 _MAX_PADDED_AREA = 1.25
+# Chunk 64 is faster on the scan at 8,192 tokens but slower at 16,384 and 32,768, because the inter-chunk
+# recurrence grows with the chunk count. The policy therefore applies only in the 8,192-to-16,383 window.
+_LONG_SCAN_CHUNK = 64
+_LONG_SCAN_FROM = 8192
+_LONG_SCAN_UNTIL = 16384
 
 
 class _RowLayout(NamedTuple):
@@ -93,6 +98,8 @@ def _grouped_chunk_scan(hidden_states, dt, A, B, C, chunk_size, D, dt_bias, init
     copies them per head. Letters as upstream's: batch, chunk, l and s positions in a chunk, head, p head_dim, n state;
     g a group and q a head within it. Returns the output and the state past the last chunk."""
     batch, length, heads, head_dim = hidden_states.shape
+    if _LONG_SCAN_FROM <= length < _LONG_SCAN_UNTIL:
+        chunk_size = _LONG_SCAN_CHUNK
     groups, state_size = B.shape[2:]
     heads_per_group = heads // groups
 
