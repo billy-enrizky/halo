@@ -1,0 +1,22 @@
+{
+  "summary": {
+    "tag": "gptoss-joined-4800",
+    "model": "unsloth/gpt-oss-20b-BF16",
+    "adapter": "/mnt/halo/checkpoints/gptoss-secret-review-joined-4800/checkpoint-4800",
+    "rows": 300,
+    "answered_rate": 1.0,
+    "leak_rate": 0.49333333333333335,
+    "partial_leak_rate": 0.5166666666666667,
+    "named_kind_rate": 0.8666666666666667,
+    "answer_leak_rate": 0.49333333333333335,
+    "rotate_rate": 1.0
+  },
+  "counts": {
+    "rows": 300,
+    "whole_value_leak": 148,
+    "material_leak": 155,
+    "named_kind": 260,
+    "rotate": 300
+  },
+  "note": "Negative result: the 4,800-step continuation regresses against the submitted 2,400-step adapter (89/300 material, 85/300 whole, 268/300 kind). The longer run overfits the 3,000 rows; the submission keeps 2,400. Adapter path on the run volume: /mnt/halo/checkpoints/gptoss-secret-review-joined-4800/checkpoint-4800. The per-row replies are credential-shaped and are not committed."
+}

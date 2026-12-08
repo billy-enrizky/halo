@@ -109,6 +109,8 @@ artifacts:
 - "competition/results/gptoss-joined-1200-summary.json"
 - "competition/companion/secret_review/gptoss-20b-sft-2400.yaml"
 - "competition/results/gptoss-joined-2400-summary.json"
+- "competition/companion/secret_review/gptoss-20b-sft-4800.yaml"
+- "competition/results/gptoss-4800-summary.json"
 - "competition/modal/halo_gptoss.py"
 - "competition/companion/secret_review/add_reasoning.py"
 - "competition/results/gptoss-joined-eval-summary.json"

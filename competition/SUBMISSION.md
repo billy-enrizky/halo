@@ -50,6 +50,9 @@ lookup in the same file.
 The step count is the one real choice in this entry. The 300-step adapter measured 0.59 material and 0.9333
 kind; the 600-step checkpoint 0.61 and 0.8767; the 1,200-step point 0.45 and 0.8567; the submitted 2,400-step
 point 0.2967 and 0.8933. The curve is not monotone. Kind naming still improves on the 0.7333 base, at 0.8933.
+A 4,800-step continuation on the same rows regressed to 0.5167 material (155/300) and 0.8667 kind
+(260/300), so the submission keeps 2,400; the negative is recorded in
+`competition/results/gptoss-4800-summary.json`.
 
 The public X post records the submitted 2,400-step point (218 to 89 material). The public writeup linked from the manifest is the Space.
 
