@@ -108,8 +108,9 @@ notes: The patch is `_scan_tf32` in `halo/models/families/nemotron_h.py`; it wra
   fp32 contractions run at about 69 TFLOP/s. The one-layer probe measured 1.14x at 8,192 and 1.19x at 32,768 on the scan,
   with output rel L2 1.6e-4 and gradient rel L2 4.9e-4. An earlier 4-step full-step probe measured 1.008x (1.30 to 1.29 s),
   inside noise; the official 25-step launches and three repeats resolve the effect. The model is `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16`
-  at revision `a9904d24bcc1d289a1950fa9d2b978c47cf903b9`; the base is `e4048dd7cbbfbc71dacf58281fa0f9063675af9f`. The full
-  sweep is `competition/results/nemotron-lora-sweep.json`; the earlier probes are `competition/results/nemotron-scan-probe.json`
+  at revision `a9904d24bcc1d289a1950fa9d2b978c47cf903b9`; the base is `e4048dd7cbbfbc71dacf58281fa0f9063675af9f`. An unsubmitted future lever is a shape-aware chunk-64 threshold, the one-layer probe measures 1.0855x at 8,192
+  (10.945 vs 11.881 ms) and 0.954x at 1,024 (2.865 vs 2.734 ms), but the full step and the 16k/32k shapes are not
+  swept. The full sweep is `competition/results/nemotron-lora-sweep.json`; the earlier probes are `competition/results/nemotron-scan-probe.json`
   and `competition/results/nemotron-full-step-probe.json`.
 limitations: One GPU type, one seed, three repeats per side. The largest-batch points are capped at 49,152 tokens per micro-batch.
   The 32,768 batch-1 and largest-batch row points resolve to the same batch-1 launch, so the manifest reports both labels

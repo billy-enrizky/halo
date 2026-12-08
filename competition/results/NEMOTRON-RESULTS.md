@@ -42,3 +42,11 @@ The 4-step full-step probe measured 1.008x (1.30 to 1.29 s) and is recorded in
 `competition/results/NEMOTRON-SCAN-NEGATIVE.md`. The one-layer probe measured 1.14x at 8,192 and 1.19x at
 32,768 on the scan, with output rel L2 1.6e-4 and gradient rel L2 4.9e-4. The official 25-step runs resolve
 the full-step effect that the 4-step probe could not.
+
+## Future lever
+
+The one-layer probe also measured a shape-aware chunk-size threshold. At 8,192 tokens, chunk 64 runs
+10.945 ms against 11.881 ms for chunk 128, a 1.0855x block speedup, while at 1,024 tokens chunk 64 is
+2.865 ms against 2.734 ms, 0.954x. A threshold at 8,192 tokens is therefore the next candidate, but it
+was not swept at the full step: the inter-chunk recurrence grows with the chunk count, and the 16k and
+32k shapes are unmeasured. The submitted tree keeps chunk 128 and the TF32 patch only.
