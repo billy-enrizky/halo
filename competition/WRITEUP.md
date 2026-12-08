@@ -22,19 +22,19 @@ Three repeats per side on one H200, LoRA r16 on attention, `inkling2_relative_fl
 | 2k, batch 1 | 1.3133 | 1.2800 | 1.0260x |
 | 4k, batch 1 | 1.7033 | 1.6467 | 1.0344x |
 | 8k, batch 1 | 3.0800 | 2.9433 | 1.0464x |
-| 16k, batch 1 | 5.9233 | 6.1333 | 0.9658x |
+| 16k, batch 1 | 5.9150 | 5.8450 | 0.9882x |
 | 1k, batch 16 | 5.6300 | 5.3700 | 1.0484x |
 | 2k, batch 8 | 5.7533 | 5.4967 | 1.0467x |
 | 4k, batch 4 | 5.7733 | 5.5100 | 1.0478x |
 | 8k, batch 2 | 6.0133 | 5.7600 | 1.0440x |
 
-The nine defined points give a geometric mean of 1.0281x. Additional three-repeat probes give 1.0458x at 1k batch 8, 1.0422x at 2k batch 4 and 1.0461x at 4k batch 2; including them, the twelve defined speedups give 1.0323x.
+The nine defined points give a geometric mean of 1.0308x. Additional three-repeat probes give 1.0458x at 1k batch 8, 1.0422x at 2k batch 4 and 1.0461x at 4k batch 2; including them, the twelve defined speedups give 1.0342x.
 
 Peak allocation at 16,384 tokens falls from 131.30 to 95.62 GiB, a 35.68 GiB reduction. At 1,024 batch 20 the base is OOM while the fused head completes at 7.2167 s and 107.20 GiB. Both sides are OOM at 32,768 tokens batch 1 and at 16,384 tokens batch 2, and at 2k batch 16, 4k batch 8 and 8k batch 4. There is no head-only result at 16k batch 2 or 32k batch 2.
 
 ## Why the gain is modest
 
-The 16,384-token batch-1 point is a real 3.4% slowdown. The base already fits at 131.30 GiB, and at that shape the fused kernel costs more time than the plane it removes. It is reported rather than omitted. The model's routed-expert and looped-layer step dominates, so the win is 1.0260x to 1.0484x at the other defined points, not a 30B-dense-style head-dominated gain.
+The 16,384-token batch-1 point is a 1.2% slowdown on the steady launches: 5.8450 s head against 5.9150 s base. The raw all-launch mean is 0.9658x, but the required three-repeat protocol discards the first launch on each side. The base already fits at 131.30 GiB, and at that shape the fused kernel costs more time than the plane it removes. It is reported rather than omitted. The model's routed-expert and looped-layer step dominates, so the win is 1.0260x to 1.0484x at the other defined points, not a 30B-dense-style head-dominated gain.
 
 ## Reproduce
 

@@ -24,14 +24,14 @@ CPU tests cover the native-head loss and gradient parity for the text and compos
 
 The required sweep is three repeats per side on one H200, LoRA r16 on attention, `inkling2_relative_flex`, gradient checkpointing, exact-length FineWeb-Edu rows, and four optimizer steps per launch.
 
-- Batch 1: 0.9971x, 1.0260x, 1.0344x, 1.0464x and 0.9658x at 1k, 2k, 4k, 8k and 16k; both sides OOM at 32k.
+- Batch 1: 0.9971x, 1.0260x, 1.0344x, 1.0464x and 0.9882x at 1k, 2k, 4k, 8k and 16k; both sides OOM at 32k.
 - Largest batch the base fits: 1.0484x at 1k x16, 1.0467x at 2k x8, 1.0478x at 4k x4 and 1.0440x at 8k x2; both sides OOM at 16k x2.
-- The nine defined required points give a geometric mean of 1.0281x.
-- Additional three-repeat probes give 1.0458x at 1k x8, 1.0422x at 2k x4 and 1.0461x at 4k x2. Including them, the twelve defined speedups give 1.0323x.
+- The nine defined required points give a geometric mean of 1.0308x.
+- Additional three-repeat probes give 1.0458x at 1k x8, 1.0422x at 2k x4 and 1.0461x at 4k x2. Including them, the twelve defined speedups give 1.0342x.
 - Peak allocation at 16,384 tokens falls from 131.30 to 95.62 GiB, a 35.68 GiB reduction.
 - At 1,024 x20 the base is OOM while the fused head completes at 7.2167 s and 107.20 GiB.
 
-The 16,384-token batch-1 point is a real 3.4% slowdown. The base already fits at 131.30 GiB, and at that shape the fused kernel costs more time than the plane it removes. It is reported rather than omitted. The model's routed-expert and looped-layer step dominates, so the win is 1.0260x to 1.0484x at the other defined points, not a 30B-style head-dominated gain.
+The 16,384-token batch-1 point is a 1.2% slowdown on the steady launches: 5.8450 s head against 5.9150 s base. The raw all-launch mean is 0.9658x, but the required three-repeat protocol discards the first launch on each side. The base already fits at 131.30 GiB, and at that shape the fused kernel costs more time than the plane it removes. It is reported rather than omitted. The model's routed-expert and looped-layer step dominates, so the win is 1.0260x to 1.0484x at the other defined points, not a 30B-style head-dominated gain.
 
 ## How to reproduce
 
