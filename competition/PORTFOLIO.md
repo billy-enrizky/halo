@@ -26,7 +26,7 @@ rebuilds the same rows. Every adapter is public on the Hub.
 | `work` | opt-meta | Muse Glimmer 30B | **1.3212x** over 9 defined points; 12 required points measured; peak 116.70 to 77.17 GiB at 8k x2 |
 | `opt-gemma` | opt-gemma | Gemma 4 26B-A4B | **1.3580x** over 7 defined points; peak 128.50 to 98.92 GiB at 8k |
 | `opt-hf` | opt-hf | Qwen3-4B | **1.0867x** over 9 defined points; peak 129.10 to 80.00 GiB at 16k |
-| `opt-inkling` | opt-inkling | Inkling-2-Mini | **1.0281x** over 9 required points; 35.68 GiB saved at 16k; a 3.4% slowdown at 16k batch 1 |
+| `opt-inkling` | opt-inkling | Inkling-2-Mini | **1.0308x** over 9 required points; 35.68 GiB saved at 16k; a 1.2% slowdown at 16k batch 1 on the steady launches |
 | `opt-gpt-oss` | opt-gpt-oss | GPT-OSS 20B | **1.1156x** over 11 defined points; peak 105.80 to 40.89 GiB at 32k |
 | `opt-mistral` | opt-mistral | Mistral Small 4 119B | **1.0451x** over 9 defined ratios on the public BF16 checkpoint (1.0493x over the five batch-1 points); 1k x8 1.0465x, 2k x4 1.0397x, 4k x2 1.0430x, 8k x2 1.0305x; 16k x2 and 32k b1 base OOM, heads fit |
 | `opt-nemotron` | opt-nemotron | Nemotron 3.5 Lightning 30B-A3B | **1.0182x** over 11 measured points; the 8k b1 point is 7262.4 to 7419.2 tokens/s/GPU (1.0216x) |
