@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -31,8 +32,16 @@ ANSWER_MARKER = "to=user"
 
 
 def build_rows(limit: int, path: str = DATA) -> list[dict]:
+    """The eval split, regenerated when it is absent: the rows are credential-shaped on purpose and stay out of
+    the repository, so a clean checkout has no file until the generator writes one. The generator is seeded, so
+    every checkout gets the same rows."""
     if not Path(path).is_file():
-        raise SystemExit(f"{path} is missing: run make_data.py --out-dir competition/data/secret-review first")
+        generator = Path(__file__).resolve().parent / "make_data.py"
+        subprocess.run(  # noqa: S603 - fixed script and arguments
+            [sys.executable, str(generator), "--out-dir", str(Path(path).resolve().parent)], check=True
+        )
+    if not Path(path).is_file():
+        raise SystemExit(f"{path} is still missing after running {generator}")
     return [json.loads(line) for line in Path(path).read_text().splitlines()][:limit]
 
 
