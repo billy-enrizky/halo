@@ -1,6 +1,6 @@
 # The fourteen-entry portfolio
 
-One Halo harness, seven optimization entries, seven post-training entries, and seven partner platforms. The
+One Halo harness, seven optimization entries, seven post-training entries, seven best-use rows and one verification platform. The
 public fork is `billy-enrizky/halo`; the last commit on each branch is that track's submission. The public
 writeup is <https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head>.
 
@@ -29,7 +29,7 @@ rebuilds the same rows. Every adapter is public on the Hub.
 | `opt-inkling` | opt-inkling | Inkling-2-Mini | **1.0335x** over 9 required points; 35.68 GiB saved at 16k; a 1.2% speedup at 16k batch 1 on the steady launches |
 | `opt-gpt-oss` | opt-gpt-oss | GPT-OSS 20B | **1.1156x** over 11 defined points; peak 105.80 to 40.89 GiB at 32k |
 | `opt-mistral` | opt-mistral | Mistral Small 4 119B | **1.0451x** over 9 defined ratios on the public BF16 checkpoint (1.0493x over the five batch-1 points); 1k x8 1.0465x, 2k x4 1.0397x, 4k x2 1.0430x, 8k x2 1.0305x; 16k x2 and 32k b1 base OOM, heads fit |
-| `opt-nemotron` | opt-nemotron | Nemotron 3.5 Lightning 30B-A3B | **1.0207x** over 11 measured points; the capped chunk-64 policy lifts 8k b1 to 7266.6 to 7556.3 tokens/s/GPU (1.0399x) and 8k b6 to 7691.7 to 7944.1 (1.0328x) |
+| `opt-nemotron` | opt-nemotron | Nemotron 3.5 Lightning 30B-A3B | **1.3338x** over seven measured points; the fused Triton selective scan lifts 8k b1 to 7573.3 to 11050.9 tokens/s/GPU (1.4592x) and 4k b11 to 7856.5 to 12154.1 (1.5470x). The 8k largest-batch, 16k and 32k points are disclosed as unmeasured. |
 
 ## Post-training entries
 
@@ -49,11 +49,12 @@ rebuilds the same rows. Every adapter is public on the Hub.
 | --- | --- | --- | --- |
 | Modal | all | Every GPU training run, sweep, probe and evaluation on the Halo Hopper image | The 14 entries; $170 allocation |
 | White Circle | `ft-hf` | 480 sampled reviews scored against the credential-kind policy; the verdicts were the reward of a 3-epoch offline GRPO run | kind 0.5433 to 0.6767 on 300 held-out diffs |
-| Nebius Token Factory | `ft-hf`, `ft-mistral` | Independent judge over 280 saved replies, 60 Mistral replies and the 40-item out-of-distribution slice | every adapter 1.0 on kind; 30/30 on Mistral; base leaks 3/40 unseen, adapter 0 |
+| Nebius Token Factory + Tavily | `ft-hf`, `ft-mistral` | Nebius judged 280 saved replies, 60 Mistral replies and the 40-item out-of-distribution slice. Tavily made 18 advanced searches and 6 Extract calls over official provider docs, then judged 185 base and 185 tuned replies on the same rows | Every adapter 1.0 on kind; 30/30 on Mistral; base leaks 3/40 unseen, adapter 0. Tavily: 94 pages, 82 new versus Firecrawl; core grounded 177/185 to 185/185 (McNemar p=0.007812); mechanism claimed 0/185 to 131/185; 155/174 mechanism claims grounded (89.08%); $3.053667 |
 | Baseten | `ft-meta`, `ft-hf` | Model APIs: `meta-models/muse-spark-open` over the same 300 held-out diffs, then a three-judge panel (GLM-5.2, DeepSeek-V4-Flash, Nemotron-3-Ultra) over those replies. Sandboxes: the live Halo environment test | 300/300 completed; material 212/300 full and 39/300 content; kind 296/300 full and 261/300 content. Panel: content leaks caught 89.7-100.0 percent, reasoning-only leaks 2.9-97.7 percent by judge and 66.5 percent by majority, against 173/173 for the deterministic check. Sandboxes live test 5.17s for under $0.0015. Billed $1.49 and fully covered by credits, $0.00 owed |
 | OpenRouter | `ft-mistral` | `mistralai/ministral-3b-2512` over the same 300 diffs | 0/300 material leaks and 300/300 kinds; $0.01175 of the $15 credit |
-| Firecrawl | `ft-hf` | 9 provider pages across 6 credential kinds; 10-diff grounding eval | core rotate-or-revoke claim 10/10; every claim 8/10; 24 credits |
+| Firecrawl | `ft-hf` | 17 provider pages across 6 credential kinds; 30-diff grounding eval | core rotate-or-revoke claim 30/30; rotation mechanics 25/30; strict every-claim 0/30; 44 credits |
 | Lovable | `ft-hf` | The live Secret Review Arena: a 24-diff base-versus-tuned arena, a browser linter and the 14-track scorecard | <https://secret-review-arena.lovable.app>; checked at 390px with no horizontal scroll |
+| Daytona | `ft-hf` | Verification platform, not a best-use track: the live table has no Daytona row on 2026-12-08. The deterministic checker ran in 45 isolated sandboxes at 1, 2, 4 and 8 shards plus a 60,000-row stress run | Every shard reproduced 600 rows, 2 material repeats, 477 kind names and 600 rotations exactly; 45/45 isolation; $0.001552 estimated |
 
 ## The six findings
 

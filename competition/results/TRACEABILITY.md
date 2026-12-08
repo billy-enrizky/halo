@@ -60,6 +60,25 @@ at 8,192x2. The first launch on each side is a compile warm-up and is excluded. 
 the bases OOM while the heads run 29.675 and 29.4625 s, memory points; the 32,768x2 probe OOMs on both sides.
 The loss is within 0.3 percent.
 
+## opt-nemotron (branch `opt-nemotron`)
+
+Records: `nemotron-fused-scan-sweep.json` and `nemotron-fused-scan-8k-ab.json`. Every point is the median of
+three valid launches per side; the 8k batch-1 point is the same-job A/B record.
+
+| Point | Base | Fused | Speedup |
+| --- | ---: | ---: | ---: |
+| 1k b1 | 2536.3 | 2525.5 | 0.9957x |
+| 1k b32 | 7894.8 | 12244.3 | 1.5509x |
+| 2k b1 | 5150.3 | 5083.7 | 0.9871x |
+| 2k b20 | 7939.9 | 12267.7 | 1.5451x |
+| 4k b1 | 6799.3 | 9605.2 | 1.4127x |
+| 4k b11 | 7856.5 | 12154.1 | 1.5470x |
+| 8k b1 | 7573.3 | 11050.9 | 1.4592x |
+
+Seven points, geometric mean **1.3338x** from 6146.1 to 8197.7 tokens/s/GPU. The 8k largest-batch, 16k and 32k
+points are not measured; the reference kit requires at least three repeats and the remaining four points need
+about $320 of H200 time, above the remaining Modal credit. The manifest and the record both state this.
+
 ## Post-training entries
 
 Their evidence is a different shape: the replies are credential-shaped on purpose and are not committed. What
