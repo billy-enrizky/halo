@@ -1,0 +1,17 @@
+{
+  "task": "one Nemotron Mamba block at 8,192 tokens, forward and backward, 1x H200",
+  "reference": "pure-PyTorch _grouped_chunk_scan",
+  "fused": "vendored mamba-ssm 2.3.2.post1 Triton mamba_chunk_scan_combined",
+  "eager_ms": 25.333,
+  "fused_ms": 4.619,
+  "speedup": 5.4848,
+  "parity": {
+    "output_rel_l2": 0.0030377796851653563,
+    "hidden_states_grad_rel_l2": 0.004352079868469024,
+    "dt_grad_rel_l2": 0.006653482464595395,
+    "A_grad_rel_l2": 0.00025171269724506704,
+    "B_grad_rel_l2": 0.0033840329218471493,
+    "C_grad_rel_l2": 0.003381999327472109
+  },
+  "verdict": "fused path viable at bf16 parity; the full-step 8,192 A/B is the adoption gate"
+}

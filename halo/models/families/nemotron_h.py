@@ -31,6 +31,9 @@ logger = logging.getLogger(__name__)
 _MAX_PADDED_AREA = 1.25
 # Chunk 64 is faster on the scan at 8,192 tokens but slower at 16,384 and 32,768, because the inter-chunk
 # recurrence grows with the chunk count. The policy therefore applies only in the 8,192-to-16,383 window.
+# The vendored mamba-ssm Triton chunk scan is the submitted path; HALO_NEMOTRON_FUSED_SCAN=0 keeps the reference.
+_FUSED_SCAN = os.environ.get("HALO_NEMOTRON_FUSED_SCAN", "1").strip().lower() not in {"0", "false", "no", "off"}
+
 _LONG_SCAN_CHUNK = 64
 _LONG_SCAN_FROM = 8192
 _LONG_SCAN_UNTIL = 16384
@@ -179,7 +182,8 @@ def _scan_documents(layout: _RowLayout, hidden_states, dt, A, B, C, **scan_argum
     outputs: list[torch.Tensor | None] = [None] * len(lengths)
     for batch in layout.batches:
         hidden_batch, dt_batch, b_batch, c_batch = (_padded_stack([part[i] for i in batch]) for part in pieces)
-        scanned, _ = _grouped_chunk_scan(hidden_batch, dt_batch, A, b_batch, c_batch, **scan_arguments)
+        with torch.profiler.record_function("nemotron.scan"):
+            scanned, _ = _grouped_chunk_scan(hidden_batch, dt_batch, A, b_batch, c_batch, **scan_arguments)
         for index, row in zip(batch, scanned.unbind(0), strict=True):
             outputs[index] = row[: lengths[index]]
     return torch.cat(outputs).reshape(hidden_states.shape)
@@ -219,9 +223,25 @@ def _document_chunk_scan(
                     "training rows, which take none."
                 )
             return _scan_documents(layout, hidden_states, dt, A, B, C, initial_states=None, **scan_arguments)
-        output, final_state = _grouped_chunk_scan(
-            hidden_states, dt, A, B, C, initial_states=initial_states, **scan_arguments
-        )
+        with torch.profiler.record_function("nemotron.scan"):
+            if _FUSED_SCAN and layout is None:
+                from halo.kernels.nemotron_scan import fused_chunk_scan
+
+                output, final_state = fused_chunk_scan(
+                    hidden_states,
+                    dt,
+                    A,
+                    B,
+                    C,
+                    initial_states=initial_states,
+                    seq_idx=seq_idx,
+                    return_final_states=return_final_states,
+                    **scan_arguments,
+                )
+            else:
+                output, final_state = _grouped_chunk_scan(
+                    hidden_states, dt, A, B, C, initial_states=initial_states, **scan_arguments
+                )
     return (output, final_state) if return_final_states else output
 
 

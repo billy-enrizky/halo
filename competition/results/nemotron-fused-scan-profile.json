@@ -1,0 +1,23 @@
+{
+  "task": "torch.profiler profile of the Nemotron 3.5 Lightning 8,192-token batch-1 reference step",
+  "hardware": "8x H200, Halo 1.3.0 Hopper image",
+  "row": "nemotron-3.5-lightning-sft-lora-ep8",
+  "branch_head": "9fca784a58486750541f0b55b4fd489dab189434",
+  "profile_commit": "scratch clone only; adds the profiler callback config, a port-pool fix and a record_function region, never pushed",
+  "trace": "trace-cycle1-rank00.trace.json.gz",
+  "profiler_window": "rank 0, wait 5, warmup 1, active 3",
+  "attribution": "kernels whose cpu_op External id appears inside a _grouped_chunk_scan Python frame; union of kernel intervals",
+  "kernels": {
+    "all_union_ms": 3064.29,
+    "scan_union_ms": 516.39,
+    "scan_share": 0.1685
+  },
+  "scan_kernel_mix_ms": {
+    "elementwise": 393.87,
+    "gemm": 104.82,
+    "scan_reduce": 16.72,
+    "triu": 0.99
+  },
+  "required_scan_speedup_for_the_1_0399_point": 1.295,
+  "verdict": "proceed: the scan is above the 5 percent floor and an elementwise-fused Triton scan can clear the required speedup"
+}
