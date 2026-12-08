@@ -103,7 +103,7 @@ optimization:
   dataset: "HuggingFaceFW/fineweb-edu"
   subset: "sample-10BT"
   dataset_reason: "FineWeb-Edu is the official optimization sample. The committed 1,048,576-token slice is tokenized with the GPT-OSS tokenizer so both sides see identical rows."
-  post: "https://x.com/BillyEnriz55084/status/2129858688596980140"
+  post: "https://x.com/BillyEnriz55084/status/2130224026182447214"
                     # optimization, with a link to your writeup. Recommended for your final submission.
 
 # ------------------------------------------------------------------------------------------------------------
