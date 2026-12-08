@@ -78,6 +78,31 @@ reviews point at the app settings and Slack's current docs document `auth.revoke
 value from the diff, load it from a secret manager, purge git history, and check an audit log. That is a scope
 finding, not a review error, and it is why the entry reports both metrics.
 
+## Tavily: live docs and the base-versus-tuned judge
+
+Tavily is the search half of the live **Best use of Token Factory and Tavily** track. Firecrawl's static
+17-page corpus answered whether the tuned reviews were grounded. Tavily answers the track's question: do the
+base and tuned models, on the same prompts, make claims that live official docs support?
+
+Tavily Search made 18 advanced queries over six credential kinds and Extract pulled the 24 strongest pages.
+The corpus has 94 pages and 91 unique URLs, 82 of them absent from the Firecrawl corpus, for an estimated
+40.8 credits. The Firecrawl claim rubric then judged 185 Mistral-Small base replies and 185 tuned replies on
+the same held-out rows, 26 to 39 per kind per side, at a billed $3.053667 through OpenRouter gpt-5-mini.
+
+| Metric | Base | Tuned |
+| --- | ---: | ---: |
+| Core rotate-or-revoke claim grounded | 177 of 185 | 185 of 185 |
+| Provider mechanism claimed | 0 of 185 | 131 of 185 |
+| Mechanism claims grounded | 0 | 155 of 174 (89.08%) |
+| Claims per review | 6.67 | 8.00 |
+
+The paired core result has 8 tuned-only and 0 base-only rows, exact McNemar p=0.007812. The base never names
+a provider mechanism; the tuned model does on 131 of 185 rows, and 89.08% of those claims are grounded. The
+per-kind accuracy is 100% for AWS, Slack and Stripe, 58.7% for GitHub, and 0% for database passwords and
+private keys, where the tuned model rotates the credential but names no mechanism. Those are the next data
+iteration, and Tavily's corpus already contains the pages. The strict every-claim rate stays 0 for both sides
+because generic remediation is outside provider rotation docs; that is a scope finding, not a review error.
+
 ## Lovable: the live Secret Review Arena
 
 The app is live at **https://secret-review-arena.lovable.app**. It is a static single page that fetches
@@ -89,6 +114,15 @@ The app is live at **https://secret-review-arena.lovable.app**. It is a static s
 
 It was built and published on Lovable (Pro workspace, 100 credits) and checked at a 390px viewport with no body
 horizontal scroll. The build and publish are recorded in `competition/results/lovable.md`.
+
+## Daytona: isolated replay of the deterministic checker
+
+The live best-use table has no Daytona row on 2026-12-08, so this is a verification platform, not a claimed
+best-use track. The deterministic secret-review checker ran unchanged in 45 isolated Daytona sandboxes over
+three repeats at 1, 2, 4 and 8 shards, plus a 60,000-row stress run in 30 sandboxes. Every shard reproduced
+the exact local counts: 600 rows, 2 material repeats, 477 kind names and 600 rotations. Every sandbox saw
+only its own sentinel. The estimated compute cost was $0.001552 at Daytona's published $0.0504 per
+vCPU-hour and $0.0162 per GiB-hour. The record is `competition/results/daytona-sandboxes.json`.
 
 ## Out of distribution
 
