@@ -4,7 +4,7 @@ Published: <https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head>
 
 Team lead: @billy-enrizky
 
-The combined thirteen-entry portfolio, with the branch map and every partner platform, is
+The combined fourteen-entry portfolio, with the branch map and every partner platform, is
 `competition/PORTFOLIO.md`.
 
 ## What this is
