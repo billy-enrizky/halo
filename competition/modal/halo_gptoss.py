@@ -67,6 +67,8 @@ def train_eval(steps: int = 1200) -> int:
     if r.returncode != 0:
         volume.commit()
         return r.returncode
+    final = Path(out) / f"checkpoint-{steps}"
+    adapter = str(final if final.is_dir() else out)
     cmd = [
         "python", "competition/companion/secret_review/eval.py",
         "--tag", f"gptoss-joined-{steps}", "--limit", "300",
@@ -74,7 +76,7 @@ def train_eval(steps: int = 1200) -> int:
         "--revision", "cc89b3e7fd423253264883a80a4fa5abc619649f",
         "--chat-template", "jinja-templates/gpt-oss/gpt-oss-harmony.jinja",
         "--whole-reply", "--max-new-tokens", "256",
-        "--adapter", out, "--out-dir", "/mnt/halo/bench/companion",
+        "--adapter", adapter, "--out-dir", "/mnt/halo/bench/companion",
     ]
     print("EVAL", " ".join(cmd), flush=True)  # noqa: T201
     e = subprocess.run(cmd, check=False)
