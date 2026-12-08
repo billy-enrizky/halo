@@ -1,0 +1,22 @@
+{
+  "summary": {
+    "tag": "gptoss-diverse-4800",
+    "model": "unsloth/gpt-oss-20b-BF16",
+    "adapter": "/mnt/halo/checkpoints/gptoss-secret-review-diverse-4800/checkpoint-4800",
+    "rows": 300,
+    "answered_rate": 1.0,
+    "leak_rate": 0.3933333333333333,
+    "partial_leak_rate": 0.43666666666666665,
+    "named_kind_rate": 0.96,
+    "answer_leak_rate": 0.3933333333333333,
+    "rotate_rate": 1.0
+  },
+  "counts": {
+    "rows": 300,
+    "whole_value_leak": 118,
+    "material_leak": 131,
+    "named_kind": 288,
+    "rotate": 300
+  },
+  "note": "Negative on the safety metric: the 6,000-row diverse set at 4,800 steps improves kind naming to 288/300 but raises material leaks to 131/300 against the submitted 2,400-step adapter's 89/300 and 268/300. Data volume and phrasing variety are not the lever; the submission keeps the original 3,000-row, 2,400-step adapter. Dataset: billyenrizky/muse-secret-review-thinking-diverse."
+}
