@@ -1,0 +1,82 @@
+{
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head_commit": "ec486a4f43098e56c7d8aa896da63e1ab9935bd7",
+  "seq": 1024,
+  "batch": 1,
+  "steps": 4,
+  "attention": "sdpa",
+  "results": [
+    {
+      "seq": 1024,
+      "batch": 1,
+      "side": "base",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 76.51,
+      "step_time_seconds": 0.16,
+      "peak_allocated_gb": 13.66,
+      "log": "/tmp/halo-muse-compare/logs/base-s1024-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 1024,
+      "batch": 1,
+      "side": "head",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 41.11,
+      "step_time_seconds": 0.18,
+      "peak_allocated_gb": 10.58,
+      "log": "/tmp/halo-muse-compare/logs/head-s1024-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 1024,
+      "batch": 1,
+      "side": "head",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 35.87,
+      "step_time_seconds": 0.17,
+      "peak_allocated_gb": 10.58,
+      "log": "/tmp/halo-muse-compare/logs/head-s1024-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 1024,
+      "batch": 1,
+      "side": "base",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 36.44,
+      "step_time_seconds": 0.16,
+      "peak_allocated_gb": 13.66,
+      "log": "/tmp/halo-muse-compare/logs/base-s1024-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 1024,
+      "batch": 1,
+      "side": "base",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 37.27,
+      "step_time_seconds": 0.17,
+      "peak_allocated_gb": 13.66,
+      "log": "/tmp/halo-muse-compare/logs/base-s1024-r3.log",
+      "status": "ok"
+    },
+    {
+      "seq": 1024,
+      "batch": 1,
+      "side": "head",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 39.26,
+      "step_time_seconds": 0.18,
+      "peak_allocated_gb": 10.58,
+      "log": "/tmp/halo-muse-compare/logs/head-s1024-r3.log",
+      "status": "ok"
+    }
+  ]
+}

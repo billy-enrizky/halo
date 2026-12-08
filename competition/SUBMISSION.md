@@ -23,9 +23,9 @@ step. Turning on `fused_linear_cross_entropy` projects inside the kernel and nev
 One H200, LoRA r16 on attention, SDPA, exact FineWeb-Edu rows tokenized with Qwen3's tokenizer, three repeats
 per side.
 
-| Sequence | Batch | Base (s) | Fused (s) | Speedup |
+| Sequence | Batch | Base (s) | Head (s) | Speedup |
 | --- | --- | --- | --- | --- |
-| 1,024 | 1 | 0.1400 | 0.1533 | 0.9132x |
+| 1,024 | 1 | 0.1650 | 0.1750 | 0.9429x |
 | 2,048 | 1 | 0.2133 | 0.1700 | 1.2549x |
 | 4,096 | 1 | 0.5200 | 0.4400 | 1.1818x |
 | 8,192 | 1 | 1.5600 | 1.3867 | 1.1250x |
@@ -35,11 +35,10 @@ per side.
 | 4,096 | 4 | 5.3167 | 4.9833 | 1.0669x |
 | 8,192 | 2 | 5.3200 | 4.9767 | 1.0690x |
 
-Geometric mean over the nine defined points: **1.0867x**. Peak allocation falls from 129.10 to 80.00 GiB at
+Geometric mean over the nine defined points: **1.0906x**. Peak allocation falls from 129.10 to 80.00 GiB at
 16,384 tokens.
 
-The 1,024-token point is a slowdown and is reported as one: at that size the plane is small enough that the
-kernel's own cost exceeds what it removes. It is the reason this entry's gain is modest rather than absent.
+The 1,024-token point is a same-job A/B of the native fallback against the base: the fallback measures 0.9429x, against 0.9132x for the fused control. At that size the plane is small enough that the kernel's own cost exceeds what it removes; the fallback improves the point but does not remove the slowdown.
 
 ## How to reproduce
 
