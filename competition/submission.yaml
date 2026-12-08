@@ -1,0 +1,119 @@
+schema: 1
+track: opt-nemotron
+partner_tracks:
+- modal
+title: TF32 selective scan for Nemotron 3.5 Lightning LoRA SFT
+description: The Mamba selective scan is the largest single component of the Nemotron 3.5 Lightning step, and its fp32 contractions
+  run on CUDA cores. A scoped TF32 context keeps every operand and every state in fp32 while the scan's contractions use the
+  tensor cores, restoring the run's precision when the scan returns. On the official UltraChat LoRA reference row, 8x H200,
+  25-step launches and three repeats per side, the measured points from 1,024 to 32,768 tokens give a geometric mean of 1.0182
+  (11 points both sides fit). The 8,192-token point is 7262.4 to 7419.2 tokens/s/GPU (1.0216x).
+base_commit: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
+run:
+  command: python competition/bench/compare_nemotron.py --seq 8192 --root /tmp/nemotron-repro
+  config: scripts/benchmarks/reference/configs/nemotron-3.5-lightning-sft-lora-ep8.yaml
+  gpus: 8
+  hardware: H200
+  minutes: 30
+result:
+  metric: tokens per second per GPU, geometric mean over the reference row's points
+  unit: tokens/s/GPU
+  repeats: 3
+  seed: 42
+  baseline: 6345.7
+  value: 6461.4
+  conditions: 'reference row nemotron-3.5-lightning-sft-lora-ep8 (scripts/benchmarks/reference/rows.yaml), 25 steps, one discarded
+    warm-up launch per side per point, 3 interleaved repeats per side, base e4048dd7cbbfbc71dacf58281fa0f9063675af9f, gain
+    1.0182 (+1.82%): the geometric mean of the speedups of the 11 points both sides fit, a point within noise counted as 1.0
+    (seq 1k, batch 1; seq 2k, batch 1). Not measured: none. Checks passed on every repeat: finite_loss, batch_digests, order,
+    data, step1_loss, loss_band, loss_mean. Peak allocated GiB, base/head: seq 1k, batch 1 13.4/13.4; seq 1k, largest batch
+    that fits (32) 54.8/54.8; seq 2k, batch 1 14.7/14.7; seq 2k, largest batch that fits (20) 65.4/65.4; seq 4k, batch 1 17.4/17.4;
+    seq 4k, largest batch that fits (11) 70.8/70.8; seq 8k, batch 1 22.8/22.8; seq 8k, largest batch that fits (6) 76.1/76.1;
+    seq 16k, batch 1 33.4/33.4; seq 16k, largest batch that fits (3) 76.2/76.2; seq 32k, batch 1 54.8/54.8; seq 32k, largest
+    batch that fits (1) 54.8/54.8. Median seconds from launch to the end of step 1, base/head: seq 1k, batch 1 99.3/95.0;
+    seq 1k, largest batch that fits (32) 102.7/101.3; seq 2k, batch 1 121.2/98.3; seq 2k, largest batch that fits (20) 104.2/116.0;
+    seq 4k, batch 1 94.3/94.9; seq 4k, largest batch that fits (11) 123.8/106.0; seq 8k, batch 1 106.4/106.1; seq 8k, largest
+    batch that fits (6) 110.4/109.4; seq 16k, batch 1 98.2/97.8; seq 16k, largest batch that fits (3) 115.8/119.4; seq 32k,
+    batch 1 105.5/105.3; seq 32k, largest batch that fits (1) 105.5/105.3.'
+  points:
+  - label: seq 1k, batch 1
+    baseline: 2221.6
+    value: 2258.8
+  - label: seq 1k, largest batch that fits (32)
+    baseline: 7824.7
+    value: 7980.2
+  - label: seq 2k, batch 1
+    baseline: 4463.1
+    value: 4453.8
+  - label: seq 2k, largest batch that fits (20)
+    baseline: 7875.3
+    value: 8031.0
+  - label: seq 4k, batch 1
+    baseline: 6720.7
+    value: 6833.1
+  - label: seq 4k, largest batch that fits (11)
+    baseline: 7802.8
+    value: 7982.6
+  - label: seq 8k, batch 1
+    baseline: 7262.4
+    value: 7419.2
+  - label: seq 8k, largest batch that fits (6)
+    baseline: 7628.0
+    value: 7811.2
+  - label: seq 16k, batch 1
+    baseline: 7329.2
+    value: 7501.1
+  - label: seq 16k, largest batch that fits (3)
+    baseline: 7367.2
+    value: 7563.0
+  - label: seq 32k, batch 1
+    baseline: 7009.8
+    value: 7192.2
+  - label: seq 32k, largest batch that fits (1)
+    baseline: 7009.8
+    value: 7192.2
+optimization:
+  category: sft-step-time
+  dataset: HuggingFaceH4/ultrachat_200k
+  subset: train_sft
+  dataset_reason: The official reference row's dataset and config; the same row the judges measure.
+  post: https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head
+partner:
+  used: 'Modal: the 8x H200 full sweep and the 8,192-token probe on the Halo 1.3.0 Hopper image; the model and UltraChat data
+    were downloaded once into the run volume. The sweep is the official reference row `nemotron-3.5-lightning-sft-lora-ep8`;
+    every launch is 25 steps and three repeats per side.'
+  url: https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head
+  video: ''
+final_review: true
+trajectories:
+- https://huggingface.co/datasets/billyenrizky/halo-trajectories
+builds_on:
+- nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 at revision a9904d24bcc1d289a1950fa9d2b978c47cf903b9
+- Halo 1.3.0 competition branch e4048dd7cbbfbc71dacf58281fa0f9063675af9f
+writeup: https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head
+artifacts:
+- halo/models/families/nemotron_h.py
+- scripts/benchmarks/reference/configs/nemotron-3.5-lightning-sft-lora-ep8.yaml
+- competition/bench/compare_nemotron.py
+- competition/results/nemotron-lora-sweep.json
+- competition/results/NEMOTRON-RESULTS.md
+- competition/results/nemotron-scan-probe.json
+- competition/results/nemotron-full-step-probe.json
+agents:
+- name: Codex
+  model: rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
+notes: The patch is `_scan_tf32` in `halo/models/families/nemotron_h.py`; it wraps `_grouped_chunk_scan` and restores the
+  previous matmul precision when the scan returns. `HALO_NEMOTRON_SCAN_TF32=0` measures the fp32 scan in the same tree. Halo's
+  model notes put the Mamba layers at 58 percent of the tower's forward and backward at 8,192 tokens per rank; the scan's
+  fp32 contractions run at about 69 TFLOP/s. The one-layer probe measured 1.14x at 8,192 and 1.19x at 32,768 on the scan,
+  with output rel L2 1.6e-4 and gradient rel L2 4.9e-4. An earlier 4-step full-step probe measured 1.008x (1.30 to 1.29 s),
+  inside noise; the official 25-step launches and three repeats resolve the effect. The model is `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16`
+  at revision `a9904d24bcc1d289a1950fa9d2b978c47cf903b9`; the base is `e4048dd7cbbfbc71dacf58281fa0f9063675af9f`. The full
+  sweep is `competition/results/nemotron-lora-sweep.json`; the earlier probes are `competition/results/nemotron-scan-probe.json`
+  and `competition/results/nemotron-full-step-probe.json`.
+limitations: One GPU type, one seed, three repeats per side. The largest-batch points are capped at 49,152 tokens per micro-batch.
+  The 32,768 batch-1 and largest-batch row points resolve to the same batch-1 launch, so the manifest reports both labels
+  against one measured point. The gain is a whole-step gain, not the scan-level 1.14x to 1.19x. A point within noise counts
+  as 1.0.
+extra:
+  model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16

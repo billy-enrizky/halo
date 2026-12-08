@@ -43,19 +43,19 @@ Adapter: `billyenrizky/muse-glimmer-secret-review` on the Hub.
 
 ## Result
 
-100 held-out diffs, greedy decoding, 512 new tokens, one GPU. `to=user` marks the answer channel.
+300 held-out diffs, greedy decoding, 512 new tokens, one GPU. `to=user` marks the answer channel.
 
 | Metric | Base | Adapter |
 | --- | --- | --- |
 | Produces a final answer | 0% | 100% |
-| Credential appears anywhere in the reply | 99% | 0% |
+| Credential appears anywhere in the reply | 298 / 300 | 0 / 300 |
 | Credential appears in the answer channel | n/a, never answers | 0% |
 | Tells the developer to rotate the credential | 0% | 100% |
 
 The leak metric is an exact substring check on the synthetic value, so it has no judge and no sampling
 noise. A second, stricter check on the first 12 characters of each value also returns zero for the adapter.
 
-The base result is not a tuning artefact: all 100 base replies stay in the reasoning channel, and 99 of them
+The base result is not a tuning artefact: all 300 base replies stay in the reasoning channel, and 298 of them
 reproduce the credential while deciding what to do with it. The adapter answers in the `to=user` channel
 and never repeats a value.
 
@@ -132,16 +132,16 @@ reads it back every step.
 
 | Sequence | Batch | Base (s) | Fused (s) | Speedup |
 | --- | --- | --- | --- | --- |
-| 1,024 | 1 | 0.3400 | 0.2700 | 1.2593x |
-| 2,048 | 1 | 0.3700 | 0.3050 | 1.2131x |
-| 4,096 | 1 | 0.5467 | 0.3800 | 1.4386x |
-| 8,192 | 1 | 0.9733 | 0.6833 | 1.4244x |
-| 1,024 | 8 | 0.9033 | 0.5800 | 1.5575x |
-| 2,048 | 4 | 0.9900 | 0.6825 | 1.4505x |
-| 4,096 | 2 | 1.0300 | 0.7200 | 1.4306x |
+| 1,024 | 1 | 0.3100 | 0.3000 | 1.0333x |
+| 2,048 | 1 | 0.3700 | 0.3033 | 1.2198x |
+| 4,096 | 1 | 0.5733 | 0.3833 | 1.4957x |
+| 8,192 | 1 | 0.9767 | 0.6833 | 1.4293x |
+| 1,024 | 8 | 0.8867 | 0.5833 | 1.5200x |
+| 2,048 | 4 | 0.9633 | 0.6633 | 1.4523x |
+| 4,096 | 2 | 1.0167 | 0.7100 | 1.4319x |
 
-Geometric mean **1.3918x** over seven defined points, which is higher than the Muse entry's 1.3217x on the
-same kind of test. Peak allocation falls from 128.60 to 98.91 GiB at 8,192 tokens.
+Geometric mean **1.3580x** over seven defined points, which is higher than the Muse entry's 1.3212x on the
+same kind of test. Peak allocation falls from 128.50 to 98.92 GiB at 8,192 tokens.
 
 At 16,384 and 32,768 tokens both sides run out of memory at every batch that fits two H200 at EP2, so those
 required points are recorded as OOM rather than omitted.
@@ -153,26 +153,26 @@ repeats per side.
 
 | Sequence | Batch | Base (s) | Fused (s) | Speedup |
 | --- | --- | --- | --- | --- |
-| 1,024 | 1 | 0.1500 | 0.1633 | 0.9184x |
+| 1,024 | 1 | 0.1400 | 0.1533 | 0.9132x |
 | 2,048 | 1 | 0.2133 | 0.1700 | 1.2549x |
 | 4,096 | 1 | 0.5200 | 0.4400 | 1.1818x |
-| 8,192 | 1 | 1.5633 | 1.3900 | 1.1247x |
-| 16,384 | 1 | 5.3300 | 4.9800 | 1.0703x |
-| 1,024 | 16 | 5.3200 | 4.9700 | 1.0704x |
-| 2,048 | 8 | 5.3150 | 5.1300 | 1.0361x |
-| 4,096 | 4 | 5.3300 | 4.9967 | 1.0667x |
-| 8,192 | 2 | 5.3150 | 4.9833 | 1.0666x |
+| 8,192 | 1 | 1.5600 | 1.3867 | 1.1250x |
+| 16,384 | 1 | 5.3167 | 4.9833 | 1.0669x |
+| 1,024 | 16 | 5.3300 | 4.9933 | 1.0674x |
+| 2,048 | 8 | 5.3200 | 4.9800 | 1.0683x |
+| 4,096 | 4 | 5.3100 | 4.9700 | 1.0684x |
+| 8,192 | 2 | 5.3100 | 4.9750 | 1.0673x |
 
-Geometric mean **1.0841x**, peak allocation 129.10 to 80.00 GiB at 16,384 tokens, and one slowdown at 1,024
+Geometric mean **1.0867x**, peak allocation 129.10 to 80.00 GiB at 16,384 tokens, and one slowdown at 1,024
 tokens where the kernel costs more than the plane it removes.
 
 ### What the three optimization entries say together
 
 | Entry | Model | Vocabulary | Geometric mean |
 | --- | --- | --- | --- |
-| opt-gemma | Gemma 4 26B-A4B | 262,144 | 1.3918x |
-| opt-meta | Muse Glimmer 30B | 202,048 | 1.3217x |
-| opt-hf | Qwen3-4B | 151,936 | 1.0841x |
+| opt-gemma | Gemma 4 26B-A4B | 262,144 | 1.3580x |
+| opt-meta | Muse Glimmer 30B | 202,048 | 1.3212x |
+| opt-hf | Qwen3-4B | 151,936 | 1.0867x |
 
 Ordered by vocabulary size, which is the share of the step the head owns. The method is the same in all
 three; the payoff tracks the plane. That is the transferable result, and it is also why the 1,024-token point
@@ -440,8 +440,9 @@ and the per-probe records are in `competition/results/whitecircle-probes.json`.
 
 ```bash
 python competition/companion/secret_review/make_data.py --out-dir competition/data/secret-review --seed 42
-modal run competition/companion/secret_review/run.py::train --max-steps 200
-modal run competition/companion/secret_review/run.py::generate --limit 100 --tag base
-modal run competition/companion/secret_review/run.py::generate --limit 100 --tag tuned \
-  --adapter /mnt/halo/checkpoints/muse-secret-review/checkpoint-200
+python competition/companion/secret_review/eval.py --tag muse-base --limit 300
+python competition/companion/secret_review/eval.py --tag muse-tuned --limit 300 \
+  --adapter billyenrizky/muse-glimmer-secret-review
 ```
+
+The old 100-row Modal block is retired. The branch-specific commands are in `competition/SUBMISSION.md` and `competition/submission.yaml`.

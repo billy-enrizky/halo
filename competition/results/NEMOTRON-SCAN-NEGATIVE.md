@@ -1,3 +1,7 @@
+> The official 25-step, three-repeat sweep of the `nemotron-3.5-lightning-sft-lora-ep8` row
+> measures 1.0182x over the points both sides fit. This page records the earlier 4-step probe;
+> the full result is in `competition/results/NEMOTRON-RESULTS.md`.
+
 # opt-nemotron: the TF32 scan does not transfer to the full step
 
 The Mamba scan is the documented bottleneck of Nemotron-3.5-Lightning: `agent-docs/models/nemotron-h.md` puts

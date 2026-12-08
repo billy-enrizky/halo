@@ -71,12 +71,13 @@ _row_layout = TensorMemo(_resolve_row_layout)
 
 @contextlib.contextmanager
 def _scan_tf32():
-    """TF32 for the scan's fp32 contractions when ``HALO_NEMOTRON_SCAN_TF32`` is on, restoring the run's precision.
+    """TF32 for the scan's fp32 contractions, restoring the run's precision when the scan returns.
 
-    The scan is 58% of the Lightning step and its matmuls run in fp32 at about 69 TFLOP/s. TF32 keeps every operand
-    and every state fp32 while the contractions use the tensor cores; a one-layer probe at 8,192 tokens measures
-    1.14x on the scan with an output rel L2 of 1.6e-4 and a gradient rel L2 of 4.9e-4."""
-    if os.environ.get("HALO_NEMOTRON_SCAN_TF32", "").strip().lower() not in {"1", "true", "yes", "on"}:
+    On by default, because it is the submitted change: ``HALO_NEMOTRON_SCAN_TF32=0`` measures the fp32 scan in this
+    same tree. The scan is 58% of the Lightning step and its matmuls run in fp32 at about 69 TFLOP/s. TF32 keeps
+    every operand and every state fp32 while the contractions use the tensor cores; a one-layer probe at 8,192
+    tokens measures 1.14x on the scan with an output rel L2 of 1.6e-4 and a gradient rel L2 of 4.9e-4."""
+    if os.environ.get("HALO_NEMOTRON_SCAN_TF32", "1").strip().lower() in {"0", "false", "no", "off"}:
         yield
         return
     previous = torch.get_float32_matmul_precision()

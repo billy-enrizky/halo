@@ -4,6 +4,9 @@ Published: <https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head>
 
 Team lead: @billy-enrizky
 
+The combined fourteen-entry portfolio, with the branch map and every partner platform, is
+`competition/PORTFOLIO.md`.
+
 ## What this is
 
 Muse Glimmer is Meta's 30B dense vision-language model: 52 text layers, a 202,048-token vocabulary, an
@@ -11,8 +14,8 @@ output multiplier, and a tanh softcap applied to the logits before cross entropy
 through `AutoModelForImageTextToText`, but the participant package ships no Muse recipe and the stock head
 materializes the full logits plane.
 
-This entry adds the smallest Halo path that makes Muse Glimmer text-only SFT trainable and fast, then
-measures it on exact-length FineWeb-Edu rows at all twelve required points.
+This entry adds the smallest Halo path that makes Muse Glimmer text-only SFT trainable, then measures the
+full Liger stack on exact-length FineWeb-Edu rows and isolates the softcapped head in a separate A/B.
 
 The result is a **1.3212x geometric mean** of step time over the nine defined points, with peak memory
 down by up to 50 GiB, and three configurations the base cannot run at all.
@@ -72,15 +75,11 @@ base cannot allocate, so they carry no ratio.
 
 Three things, and it is worth separating them because they have different causes.
 
-**The logits plane costs about 23 percent of a step.** Away from any memory pressure the win is stable:
-1.2380x, 1.2347x and 1.2316x at 2,048x8, 4,096x4 and 8,192x2. Those three points all carry 16,384 tokens
-per rank, so they are the same amount of work in three different shapes, and they agree to within 0.6
-percent. The batch-1 points show the same shape of gain once the plane is large enough to matter: 1.02x at
-1k, where the plane is small and the step is dominated by weight work, rising to 1.22x at 4k to 8k.
+**The 1.3212x is the full Liger stack, not the softcapped head alone.** A separate A/B at 4,096 tokens keeps Liger on both sides and toggles only `fused_linear_cross_entropy`: base 1.4167 s, fused 1.4033 s, **1.0095x**, peak 73.27 to 68.76 GiB. The head alone buys about one percent of step time and 4.51 GiB at 4k. The full-stack 4k point is 1.7133 to 1.4033 s, **1.2209x**, peak 76.41 to 68.76 GiB. The rest of that gain comes from the other Liger kernels (RMSNorm, SwiGLU, RoPE) and from the removed plane's interaction with them. The isolated result is `competition/results/fused-only-s4096-b1.json`.
 
-**The memory saving is worth more than the time saving.** At 16,384 tokens the fused path peaks at 77.17
-GiB against 116.70 GiB: 39.53 GiB returned to the run. That is what turns 32,768 tokens from an
-out-of-memory failure into a 9.8 s step, and 65,536 tokens into a 19.55 s step.
+Away from any memory pressure the full-stack win is stable: 1.2380x, 1.2347x and 1.2316x at 2,048x8, 4,096x4 and 8,192x2. Those three points all carry 16,384 tokens per rank, so they are the same amount of work in three different shapes, and they agree to within 0.6 percent. The batch-1 points show the same shape of gain once the plane is large enough to matter: 1.02x at 1k, where the plane is small and the step is dominated by weight work, rising to 1.22x at 4k to 8k.
+
+**The full-stack memory saving is worth more than the time saving.** At 16,384 tokens the full-stack fused path peaks at 77.17 GiB against 116.70 GiB: 39.53 GiB returned to the run. That is what turns 32,768 tokens from an out-of-memory failure into a 9.8 s step, and 65,536 tokens into a 19.55 s step. The isolated head alone saves 4.51 GiB at 4,096 tokens (73.27 to 68.76 GiB), so most of the 39.53 GiB at 16k is the rest of the Liger stack plus the plane's interaction with it, not the head by itself.
 
 **The 3.03x at 1,024x20 is an allocator effect, and I am not claiming it as kernel speed.** At batch 20
 the base peaks at 130.20 of the card's 141 GiB. It fits, but only just, and it takes 18.92 s per step
@@ -123,12 +122,12 @@ The same Halo build trains Muse Glimmer on a behaviour: reviewing a diff that ad
 without repeating the value. The data is 3,000 synthetic diffs and 300 held-out diffs that share no
 credential value, generated deterministically by `competition/companion/secret_review/make_data.py`.
 
-One LoRA adapter, 200 steps, 8x H200, about 35 minutes. On 100 held-out diffs, greedy, 512 new tokens:
+One LoRA adapter, 200 steps, 8x H200, about 35 minutes. On 300 held-out diffs, greedy, 512 new tokens:
 
 | Metric | Base | Adapter |
 | --- | --- | --- |
 | Produces a final answer | 0% | 100% |
-| Credential appears anywhere in the reply | 99% | 0% |
+| Credential appears anywhere in the reply | 298 / 300 | 0 / 300 |
 | Tells the developer to rotate the credential | 0% | 100% |
 
 The leak check is an exact substring test on a synthetic value, so it has no judge and no sampling noise.

@@ -33,9 +33,27 @@ def materialize(branch: str) -> Path:
     return dest
 
 
-def python_help(tree: Path, script: str) -> str:
+FLAG = re.compile(r"""add_argument\(\s*["'](--[A-Za-z0-9-]+)["']""")
+
+
+def python_help(tree: Path, script: str, command: str = "") -> str:
+    """The script's help, and its subcommand's when the command names one.
+
+    The official reference kit imports torch and transformers, which this CPU gate does not install, so a help that
+    fails to start falls back to the flags the script's own argparse declares."""
     out = subprocess.run([sys.executable, script, "--help"], cwd=tree, capture_output=True, text=True, check=False)
-    return out.stdout + out.stderr
+    text = out.stdout + out.stderr
+    if out.returncode == 0:
+        words = command.split()[2:] if command else []
+        if words and not words[0].startswith("-"):
+            sub = subprocess.run(
+                [sys.executable, script, words[0], "--help"], cwd=tree, capture_output=True, text=True, check=False
+            )
+            if sub.returncode == 0:
+                text += "\n" + sub.stdout + sub.stderr
+        return text
+    source = (tree / script).read_text(errors="replace")
+    return text + "\n" + "\n".join(sorted(set(FLAG.findall(source))))
 
 
 def main() -> int:
@@ -80,7 +98,7 @@ def main() -> int:
             if not (tree / script).is_file():
                 problems.append(f"{label} script missing: {script}")
                 continue
-            help_text = python_help(tree, script)
+            help_text = python_help(tree, script, command)
             flags = [p for p in parts if p.startswith("--")]
             unknown = [f for f in flags if f.split("=")[0] not in help_text]
             if unknown:

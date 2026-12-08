@@ -1,0 +1,87 @@
+{
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head_commit": "28d6889d63b897ea360d35ff9f86306c44e0bfd8",
+  "seq": 4096,
+  "batch": 1,
+  "steps": 4,
+  "attention": "flash_attention_3",
+  "results": [
+    {
+      "seq": 4096,
+      "batch": 1,
+      "side": "base",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 138.71,
+      "step_time_seconds": 1.42,
+      "peak_allocated_gb": 73.27,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/work/fused-only-s4096-b1/logs/base-s4096-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 4096,
+      "batch": 1,
+      "side": "head",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 105.26,
+      "step_time_seconds": 1.41,
+      "peak_allocated_gb": 68.76,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/work/fused-only-s4096-b1/logs/head-s4096-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 4096,
+      "batch": 1,
+      "side": "head",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 105.41,
+      "step_time_seconds": 1.4,
+      "peak_allocated_gb": 68.76,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/work/fused-only-s4096-b1/logs/head-s4096-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 4096,
+      "batch": 1,
+      "side": "base",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 110.59,
+      "step_time_seconds": 1.41,
+      "peak_allocated_gb": 73.27,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/work/fused-only-s4096-b1/logs/base-s4096-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 4096,
+      "batch": 1,
+      "side": "base",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 106.11,
+      "step_time_seconds": 1.42,
+      "peak_allocated_gb": 73.27,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/work/fused-only-s4096-b1/logs/base-s4096-r3.log",
+      "status": "ok"
+    },
+    {
+      "seq": 4096,
+      "batch": 1,
+      "side": "head",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 110.04,
+      "step_time_seconds": 1.4,
+      "peak_allocated_gb": 68.76,
+      "log": "/__modal/volumes/vo-JO0SFX7M4VGaDVNnD2h8Fs/bench/work/fused-only-s4096-b1/logs/head-s4096-r3.log",
+      "status": "ok"
+    }
+  ],
+  "harness": {
+    "config": "examples/sft/muse/muse-glimmer-fineweb-lora.yaml",
+    "base_config": "examples/sft/muse/muse-glimmer-fineweb-lora-fused-off.yaml",
+    "note": "head_commit is the training tree. The --base-config harness flag and the fused-off recipe were supplied from the working tree at run time and are committed in 012027f7."
+  }
+}
