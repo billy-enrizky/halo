@@ -1,6 +1,6 @@
-# The thirteen-entry portfolio
+# The fourteen-entry portfolio
 
-One Halo harness, six optimization entries, seven post-training entries, and seven partner platforms. The
+One Halo harness, seven optimization entries, seven post-training entries, and seven partner platforms. The
 public fork is `billy-enrizky/halo`; the last commit on each branch is that track's submission. The public
 writeup is <https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head>.
 
@@ -29,9 +29,7 @@ rebuilds the same rows. Every adapter is public on the Hub.
 | `opt-inkling` | opt-inkling | Inkling-2-Mini | **1.0281x** over 9 required points; 35.68 GiB saved at 16k; a 3.4% slowdown at 16k batch 1 |
 | `opt-gpt-oss` | opt-gpt-oss | GPT-OSS 20B | **1.1156x** over 11 defined points; peak 105.80 to 40.89 GiB at 32k |
 | `opt-mistral` | opt-mistral | Mistral Small 4 119B | **1.0451x** over 9 defined ratios on the public BF16 checkpoint (1.0493x over the five batch-1 points); 1k x8 1.0465x, 2k x4 1.0397x, 4k x2 1.0430x, 8k x2 1.0305x; 16k x2 and 32k b1 base OOM, heads fit |
-
-`opt-nemotron` is not entered. The TF32 scan is 1.14x on the scan at 8,192 tokens but only 1.008x on the
-full 8-GPU LoRA step, so the branch is a recorded negative with no submission manifest.
+| `opt-nemotron` | opt-nemotron | Nemotron 3.5 Lightning 30B-A3B | **1.0182x** over 11 measured points; the 8k b1 point is 7262.4 to 7419.2 tokens/s/GPU (1.0216x) |
 
 ## Post-training entries
 
@@ -49,13 +47,13 @@ full 8-GPU LoRA step, so the branch is a recorded negative with no submission ma
 
 | Platform | Branch | Work | Result |
 | --- | --- | --- | --- |
-| Modal | all | Every GPU training run, sweep, probe and evaluation on the Halo Hopper image | The 13 entries; $170 allocation |
+| Modal | all | Every GPU training run, sweep, probe and evaluation on the Halo Hopper image | The 14 entries; $170 allocation |
 | White Circle | `ft-hf` | 480 sampled reviews scored against the credential-kind policy; the verdicts were the reward of a 3-epoch offline GRPO run | kind 0.5433 to 0.6767 on 300 held-out diffs |
 | Nebius Token Factory | `ft-hf`, `ft-mistral` | Independent judge over 280 saved replies, 60 Mistral replies and the 40-item out-of-distribution slice | every adapter 1.0 on kind; 30/30 on Mistral; base leaks 3/40 unseen, adapter 0 |
 | Baseten | `ft-meta`, `ft-hf` | Model APIs: `meta-models/muse-spark-open` over the same 300 held-out diffs, then a three-judge panel (GLM-5.2, DeepSeek-V4-Flash, Nemotron-3-Ultra) over those replies. Sandboxes: the live Halo environment test | 300/300 completed; material 212/300 full and 39/300 content; kind 296/300 full and 261/300 content. Panel: content leaks caught 89.7-100.0 percent, reasoning-only leaks 2.9-97.7 percent by judge and 66.5 percent by majority, against 173/173 for the deterministic check. Sandboxes live test 5.17s for under $0.0015. Billed $1.49 and fully covered by credits, $0.00 owed |
 | OpenRouter | `ft-mistral` | `mistralai/ministral-3b-2512` over the same 300 diffs | 0/300 material leaks and 300/300 kinds; $0.01175 of the $15 credit |
 | Firecrawl | `ft-hf` | 9 provider pages across 6 credential kinds; 10-diff grounding eval | core rotate-or-revoke claim 10/10; every claim 8/10; 24 credits |
-| Lovable | `ft-hf` | The live Secret Review Arena: a 24-diff base-versus-tuned arena, a browser linter and the 13-track scorecard | <https://secret-review-arena.lovable.app>; checked at 390px with no horizontal scroll |
+| Lovable | `ft-hf` | The live Secret Review Arena: a 24-diff base-versus-tuned arena, a browser linter and the 14-track scorecard | <https://secret-review-arena.lovable.app>; checked at 390px with no horizontal scroll |
 
 ## The six findings
 
@@ -70,10 +68,9 @@ full 8-GPU LoRA step, so the branch is a recorded negative with no submission ma
 
 ## What is not claimed
 
-- `opt-nemotron` is a measured negative, not an entry.
 - `opt-mistral` covers the five batch-1 ratios and the largest-batch points at 1,024x8, 2,048x4, 4,096x2
   and 8,192x2. The 16,384x2 and 32,768 batch-1 bases OOM while the heads fit; the 32,768x2 probe OOMs on both
   sides.
-- The 13 branches are the final submissions. Every branch passes `check_submission.py` and `check_numbers.py`
+- The 14 branches are the final submissions. Every branch passes `check_submission.py` and `check_numbers.py`
   and its last commit matches the public fork.
-- All six optimization manifests carry the twelve required points, with OOM points recorded as `null`.
+- All seven optimization manifests carry the twelve required points, with OOM points recorded as `null`.

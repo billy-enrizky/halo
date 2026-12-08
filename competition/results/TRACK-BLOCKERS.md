@@ -1,14 +1,14 @@
 # Tracks not entered, and why
 
 Each row records a track that was blocked, the measurement that closed it, and what remains open.
-The only optimization track still not entered is opt-nemotron; every best-use track is now entered.
+Every optimization track is entered; every best-use track is now entered.
 The record named in a row lives on the branch that row names.
 
 ## Optimization
 
 | Track | Blocker | What would unblock it |
 | --- | --- | --- |
-| opt-nemotron | **Measured and closed.** The fused head is already on, and the documented bottleneck is the Mamba scan (58% of the tower's forward+backward). A scoped TF32 scan gains 1.14x on the scan at 8,192 tokens and 1.19x at 32,768, with output rel L2 1.6e-4 and gradient rel L2 4.9e-4, but the full 8-GPU LoRA step moves 1.30 to 1.29 s (1.008x): the doc's 58% is the tower's share, not the step's, and the optimizer, EP collectives and MoE dominate. Branch `opt-nemotron` holds the patch and both probes without a submission manifest; `competition/results/NEMOTRON-SCAN-NEGATIVE.md`. | A fused scan kernel that removes the scan's elementwise cost, or an expert-GEMM change with a measured step gain; the TF32 precision route is spent. |
+| ~~opt-nemotron~~ | **Entered.** The TF32 scan is on by default in `halo/models/families/nemotron_h.py`. The official `nemotron-3.5-lightning-sft-lora-ep8` row, 8x H200, 25-step launches and three repeats per side, gives 1.0182x over the 11 points both sides fit; the 8,192-token batch-1 point is 7262.4 to 7419.2 tokens/s/GPU (1.0216x). The earlier 4-step probe measured 1.008x and was inside noise. `competition/results/nemotron-lora-sweep.json` and `NEMOTRON-RESULTS.md`; branch `opt-nemotron`. | Done. |
 | ~~opt-mistral~~ | **Entered.** The checkpoint loads as a `mistral3` wrapper, so the `Mistral4ForCausalLM` patch never ran. `halo/models/families/mistral3.py` replaces the wrapper forward with one that scores the same hidden states through `LigerForCausalLMLoss`; gradient checkpointing is required at 8,192. The public `axolotl-ai-co/Mistral-Small-4-119B-2603-BF16@7918b06c` checkpoint, fresh clone, 8x H200: nine defined ratios, the five batch-1 points are 1.0640x at 1,024, 1.0512x at 2,048, 1.0664x at 4,096, 1.0304x at 8,192 and 1.0349x at 16,384 (1.0493x); the largest-batch points add 1.0465x at 1,024x8, 1.0397x at 2,048x4, 1.0430x at 4,096x2 and 1.0305x at 8,192x2, for a nine-ratio mean of 1.0451x. The 16,384x2 and 32,768 batch-1 bases OOM while the heads fit; the 32,768x2 probe OOMs on both sides. Loss parity 0.16%; gradient parity measured on the same `mistral3` wrapper at 24B (`mistralai/Mistral-Small-3.1-24B-Instruct-2503@6422280d`): identical loss, LoRA gradient cosine 0.999956, max absolute delta 0.002161. `competition/results/mistral-s*.json` and `mistral-public-checkpoint.json`; branch `opt-mistral`. | Done on the public BF16 checkpoint; the local-BF16 caveat is removed. The non-Modal path remains closed: `hf jobs` returns 402. |
 
 ## Post-training

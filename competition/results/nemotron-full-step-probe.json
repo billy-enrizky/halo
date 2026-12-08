@@ -1,0 +1,16 @@
+{
+  "task": "full 8x H200 LoRA SFT step, Nemotron-3.5-Lightning, EP8, 8,192 tokens per rank, 4 steps, 1 repeat",
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head": {
+    "step_time_seconds": 1.29,
+    "loss": 2.043,
+    "peak_allocated_gb": 116.3
+  },
+  "base": {
+    "step_time_seconds": 1.3,
+    "loss": 2.043,
+    "peak_allocated_gb": 116.3
+  },
+  "speedup": 1.008,
+  "verdict": "the scan's 1.14x at this shape does not move the full step; the doc's 58% is the tower's forward+backward share, not the step's, and the LoRA recipe's optimizer and EP collectives dominate the rest"
+}

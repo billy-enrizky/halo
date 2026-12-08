@@ -68,9 +68,9 @@ is committed is the generator, seeded so every checkout rebuilds the same rows, 
 
 ## How this was checked
 
-`competition/bench/check_submission.py` and `check_numbers.py` pass on all thirteen submitted branches. On
+`competition/bench/check_submission.py` and `check_numbers.py` pass on all fourteen submitted branches. On
 2026-12-04 each optimization entry's `result.points` was recomputed from the JSON above and compared with the
 manifest: three values were corrected (Gemma's 2,048 batch-1 head, Qwen's two 16,384 points) and the rest
 already matched. On 2026-12-06 the opt-mistral wrapper entry was added, the 16k and 32k records were recovered
 from the Modal volume and committed, and the record was refreshed against the `mistral-s*.json` launches. The largest-batch sweep (1k x8, 2k x4, 4k x2, 8k x2, 16k x2 and 32k x2) was run on the same
-day; the nine defined ratios give 1.0439x. All six optimization manifests carry the twelve required points (six sequence lengths at batch 1 and at the largest batch that fits), with OOM points recorded as `null`.
+day; the nine defined ratios give 1.0451x. All seven optimization manifests carry the twelve required points (six sequence lengths at batch 1 and at the largest batch that fits), with OOM points recorded as `null`.

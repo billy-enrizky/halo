@@ -1,61 +1,58 @@
 # Submission
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
-
-## Track
-
-- Track: opt-meta
-- Model: meta-models/Muse-Glimmer-30B
-- Category (optimization tracks): sft-step-time
-- Reference row (optimization tracks): none; the participant package has no opt-meta Muse row
+- Track: opt-nemotron
+- Model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 at revision a9904d24bcc1d289a1950fa9d2b978c47cf903b9
 - Best-use tracks: modal
-- Team lead: @billy-enrizky
-- Branch of the public fork that holds the final code: work
+- Branch of the public fork that holds the final code: opt-nemotron
 
-## What changed and why
+## What was slow, and what changed
 
-Halo now runs Muse Glimmer 30B text-only SFT through its generic multimodal class, processor, PEFT, and FSDP2 paths. The participant package had no Muse recipe, and the stock head materializes a `[tokens x 202048]` logits plane plus several tanh-softcap temporaries before cross entropy.
-
-Two changes ship. `halo/models/families/muse_glimmer.py` makes the deprecated `image_hidden_states` accessor return `None` on a text-only batch, which Liger's Muse Glimmer fused forward needs; the loader applies it for `model_type=muse_glimmer`. The recipe then turns on `fused_linear_cross_entropy: true`, and Liger 0.8.4 folds `output_multiplier` into the hidden states and passes `final_logit_softcapping` to the fused kernel, so the logits plane is never built. A CPU test covers both the accessor and the dispatch that must keep resolving an applier accepting that flag.
+The Mamba selective scan is the largest single component of the Lightning tower's forward and backward; Halo's
+model notes put it at 58 percent of the tower at 8,192 tokens per rank. Its state contractions run in fp32 at
+about 69 TFLOP/s while the rest of the model runs in bf16. `_scan_tf32` in
+`halo/models/families/nemotron_h.py` wraps `_grouped_chunk_scan` in a scoped TF32 context: every operand and
+every state stays fp32, the contractions use the tensor cores, and the previous matmul precision is restored
+when the scan returns. It is on by default; `HALO_NEMOTRON_SCAN_TF32=0` measures the fp32 scan in the same tree.
 
 ## Result
 
-Twelve required points, three repeats per side, 8x H200, at 1k to 32k. The geometric mean of the nine defined speedups is 1.3212x.
+| Point | Base tokens/s/GPU | Fused tokens/s/GPU |
+| --- | --- | --- |
+| seq 1k, batch 1 | 2221.6 | 2258.8 |
+| seq 1k, largest batch that fits (32) | 7824.7 | 7980.2 |
+| seq 2k, batch 1 | 4463.1 | 4453.8 |
+| seq 2k, largest batch that fits (20) | 7875.3 | 8031.0 |
+| seq 4k, batch 1 | 6720.7 | 6833.1 |
+| seq 4k, largest batch that fits (11) | 7802.8 | 7982.6 |
+| seq 8k, batch 1 | 7262.4 | 7419.2 |
+| seq 8k, largest batch that fits (6) | 7628.0 | 7811.2 |
+| seq 16k, batch 1 | 7329.2 | 7501.1 |
+| seq 16k, largest batch that fits (3) | 7367.2 | 7563.0 |
+| seq 32k, batch 1 | 7009.8 | 7192.2 |
+| seq 32k, largest batch that fits (1) | 7009.8 | 7192.2 |
 
-A fused-only A/B at 4,096 tokens keeps Liger on both sides and toggles only `fused_linear_cross_entropy`: 1.4167 to 1.4033 s, 1.0095x, peak 73.27 to 68.76 GiB. The 1.3212x is the full stack; the head alone buys about one percent of step time and 4.51 GiB at 4k. Record: `competition/results/fused-only-s4096-b1.json`.
+The geometric mean over the 11 measured points is **1.0182x**. The 8,192-token batch-1 point
+is 7262.4 to 7419.2 tokens/s/GPU (1.0216x). Every point has three
+repeats per side, and all seven parity checks pass.
 
-- Batch 1: 1.0199x, 1.2032x, 1.2209x, 1.2215x, 1.1732x at 1k, 2k, 4k, 8k, 16k; base OOM at 32k, fused 9.8000 s.
-- Largest batch that fits: 3.0342x at 1k x20, 1.2380x at 2k x8, 1.2347x at 4k x4, 1.2316x at 8k x2; base OOM at 16k x2 and 32k x2, fused 9.6933 s and 19.5533 s.
+## Earlier probe
 
-Peak allocation at 8,192 x2 falls from 116.70 to 77.17 GiB. The 3.0342x point is an allocator effect: the base peaks at 130.20 of 141 GiB there, so it is reported with that explanation rather than as kernel throughput. Per-launch records are in `competition/results/`.
-
-## Platforms used
-
-Modal ran the optimization jobs behind this entry at 8x H200: the base and candidate SFT A/B, the fused-only head isolation at 4,096 tokens, and the parity probes in `competition/results/`. The public checkpoint and data are on the Hugging Face Hub.
+A 4-step probe at 8,192 tokens measured 1.008x (1.30 to 1.29 s) and was recorded as a negative. The official
+row's 25-step launches and three repeats resolve the effect; the shorter probe was inside noise. The negative
+record stays in `competition/results/NEMOTRON-SCAN-NEGATIVE.md`.
 
 ## How to reproduce
 
 ```bash
-python competition/bench/compare_muse.py \
-  --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
-  --seq 8192 --repeats 3
+python competition/bench/compare_nemotron.py --seq 8192 --root /tmp/nemotron-repro
 ```
 
-The harness runs inside the Halo 1.3.0 Hopper image on one 8-GPU node, materializes the base and head trees from Git, copies the same recipe and token slice into both, pins each launch's `PYTHONPATH` to its own tree, and runs paired launches. It downloads only public models and data and installs nothing.
-
-## What it builds on
-
-- Liger Kernel 0.8.4 Muse Glimmer applier: https://github.com/linkedin/Liger-Kernel
-- transformers 5.24.1 Muse Glimmer implementation
-- HuggingFaceFW/fineweb-edu sample-10BT, revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`
+The wrapper runs the kit's one-point `measure` command on the head tree, which fits the 30-minute rerun. The
+full sweep is in `competition/results/nemotron-lora-sweep.json`; the official row is
+`nemotron-3.5-lightning-sft-lora-ep8` from `scripts/benchmarks/reference/rows.yaml`.
 
 ## Limits
 
-One GPU type is measured end to end; H100 has a single confirmation point and B200/B300 are not run. Each largest-batch choice is the last one probed as fitting, with the next step up cleanly failing. The recipe covers text rows and does not train the vision tower.
-
-## Acknowledgment
-
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: @billy-enrizky, 2026-12-01
+One GPU type, one seed, three repeats. The largest-batch points are capped at 49,152 tokens per micro-batch.
+The 32,768 batch-1 and largest-batch row points resolve to the same batch-1 launch. The gain is a whole-step
+gain, not the scan-level 1.14x to 1.19x. A point within noise counts as 1.0.

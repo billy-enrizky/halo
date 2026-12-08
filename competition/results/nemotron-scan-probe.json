@@ -1,0 +1,81 @@
+{
+  "task": "one Nemotron-3.5-Lightning Mamba block, synthetic inputs, 1x H200, forward+backward, 8 passes",
+  "shapes": {
+    "heads": 64,
+    "head_dim": 64,
+    "groups": 8,
+    "state": 128
+  },
+  "results": [
+    {
+      "tokens": 1024,
+      "chunk": 64,
+      "fp32_ms": 2.803,
+      "tf32_ms": 2.865,
+      "speedup": 0.9784,
+      "output_rel_l2": 6.71e-05,
+      "state_rel_l2": 0.000291,
+      "max_grad_rel_l2": 0.000375
+    },
+    {
+      "tokens": 1024,
+      "chunk": 128,
+      "fp32_ms": 2.977,
+      "tf32_ms": 2.734,
+      "speedup": 1.0888,
+      "output_rel_l2": 6.71e-05,
+      "state_rel_l2": 0.000292,
+      "max_grad_rel_l2": 0.000366
+    },
+    {
+      "tokens": 8192,
+      "chunk": 64,
+      "fp32_ms": 13.461,
+      "tf32_ms": 10.945,
+      "speedup": 1.23,
+      "output_rel_l2": 0.000162,
+      "state_rel_l2": 0.000393,
+      "max_grad_rel_l2": 0.000545
+    },
+    {
+      "tokens": 8192,
+      "chunk": 128,
+      "fp32_ms": 13.521,
+      "tf32_ms": 11.881,
+      "speedup": 1.138,
+      "output_rel_l2": 0.000159,
+      "state_rel_l2": 0.000385,
+      "max_grad_rel_l2": 0.000491
+    },
+    {
+      "tokens": 8192,
+      "chunk": 256,
+      "fp32_ms": 18.246,
+      "tf32_ms": 16.235,
+      "speedup": 1.1238,
+      "output_rel_l2": 0.000156,
+      "state_rel_l2": 0.000381,
+      "max_grad_rel_l2": 0.000432
+    },
+    {
+      "tokens": 8192,
+      "chunk": 512,
+      "fp32_ms": 30.378,
+      "tf32_ms": 27.499,
+      "speedup": 1.1047,
+      "output_rel_l2": 0.000139,
+      "state_rel_l2": 0.000294,
+      "max_grad_rel_l2": 0.000607
+    },
+    {
+      "tokens": 32768,
+      "chunk": 128,
+      "fp32_ms": 55.556,
+      "tf32_ms": 46.697,
+      "speedup": 1.1897,
+      "output_rel_l2": 4.71e-05,
+      "state_rel_l2": 0.000355,
+      "max_grad_rel_l2": 0.000364
+    }
+  ]
+}
