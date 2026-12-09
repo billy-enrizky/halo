@@ -3,7 +3,7 @@ track: opt-nemotron
 partner_tracks:
 - modal
 title: Fused Mamba selective scan for Nemotron 3.5 Lightning LoRA SFT
-description: The Mamba selective scan is 16.85 percent of the Nemotron 3.5 Lightning step kernel time, and the reference implementation is a chain of elementwise kernels. A fused Triton selective scan replaces that chain and is the default for single-document rows; multi-document rows keep the reference path. On the official UltraChat LoRA reference row, 8x H200, 25-step launches and three repeats per side, the eleven measured points give a geometric mean of 1.4053, from 6,559.3 to 9,217.9 tokens/s/GPU. The 8,192-token largest-batch point is 1.5588x, the 16,384-token largest-batch point is 1.5486x, and the 32,768-token batch-1 point is 1.5168x.
+description: The Mamba selective scan is 16.85 percent of the Nemotron 3.5 Lightning step kernel time, and the reference implementation is a chain of elementwise kernels. A fused Triton selective scan replaces that chain and is the default for single-document rows; multi-document rows keep the reference path. On the official UltraChat LoRA reference row, 8x H200, 25-step launches and three repeats per side, the eleven measured points give a geometric mean of 1.4053, from 6,559.3 to 9,217.9 tokens/s/GPU. The 8,192-token largest-batch point is 1.5588x, the 16,384-token largest-batch point is 1.5486x, the 32,768-token batch-1 point is 1.5168x, the 8,192-token batch-1 point is 1.4592x, and the 4,096-token largest-batch point is 1.5470x.
 base_commit: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
 run:
   command: python competition/bench/compare_nemotron.py --seq 8192 --root /tmp/nemotron-repro

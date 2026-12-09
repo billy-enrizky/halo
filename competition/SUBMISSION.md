@@ -37,8 +37,8 @@ Eleven points measured, three repeats per side, 8x H200, 25 steps per launch:
 The geometric mean is **1.4053x**, from 6,559.3 to 9,217.9 tokens/s/GPU. The 8,192 largest-batch point is
 1.5588x, the 16,384 largest-batch point is 1.5486x, the 32,768 batch-1 point is 1.5168x, the 8,192 batch-1
 point is 1.4592x, and the 4,096 largest-batch point is 1.5470x. Peak allocation falls at every large-batch
-point: 54.8 to 52.6 GiB at 1k, 65.5 to 62.8 GiB at 2k, 70.8 to 68.0 GiB at 4k, 76.2 to 73.1 GiB at 8k, 76.2
-to 73.3 GiB at 16k, and 54.8 to 53.1 GiB at 32k. All seven parity checks pass on every repeat.
+point: 54.75 to 52.56 GiB at 1k, 65.45 to 62.76 GiB at 2k, 70.81 to 67.95 GiB at 4k, 76.15 to 73.14 GiB at 8k,
+76.20 to 73.25 GiB at 16k, and 54.80 to 53.11 GiB at 32k. All seven parity checks pass on every repeat.
 
 ## Conditions and coverage
 
