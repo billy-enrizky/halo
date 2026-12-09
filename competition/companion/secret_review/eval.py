@@ -85,6 +85,7 @@ def main() -> int:
     parser.add_argument("--tag", default="model", help="name for the output file")
     parser.add_argument("--adapter", default="", help="optional PEFT adapter directory or Hub id")
     parser.add_argument("--limit", type=int, default=300, help="eval rows to score")
+    parser.add_argument("--data", default=DATA, help="eval JSONL path")
     parser.add_argument("--batch", type=int, default=8, help="generation batch")
     parser.add_argument("--max-new-tokens", type=int, default=512)
     parser.add_argument("--out-dir", default="competition/results/companion")
