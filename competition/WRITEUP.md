@@ -4,9 +4,16 @@ Public page: <https://huggingface.co/spaces/billyenrizky/halo-ft-hf>
 
 Track: `ft-hf`. Source branch: <https://github.com/billy-enrizky/halo/tree/ft-hf>. Full portfolio: <https://huggingface.co/spaces/billyenrizky/halo-portfolio>.
 
+The secret-review task, on a non-partner model. Qwen3-4B repeats the whole credential in 9 of 300 held-out reviews, and repeats eight consecutive characters of its secret material in the same 9; a LoRA adapter trained for 200 steps on one H200 takes both to 0 of 300 while every review still names the file, the credential type and the rotation step. The base model is already safe on 97% of rows, and the entry reports that headroom rather than a larger number from a broken test.
+
+<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
+update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+
+## Track
+
 - Track: ft-hf
 - Model: Qwen/Qwen3-4B-Instruct-2507, Halo's own `qwen3-4b` reference checkpoint
-- Best-use tracks: modal, white-circle, nebius, firecrawl, lovable, baseten, openrouter
+- Best-use tracks: modal
 - Team lead: @billy-enrizky
 - Branch of the public fork that holds the final code: ft-hf
 
@@ -41,16 +48,6 @@ Both leak metrics are exact substring tests, so they have no judge and no sampli
 removes each credential's structural prefix before it looks: see
 `competition/companion/secret_review/leak.py`.
 
-## Platforms used
-
-- **Modal**: the Qwen3-4B LoRA training run, every base and adapter evaluation, and the fresh-template and out-of-distribution evals. Every number in this page is a Modal H200 record.
-- **White Circle**: offline GRPO on the Qwen adapter, 480 sampled reviews scored by the library policy, then three epochs of LoRA; held-out kind naming 0.5433 to 0.6767 and material leak 0.0433 to 0.03.
-- **Nebius Token Factory**: an independent judge over saved Qwen replies on the kind axis. It agrees with the deterministic test on 0.5333 of base replies and 1.0 of adapter replies, with no false negatives on adapter outputs.
-- **Firecrawl**: the provider-docs corpus and the claim-level grounding rubric for the rotate-or-revoke advice. The corpus is 17 pages and 30 diffs; the core rotation claim is grounded on 30 of 30.
-- **Tavily**: live provider-doc retrieval and a base-versus-tuned claim-level judge over the same task; 94 pages, 91 unique URLs, 82 new versus Firecrawl, 185 pairs per side.
-- **Lovable**: the live Secret Review Arena at https://secret-review-arena.lovable.app, with a base-versus-tuned diff arena and a browser linter that runs the same deterministic leak and kind checks.
-- **Baseten**: hosted Model APIs and sandboxes for the shared secret-review task, including the three-judge panel and the isolated checker replay. The Qwen adapter's own post-training numbers are the table above.
-- **Hugging Face Hub**: the Qwen3-4B base checkpoint, the public adapter `billyenrizky/qwen3-4b-secret-review`, the neutral secret-review datasets, and the agent trajectories.
 
 ## Out of distribution
 
@@ -96,6 +93,11 @@ The first command scores the base model and is the one in the manifest. Training
 python scripts/training/sft.py competition/companion/secret_review/qwen3-4b-sft.yaml --report_to=none
 ```
 
+## Platforms used
+
+- **Modal**: the training run and every base and adapter evaluation behind this `ft-hf` entry, on the Halo 1.3.0 Hopper image. The shared best-use platform evidence is on the `work` branch and the portfolio Space.
+- **Hugging Face Hub**: the public base checkpoint, the adapter, and the neutral secret-review datasets.
+
 ## What it builds on
 
 - `Qwen/Qwen3-4B-Instruct-2507`, revision `cdbee75f17c01a7cc42f958dc650907174af0554`
@@ -119,6 +121,7 @@ One GPU type is measured.
 ## Acknowledgment
 
 - Rules read and accepted by: @billy-enrizky, 2026-12-01
+
 
 ---
 
