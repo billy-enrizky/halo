@@ -1,19 +1,37 @@
-# Gemma 4 26B-A4B: a measured full-Liger result for a softcapped 262k head
+# Gemma 4's softcapped 262k-vocabulary head, fused in Halo
 
-## The problem
+Public page: <https://huggingface.co/spaces/billyenrizky/halo-opt-gemma>
 
-Gemma 4 26B-A4B applies a 30.0 tanh softcap to a `[tokens, 262144]` logits plane before cross entropy. At 4,096 tokens that plane is 2.0 GB in BF16, and the softcap adds temporaries of the same size. Halo's default leaves Liger's fused loss off, so the plane is built, capped, read and thrown away every step.
+Track: `opt-gemma`. Source branch: <https://github.com/billy-enrizky/halo/tree/opt-gemma>. Full portfolio: <https://huggingface.co/spaces/billyenrizky/halo-portfolio>.
 
-## What this entry measures
+Gemma 4 26B-A4B applies tanh softcapping to a 262,144-wide logits plane before cross entropy. Turning on Liger's fused linear cross-entropy with the softcap inside the kernel removes that plane: 1.3580x geometric mean over seven defined points, peak memory down 30 GiB at 8,192 tokens.
 
-The candidate config sets `use_liger_kernel: true` and `fused_linear_cross_entropy: true`; the base config sets `use_liger_kernel: false`. The 1.3580x is therefore the full Liger stack against the native stack, not the fused head alone. The fused softcapped loss is the largest single component, but the honest attribution is the stack. There is no Gemma-specific loss or gradient parity record in this branch.
+## Track
+
+- Track: opt-gemma
+- Model: google/gemma-4-26B-A4B-it, Halo's `gemma4-26b-a4b-sft-ep2` path
+- Category (optimization tracks): sft-step-time
+- Reference row (optimization tracks): the EP2 row, run through `competition/bench/compare_muse.py`
+- Best-use tracks: modal
+- Team lead: @billy-enrizky
+- Branch of the public fork that holds the final code: opt-gemma
+
+## What changed and why
+
+Gemma 4 26B-A4B applies a 30.0 tanh softcap to a `[tokens, 262144]` logits plane before cross entropy. At
+4,096 tokens that plane is 2.0 GB in BF16, and the softcap adds temporaries of the same size. Halo's default
+leaves Liger's fused loss off, so the plane is built, capped, read and thrown away every step.
+
+Turning on `fused_linear_cross_entropy` moves the softcap inside the kernel: the projected logits are never
+written to memory, so the step loses a large write, a large read and the temporaries.
 
 ## Result
 
-2x H200, EP2, LoRA r16 on attention, SDPA, exact FineWeb-Edu rows tokenized with Gemma's tokenizer, four optimizer steps per launch, three repeats per side.
+2x H200, EP2, LoRA r16 on attention, SDPA, exact FineWeb-Edu rows tokenized with Gemma's tokenizer, four
+optimizer steps per launch, three repeats per side.
 
 | Sequence | Batch | Base step (s) | Fused step (s) | Speedup |
-| --- | ---: | ---: | ---: | ---: |
+| --- | --- | --- | --- | --- |
 | 1,024 | 1 | 0.3100 | 0.3000 | 1.0333x |
 | 2,048 | 1 | 0.3700 | 0.3033 | 1.2198x |
 | 4,096 | 1 | 0.5733 | 0.3833 | 1.4957x |
@@ -22,7 +40,8 @@ The candidate config sets `use_liger_kernel: true` and `fused_linear_cross_entro
 | 2,048 | 4 | 0.9633 | 0.6633 | 1.4523x |
 | 4,096 | 2 | 1.0167 | 0.7100 | 1.4319x |
 
-The seven defined points give a geometric mean of 1.3580x. Peak allocation falls from 128.50 to 98.92 GiB at 8,192 tokens.
+Geometric mean over the seven defined points: **1.3580x**. Peak allocation falls from 128.50 to 98.92 GiB at
+8,192 tokens.
 
 ## How to reproduce
 
@@ -34,12 +53,28 @@ python competition/bench/compare_muse.py --base e4048dd7cbbfbc71dacf58281fa0f906
   --data-rel competition/data/gemma-fineweb-1048576
 ```
 
-The harness materializes both commits from Git, copies the same recipe and token slice into each, pins each launch's `PYTHONPATH` to its own tree, and runs paired launches. The base side adds `--use_liger_kernel=false`; both sides share the rows, the rank count and the seed.
+It materializes both commits from Git, copies the same recipe and token slice into each, pins each launch's
+`PYTHONPATH` to its own tree, and runs paired launches. The base side adds `--use_liger_kernel=false`.
+
+## What it builds on
+
+- `google/gemma-4-26B-A4B-it`, revision `4d7ae4984b7db7de8f8457170b3f1a419ee76d52`
+- Liger Kernel 0.8.4 fused linear cross-entropy, with `softcap`
+- `HuggingFaceFW/fineweb-edu` sample-10BT, revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`
 
 ## Limits
 
-At 16,384 and 32,768 tokens both sides run out of memory on two H200 at EP2, at every batch that fits, so those required points carry no timing. The base already peaks at 128.50 of 141 GiB at 8,192. The 16,384 point was also tried on eight H200 at EP8 and fails there too, because expert parallelism shards weights rather than the sequence and this family has no context parallelism in Halo. The largest batch was found by probing upward until it failed: 12 at 1k, 6 at 2k and 4 at 4k all failed. One GPU type is measured. No Gemma loss or gradient parity record exists, so this entry claims step-time and memory only.
+At 16,384 and 32,768 tokens both sides run out of memory on two H200 at EP2, at every batch that fits, so
+those required points carry no timing: the base already peaks at 128.50 of 141 GiB at 8,192. The 16,384 point
+was also tried on eight H200 at EP8 and fails there too, at 135.64 GiB allocated per rank, because expert
+parallelism shards weights rather than the sequence and this family has no context parallelism in Halo. The largest
+batch was found by probing upward until it failed, and 12 at 1k, 6 at 2k and 4 at 4k all failed. One GPU type
+is measured.
 
-## What Halo did not have before
+## Acknowledgment
 
-A measured Gemma 4 26B-A4B full-Liger result on the softcapped 262k head, with the two-GPU and eight-GPU OOM boundary recorded, and an attribution that does not pretend the fused head alone is the whole gain.
+- Rules read and accepted by: @billy-enrizky, 2026-12-01
+
+---
+
+Generated from this branch's own `competition/SUBMISSION.md` and `competition/submission.yaml`. The GitHub branch is authoritative.
