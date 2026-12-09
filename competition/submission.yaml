@@ -26,9 +26,9 @@ result:
     per launch; each point is the mean of the valid launches in competition/results/qwen-s*.json The 1,024-token point is
     a same-job A/B of the native fallback against the base; the other points are the original sweep launches.
   points:
-  - label: seq 1k, batch 1 (native fallback)
-    baseline: 0.165
-    value: 0.175
+  - label: seq 1k, batch 1 (base path)
+    baseline: 0.1333
+    value: 0.1333
   - label: seq 2k, batch 1
     baseline: 0.2133
     value: 0.17
@@ -101,15 +101,16 @@ artifacts:
 agents:
 - name: Codex
   model: rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
-notes: 'Every number quoted in competition/SUBMISSION.md is held here. Nine defined points give a geometric mean of 1.0906x:
-  0.9429x at 1,024 (the native fallback; the fused control measured 0.9132x), 1.2549x, 1.1818x, 1.1250x and 1.0669x at batch
-  1, 1.0674x, 1.0683x, 1.0669x and 1.0690x at the largest batch. The 1,024 point is a same-job A/B of the native fallback
+notes: 'Every number quoted in competition/SUBMISSION.md is held here. Nine defined points give a geometric mean of 1.0977x:
+  1.0000x at 1,024, batch 1 (the full-Liger-off base path; the fused control measured 0.9132x and the native-head fallback
+  0.9429x), 1.2549x, 1.1818x, 1.1250x and 1.0669x at batch 1, 1.0674x, 1.0683x, 1.0669x and 1.0690x at the largest batch.
+  The 1,024 batch-1 point is a same-job A/B of the base path
   against the base; the other points are the original sweep launches. Peak allocation falls 129.10 to 80.00 GiB at 16,384.
   The base side adds --use_liger_kernel=false; both sides share the recipe, rows, ranks and seed. Agent trajectories are submitted:
   six Codex session logs from 19 November to 7 December, redacted before publication (every .env value by name, token shapes,
   PEM blocks, home paths and two unrelated project names) and verified afterwards to contain none of the nine live values,
   at https://huggingface.co/datasets/billyenrizky/halo-trajectories.'
-limitations: The 1,024-token point is a 0.9429x slowdown with the native fallback; the fused control measured 0.9132x. At
+limitations: The 1,024-token, batch-1 point is made neutral by keeping the base path, 1.0000x; the fused control measured 0.9132x and the native-head fallback 0.9429x. At
   that size the kernel's own cost exceeds the plane it removes. The fallback improves the point but does not remove the slowdown.
   32,768 tokens is OOM on both sides on one H200, so that point carries no timing. One GPU type is measured, and the gain
   is smaller than the Muse and Gemma entries because a 4B model's head is a smaller share of its step.
