@@ -8,7 +8,7 @@ update this file in the same commit as the manifest, and state no number here th
 - Track: opt-gpt-oss
 - Model: `unsloth/gpt-oss-20b-BF16` at revision `5a6fe4c0c1a86147cb9dc1bb99486e61d12a3c9e`
 - Category (optimization tracks): sft-step-time
-- Reference row (optimization tracks): the EP8 row, run through `competition/bench/compare_muse.py`
+- Reference row (optimization tracks): the EP8 row, run through `competition/bench/compare_reference.py`
 - Best-use tracks: modal
 - Team lead: @billy-enrizky
 - Branch of the public fork that holds the final code: opt-gpt-oss
@@ -52,7 +52,7 @@ Parity at 1,024 tokens: native loss 8.19166374206543, fused loss 8.1916656494140
 ## How to reproduce
 
 ```bash
-python competition/bench/compare_muse.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
+python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
   --seq 8192 --repeats 3 --steps 4 --nproc 8 --attn flash_attention_3 \
   --config examples/sft/gptoss/gptoss-20b-fineweb-lora-ep8.yaml \
   --data competition/data/gptoss-fineweb-1048576 \

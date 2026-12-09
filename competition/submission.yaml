@@ -54,7 +54,7 @@ base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: "python competition/bench/compare_muse.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --seq 8192 --repeats 3 --steps 4 --nproc 8 --attn flash_attention_3 --config examples/sft/gptoss/gptoss-20b-fineweb-lora-ep8.yaml --data competition/data/gptoss-fineweb-1048576 --data-rel competition/data/gptoss-fineweb-1048576"
+  command: "python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --seq 8192 --repeats 3 --steps 4 --nproc 8 --attn flash_attention_3 --config examples/sft/gptoss/gptoss-20b-fineweb-lora-ep8.yaml --data competition/data/gptoss-fineweb-1048576 --data-rel competition/data/gptoss-fineweb-1048576"
   config: "examples/sft/gptoss/gptoss-20b-fineweb-lora-ep8.yaml"
   gpus: 8
   hardware: "H200"
@@ -167,7 +167,7 @@ writeup: https://huggingface.co/spaces/billyenrizky/halo-opt-gpt-oss
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
 artifacts:
-- "competition/bench/compare_muse.py"
+- "competition/bench/compare_reference.py"
 - "competition/data/gptoss-fineweb-1048576"
 - "examples/sft/gptoss"
 - "competition/results/gptoss-s1024-b1.json"
