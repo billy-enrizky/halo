@@ -11,7 +11,7 @@ Gemma 4 26B-A4B applies tanh softcapping to a 262,144-wide logits plane before c
 - Track: opt-gemma
 - Model: google/gemma-4-26B-A4B-it, Halo's `gemma4-26b-a4b-sft-ep2` path
 - Category (optimization tracks): sft-step-time
-- Reference row (optimization tracks): the EP2 row, run through `competition/bench/compare_muse.py`
+- Reference row (optimization tracks): the EP2 row, run through `competition/bench/compare_reference.py`
 - Best-use tracks: modal
 - Team lead: @billy-enrizky
 - Branch of the public fork that holds the final code: opt-gemma
@@ -46,7 +46,7 @@ Geometric mean over the seven defined points: **1.3580x**. Peak allocation falls
 ## How to reproduce
 
 ```bash
-python competition/bench/compare_muse.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
+python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
   --seq 8192 --repeats 3 --nproc 2 --attn sdpa \
   --config examples/sft/gemma4/gemma4-fineweb-lora.yaml \
   --data competition/data/gemma-fineweb-1048576 \

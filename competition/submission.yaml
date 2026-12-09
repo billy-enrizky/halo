@@ -33,7 +33,7 @@ base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
 # 2. How we run it                                                                              (every track)
 # ------------------------------------------------------------------------------------------------------------
 run:
-  command: "python competition/bench/compare_muse.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --seq 8192 --repeats 3 --nproc 2 --attn sdpa --config examples/sft/gemma4/gemma4-fineweb-lora.yaml --data competition/data/gemma-fineweb-1048576 --data-rel competition/data/gemma-fineweb-1048576"
+  command: "python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --seq 8192 --repeats 3 --nproc 2 --attn sdpa --config examples/sft/gemma4/gemma4-fineweb-lora.yaml --data competition/data/gemma-fineweb-1048576 --data-rel competition/data/gemma-fineweb-1048576"
   config: "examples/sft/gemma4/gemma4-fineweb-lora.yaml"
   gpus: 2
   hardware: "H200"
@@ -107,7 +107,7 @@ builds_on:
 - "Halo 1.3.0 competition branch, gemma4-26b-a4b-sft-ep2 reference config"
 writeup: https://huggingface.co/spaces/billyenrizky/halo-opt-gemma
 artifacts:
-- "competition/bench/compare_muse.py"
+- "competition/bench/compare_reference.py"
 - "competition/data/gemma-fineweb-1048576"
 - "examples/sft/gemma4/gemma4-fineweb-lora.yaml"
 - "examples/sft/gemma4/gemma4-fineweb-lora-baseline.yaml"
