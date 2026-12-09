@@ -46,7 +46,7 @@ The 1,024-token, batch-1 point is a same-job A/B of the full-Liger-off base path
 ## How to reproduce
 
 ```bash
-python competition/bench/compare_muse.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
+python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
   --seq 4096 --repeats 3 --nproc 1 --attn sdpa \
   --config examples/sft/qwen3/qwen3-4b-fineweb-lora.yaml \
   --data competition/data/qwen3-fineweb-1048576 \
