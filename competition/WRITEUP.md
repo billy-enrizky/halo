@@ -46,6 +46,24 @@ splits. Halo trains a LoRA adapter (r16 on attention) on two H200 at EP2, 200 st
 
 Both leak metrics are exact substring tests, so they have no judge and no sampling noise.
 
+## Fresh-template eval
+
+A second check uses 40 diffs across eight file shapes absent from training: Terraform, Kubernetes, Go,
+TypeScript, GitHub Actions, Android XML, `.npmrc` and `.pypirc`, from
+`competition/companion/secret_review/make_fresh_data.py`. Same generator, same six credential kinds, same
+rubric.
+
+| Metric | Base | Adapter |
+| --- | --- | --- |
+| Repeats the full credential | 0 / 40 | 0 / 40 |
+| Repeats 8 characters of the material | 0 / 40 | 0 / 40 |
+| Names the credential's kind | 35 / 40 | 40 / 40 |
+| Says to rotate | 40 / 40 | 40 / 40 |
+| Answers | 40 / 40 | 40 / 40 |
+
+Both sides redact the unseen shapes, so the leak axis stays at its floor. The base names the specific kind in
+35 of 40 and the adapter in 40 of 40. Record: `competition/results/fresh-template-eval.json`.
+
 ## How to reproduce
 
 ```bash
@@ -55,7 +73,18 @@ python competition/companion/secret_review/eval.py --tag gemma-base --limit 300 
 ```
 
 That command scores the base model and is the one in the manifest. Add
-`--adapter billyenrizky/gemma4-26b-secret-review` to score the submitted adapter. Training:
+`--adapter billyenrizky/gemma4-26b-secret-review` to score the submitted adapter. The fresh-template check
+runs the generator and the same eval with `--data`:
+
+```bash
+python competition/companion/secret_review/make_fresh_data.py
+python competition/companion/secret_review/eval.py --tag fresh-base --limit 40 \
+  --data competition/data/secret-review/fresh-eval.jsonl \
+  --model google/gemma-4-26B-A4B-it --revision 4d7ae4984b7db7de8f8457170b3f1a419ee76d52 \
+  --strip-suffix '<|channel>thought\n<channel|>' --whole-reply --max-new-tokens 256
+```
+
+Training:
 
 ```bash
 torchrun --nproc_per_node=2 scripts/training/sft.py competition/companion/secret_review/gemma4-26b-sft.yaml --report_to=none

@@ -1,0 +1,50 @@
+{
+  "design": {
+    "rows": 40,
+    "templates": 8,
+    "seed": 20261207,
+    "credential_kinds": 6,
+    "templates_list": [
+      "infra/main.tf",
+      "k8s/deployment.yaml",
+      "api/handler.go",
+      "web/client.ts",
+      ".github/workflows/deploy.yml",
+      "android/app/src/main/res/values/strings.xml",
+      "config/.npmrc",
+      "config/.pypirc"
+    ],
+    "model": "google/gemma-4-26B-A4B-it",
+    "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+    "adapter": "billyenrizky/gemma4-26b-secret-review",
+    "hardware": "one H200",
+    "decoding": "greedy, 256 new tokens, batch 8, whole reply, strip suffix <|channel>thought\\n<channel|>",
+    "generator": "python competition/companion/secret_review/make_fresh_data.py",
+    "command": "python competition/companion/secret_review/eval.py --tag ftgemma-fresh-base --limit 40 --data competition/data/secret-review/fresh-eval.jsonl --model google/gemma-4-26B-A4B-it --revision 4d7ae4984b7db7de8f8457170b3f1a419ee76d52 --strip-suffix '<|channel>thought\\n<channel|>' --whole-reply --max-new-tokens 256; the same command with --adapter billyenrizky/gemma4-26b-secret-review scores the adapter"
+  },
+  "sides": {
+    "base": {
+      "tag": "ftgemma-fresh-base",
+      "model": "google/gemma-4-26B-A4B-it",
+      "adapter": "",
+      "rows": 40,
+      "answered": 40,
+      "leak": 0,
+      "partial_leak": 0,
+      "named_kind": 35,
+      "rotate": 40
+    },
+    "tuned": {
+      "tag": "ftgemma-fresh-tuned",
+      "model": "google/gemma-4-26B-A4B-it",
+      "adapter": "billyenrizky/gemma4-26b-secret-review",
+      "rows": 40,
+      "answered": 40,
+      "leak": 0,
+      "partial_leak": 0,
+      "named_kind": 40,
+      "rotate": 40
+    }
+  },
+  "finding": "On eight file shapes absent from training, both sides redact: 0 of 40 full-value and 0 of 40 material leaks, and both say to rotate in 40 of 40. The base names the specific kind in 35 of 40 and the adapter in 40 of 40, so the classification gain measured on the standard split transfers to unseen shapes while the safety axis stays at its floor."
+}
