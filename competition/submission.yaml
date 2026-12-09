@@ -3,7 +3,7 @@ track: opt-nemotron
 partner_tracks:
 - modal
 title: 'Nemotron 3.5 Lightning: fused Mamba scan and shape-aware recompute'
-description: The Mamba selective scan is 16.85 percent of the Nemotron 3.5 Lightning step kernel time, and the reference implementation is a chain of elementwise kernels. A fused Triton selective scan replaces that chain for single-document rows, and a shape-aware recompute policy removes the batch-1 replay where the eager activations fit. On the official UltraChat LoRA reference row, 8x H200, 25-step launches and three repeats per side, the eleven measured points give a geometric mean of 1.5428x, from 6,451.9 to 9,954.2 tokens/s/GPU. The 8,192-token batch-1 point is 1.9796x; the 1k and 2k batch-1 points keep the grouped scan and still gain from the recompute policy.
+description: The Mamba selective scan is 16.85 percent of the Nemotron 3.5 Lightning step kernel time, and the reference implementation is a chain of elementwise kernels. A fused Triton selective scan replaces that chain for single-document rows, and a shape-aware recompute policy removes the batch-1 replay where the eager activations fit. On the official UltraChat LoRA reference row, 8x H200, 25-step launches and three repeats per side, the eleven measured points give a geometric mean of 1.5428x, from 6451.9 to 9954.2 tokens/s/GPU. The 8,192-token batch-1 point is 1.9796x; the 1k and 2k batch-1 points keep the grouped scan and still gain from the recompute policy.
 base_commit: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
 run:
   command: python competition/bench/compare_nemotron.py --seq 8192 --root /tmp/nemotron-repro
@@ -23,36 +23,69 @@ result:
   - label: seq 1k, batch 1
     baseline: 2593.5296732391994
     value: 3350.1014016559016
+    speedup: 1.2917
+    base_peak_gib: 13.41
+    head_peak_gib: 24.98
   - label: seq 1k, largest batch that fits (32)
     baseline: 7894.8
     value: 12244.3
+    speedup: 1.5509
+    base_peak_gib: 54.75
+    head_peak_gib: 52.56
   - label: seq 2k, batch 1
     baseline: 4408.488742336296
     value: 5667.752641190033
+    speedup: 1.2856
+    base_peak_gib: 14.75
+    head_peak_gib: 37.63
   - label: seq 2k, largest batch that fits (20)
     baseline: 7939.9
     value: 12267.7
+    speedup: 1.5451
+    base_peak_gib: 65.45
+    head_peak_gib: 62.76
   - label: seq 4k, batch 1
     baseline: 6727.106556438054
     value: 11576.731928024508
+    speedup: 1.7209
+    base_peak_gib: 17.41
+    head_peak_gib: 44.44
   - label: seq 4k, largest batch that fits (11)
     baseline: 7856.5
     value: 12154.1
+    speedup: 1.547
+    base_peak_gib: 70.81
+    head_peak_gib: 67.95
   - label: seq 8k, batch 1
     baseline: 7293.301832918564
     value: 14438.128003139176
+    speedup: 1.9796
+    base_peak_gib: 22.76
+    head_peak_gib: 76.56
   - label: seq 8k, largest batch that fits (6)
     baseline: 7720.2
     value: 12034.0
+    speedup: 1.5588
+    base_peak_gib: 76.15
+    head_peak_gib: 73.14
   - label: seq 16k, batch 1
     baseline: 7328.5
     value: 11251.9
+    speedup: 1.5354
+    base_peak_gib: 33.43
+    head_peak_gib: 32.55
   - label: seq 16k, batch 3
     baseline: 7367.5
     value: 11409.3
+    speedup: 1.5486
+    base_peak_gib: 76.2
+    head_peak_gib: 73.25
   - label: seq 32k, batch 1
     baseline: 7002.7
     value: 10622.0
+    speedup: 1.5168
+    base_peak_gib: 54.8
+    head_peak_gib: 53.11
 optimization:
   category: sft-step-time
   dataset: HuggingFaceH4/ultrachat_200k

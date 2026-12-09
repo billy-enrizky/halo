@@ -9,20 +9,20 @@ The eleven official points, three repeats per side, 8x H200, 25 steps per launch
 
 | Point | Base tokens/s/GPU | Head tokens/s/GPU | Speedup | Base GiB | Head GiB |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| seq 1k, batch 1 | 2,593.5 | 3,350.1 | 1.2917x | 13.41 | 24.98 |
-| seq 1k, largest batch that fits (32) | 7,894.8 | 12,244.3 | 1.5509x | 54.75 | 52.56 |
-| seq 2k, batch 1 | 4,408.5 | 5,667.8 | 1.2856x | 14.75 | 37.63 |
-| seq 2k, largest batch that fits (20) | 7,939.9 | 12,267.7 | 1.5451x | 65.45 | 62.76 |
-| seq 4k, batch 1 | 6,727.1 | 11,576.7 | 1.7209x | 17.41 | 44.44 |
-| seq 4k, largest batch that fits (11) | 7,856.5 | 12,154.1 | 1.5470x | 70.81 | 67.95 |
-| seq 8k, batch 1 | 7,293.3 | 14,438.1 | 1.9796x | 22.76 | 76.56 |
-| seq 8k, largest batch that fits (6) | 7,720.2 | 12,034.0 | 1.5588x | 76.15 | 73.14 |
-| seq 16k, batch 1 | 7,328.5 | 11,251.9 | 1.5354x | 33.43 | 32.55 |
-| seq 16k, batch 3 | 7,367.5 | 11,409.3 | 1.5486x | 76.20 | 73.25 |
-| seq 32k, batch 1 | 7,002.7 | 10,622.0 | 1.5168x | 54.80 | 53.11 |
+| seq 1k, batch 1 | 2593.5 | 3350.1 | 1.2917x | 13.41 | 24.98 |
+| seq 1k, largest batch that fits (32) | 7894.8 | 12244.3 | 1.5509x | 54.75 | 52.56 |
+| seq 2k, batch 1 | 4408.5 | 5667.8 | 1.2856x | 14.75 | 37.63 |
+| seq 2k, largest batch that fits (20) | 7939.9 | 12267.7 | 1.5451x | 65.45 | 62.76 |
+| seq 4k, batch 1 | 6727.1 | 11576.7 | 1.7209x | 17.41 | 44.44 |
+| seq 4k, largest batch that fits (11) | 7856.5 | 12154.1 | 1.5470x | 70.81 | 67.95 |
+| seq 8k, batch 1 | 7293.3 | 14438.1 | 1.9796x | 22.76 | 76.56 |
+| seq 8k, largest batch that fits (6) | 7720.2 | 12034.0 | 1.5588x | 76.15 | 73.14 |
+| seq 16k, batch 1 | 7328.5 | 11251.9 | 1.5354x | 33.43 | 32.55 |
+| seq 16k, batch 3 | 7367.5 | 11409.3 | 1.5486x | 76.20 | 73.25 |
+| seq 32k, batch 1 | 7002.7 | 10622.0 | 1.5168x | 54.80 | 53.11 |
 
-The geometric mean is **1.5428x**, from 6,451.9 to
-9,954.2 tokens/s/GPU. The four batch-1 points that the policy changes are
+The geometric mean is **1.5428x**, from 6451.9 to
+9954.2 tokens/s/GPU. The four batch-1 points that the policy changes are
 same-job A/Bs on the final code commit `4c245ee1`: 1k 1.2917x, 2k
 1.2856x, 4k 1.7209x and 8k
 1.9796x. The other seven points come from the `2ec4a1e1` fused-scan sweep,

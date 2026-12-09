@@ -25,7 +25,7 @@ def table(points: list[dict]) -> str:
     ]
     for point in points:
         lines.append(
-            f"| {point['label']} | {point['baseline']:,.1f} | {point['value']:,.1f} | "
+            f"| {point['label']} | {point['baseline']:.1f} | {point['value']:.1f} | "
             f"{point['speedup']:.4f}x | {point['base_peak_gib']:.2f} | {point['head_peak_gib']:.2f} |"
         )
     return "\n".join(lines)
@@ -39,8 +39,8 @@ def result_block(record: dict) -> str:
 
 {table(points)}
 
-The geometric mean is **{geo['speedup']:.4f}x**, from {geo['base_tokens_per_s_per_gpu']:,.1f} to
-{geo['head_tokens_per_s_per_gpu']:,.1f} tokens/s/GPU. The four batch-1 points that the policy changes are
+The geometric mean is **{geo['speedup']:.4f}x**, from {geo['base_tokens_per_s_per_gpu']:.1f} to
+{geo['head_tokens_per_s_per_gpu']:.1f} tokens/s/GPU. The four batch-1 points that the policy changes are
 same-job A/Bs on the final code commit `4c245ee1`: 1k {by_key['1024x1']['speedup']:.4f}x, 2k
 {by_key['2048x1']['speedup']:.4f}x, 4k {by_key['4096x1']['speedup']:.4f}x and 8k
 {by_key['8192x1']['speedup']:.4f}x. The other seven points come from the `2ec4a1e1` fused-scan sweep,
@@ -135,8 +135,8 @@ def main() -> int:
         "replaces that chain for single-document rows, and a shape-aware recompute policy removes the "
         "batch-1 replay where the eager activations fit. On the official UltraChat LoRA reference row, "
         f"8x H200, 25-step launches and three repeats per side, the eleven measured points give a "
-        f"geometric mean of {geo['speedup']:.4f}x, from {geo['base_tokens_per_s_per_gpu']:,.1f} to "
-        f"{geo['head_tokens_per_s_per_gpu']:,.1f} tokens/s/GPU. The 8,192-token batch-1 point is "
+        f"geometric mean of {geo['speedup']:.4f}x, from {geo['base_tokens_per_s_per_gpu']:.1f} to "
+        f"{geo['head_tokens_per_s_per_gpu']:.1f} tokens/s/GPU. The 8,192-token batch-1 point is "
         f"{next(p for p in record['points'] if p['key']=='8192x1')['speedup']:.4f}x; the 1k and 2k "
         "batch-1 points keep the grouped scan and still gain from the recompute policy."
     )
@@ -295,7 +295,14 @@ and the measured code commit is `4c245ee1`.
                 "seven kit checks."
             ),
             "points": [
-                {"label": point["label"], "baseline": point["baseline"], "value": point["value"]}
+                {
+                    "label": point["label"],
+                    "baseline": point["baseline"],
+                    "value": point["value"],
+                    "speedup": round(point["speedup"], 4),
+                    "base_peak_gib": round(point["base_peak_gib"], 2),
+                    "head_peak_gib": round(point["head_peak_gib"], 2),
+                }
                 for point in record["points"]
             ],
         }
@@ -351,7 +358,7 @@ and the measured code commit is `4c245ee1`.
             artifacts.append(path)
     manifest["artifacts"] = artifacts
     manifest_path.write_text(yaml.safe_dump(manifest, sort_keys=False, allow_unicode=True, width=1000))
-    print(f"rendered {geo['speedup']:.4f}x, {geo['base_tokens_per_s_per_gpu']:,.1f} -> {geo['head_tokens_per_s_per_gpu']:,.1f}")
+    print(f"rendered {geo['speedup']:.4f}x, {geo['base_tokens_per_s_per_gpu']:.1f} -> {geo['head_tokens_per_s_per_gpu']:.1f}")
     return 0
 
 
