@@ -11,7 +11,7 @@
   "lever": {
     "model_type": "mistral4 (the text tower of the mistral3 checkpoint)",
     "head": "131,072-token vocabulary, no final_logit_softcapping",
-    "default": "Halo's LIGER_DEFAULTS set fused_linear_cross_entropy to false, and LIGER_FAMILY_SPECS gave only Zaya and the Inklings flce_default",
+    "default": "Halo's LIGER_DEFAULTS set fused_linear_cross_entropy to false, and LIGER_FAMILY_SPECS enabled flce_default only for a small set of families",
     "patch": "add flce_default=True to the mistral4 spec, which branch opt-mistral does at commit 1929c2e6"
   },
   "what_still_blocks": [

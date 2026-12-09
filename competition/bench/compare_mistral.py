@@ -9,7 +9,7 @@ scores the wrapper's hidden states through the fused head; the tower's own Liger
 
 Run inside the Halo 1.3.0 Hopper image from the repository root:
 
-    python competition/bench/compare_muse.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
+    python competition/bench/compare_mistral.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
       --seq 8192 --repeats 3
 
 The command prints one JSON object and a manifest-ready point block. It downloads no private data,

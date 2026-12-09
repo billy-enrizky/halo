@@ -93,7 +93,7 @@ finetune:
 # ------------------------------------------------------------------------------------------------------------
 partner:
   used: "Modal: the full 8x H200 batch-1 and largest-batch sweep from 1,024 to 32,768 tokens, including the 1k x8, 2k x4, 4k x2, 8k x2, 16k x2 and 32k x2 probes, on the Halo Hopper image."
-  url: "https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head"
+  url: "https://huggingface.co/spaces/billyenrizky/halo-opt-mistral"
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
