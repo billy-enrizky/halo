@@ -171,7 +171,7 @@ records are on this branch under `competition/results/`.
 
 - **Modal** (every branch): every GPU run behind the fourteen entries, on the Halo 1.3.0 Hopper image: the
   optimization sweeps and A/Bs, the Qwen and Gemma parity probes, the five fresh-template evaluations, the
-  companion SFT runs and their 300-row evaluations. Each record names its commit and GPU type.
+  companion SFT runs and their 300-row evaluations. Each record names its commit and GPU type. The three Modal workspaces metered about $1,122 in total, all covered by credits and allowances, with $0.00 billed.
 - **Baseten** (`ft-meta`, `ft-hf`): Model APIs ran `meta-models/muse-spark-open` over the same 300 held-out
   diffs, followed by a three-judge panel over those replies, and sandboxes ran the live Halo environment
   test. 300/300 rows completed, with material 212/300 full and 39/300 content, and kind 296/300 full and
