@@ -93,7 +93,7 @@ finetune:
 # ------------------------------------------------------------------------------------------------------------
 partner:
   used: "Modal: the 2x H200 sweeps and probes behind every point, on the Halo 1.3.0 Hopper image. Hugging Face Hub: the public Gemma checkpoint and the public FineWeb-Edu sample."
-  url: "https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head"
+  url: "https://huggingface.co/spaces/billyenrizky/halo-opt-gemma"
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------

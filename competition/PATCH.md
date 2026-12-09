@@ -13,7 +13,7 @@ Before, the base leaves the whole Liger stack off: RMSNorm, rotary, SwiGLU and t
 ## Apply and test
 
 ```bash
-python competition/bench/compare_muse.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
+python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
   --seq 8192 --repeats 3 --nproc 2 --attn sdpa \
   --config examples/sft/gemma4/gemma4-fineweb-lora.yaml \
   --data competition/data/gemma-fineweb-1048576 \
