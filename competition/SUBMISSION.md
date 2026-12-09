@@ -76,6 +76,12 @@ state machine in `competition/formal/tla/MambaScanDocuments.tla`: 251 states, 25
 report names the boundary: this is the scan algebra and document partition, not the Triton bit-level
 behaviour.
 
+## Platforms used
+
+- **Modal**: every GPU run behind these numbers on the Halo 1.3.0 Hopper image, across the recorded workspaces.
+- **Hugging Face Hub**: the public Nemotron checkpoint and the UltraChat reference data.
+- **Halo**: the framework, the fused-scan family patch, the recompute policy and the benchmark harness added here.
+
 ## Limits
 
 One GPU type, one seed, three repeats per side. The 8k batch-1 head peak is 76.56 GiB allocated against
