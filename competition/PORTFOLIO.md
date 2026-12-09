@@ -29,7 +29,7 @@ rebuilds the same rows. Every adapter is public on the Hub.
 | `opt-inkling` | opt-inkling | Inkling-2-Mini | **1.0335x** over 9 required points; 35.68 GiB saved at 16k; a 1.2% speedup at 16k batch 1 on the steady launches |
 | `opt-gpt-oss` | opt-gpt-oss | GPT-OSS 20B | **1.1156x** over 11 defined points; peak 105.80 to 40.89 GiB at 32k |
 | `opt-mistral` | opt-mistral | Mistral Small 4 119B | **1.0451x** over 9 defined ratios on the public BF16 checkpoint (1.0493x over the five batch-1 points); 1k x8 1.0465x, 2k x4 1.0397x, 4k x2 1.0430x, 8k x2 1.0305x; 16k x2 and 32k b1 base OOM, heads fit |
-| `opt-nemotron` | opt-nemotron | Nemotron 3.5 Lightning 30B-A3B | **1.3338x** over seven measured points; the fused Triton selective scan lifts 8k b1 to 7573.3 to 11050.9 tokens/s/GPU (1.4592x) and 4k b11 to 7856.5 to 12154.1 (1.5470x). The 8k largest-batch, 16k and 32k points are disclosed as unmeasured. |
+| `opt-nemotron` | opt-nemotron | Nemotron 3.5 Lightning 30B-A3B | **1.4053x** over all eleven measured points; the fused Triton selective scan lifts 8k b6 to 7720.2 to 12034.0 tokens/s/GPU (1.5588x), 16k b3 to 7367.5 to 11409.3 (1.5486x), and 32k b1 to 7002.7 to 10622.0 (1.5168x). |
 
 ## Post-training entries
 
