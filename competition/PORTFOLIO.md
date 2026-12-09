@@ -45,6 +45,9 @@ rebuilds the same rows. Every adapter is public on the Hub.
 
 ## Best-use platforms
 
+The shared best-use records live in `competition/results/` on this branch. The per-model branches carry
+only their own post-training or optimization files; the platform evidence and the combined entry are here.
+
 | Platform | Branch | Work | Result |
 | --- | --- | --- | --- |
 | Modal | all | Every GPU training run, sweep, probe and evaluation on the Halo Hopper image | The 14 entries; $170 allocation |
