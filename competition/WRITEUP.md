@@ -166,13 +166,40 @@ Full per-launch records and the results file: `competition/results/`.
 
 ## Platforms used
 
-- **Modal**: every GPU run behind these numbers, on the Halo 1.3.0 Hopper image. That is the 8x H200
-  batch-1 sweep, the 8x H200 largest-batch sweep, the 8x H100 confirmation, the 1x H200 parity run, the
-  batch-size probes, the one-GPU smoke tests of the harness, and the companion's 8x H200 SFT plus its
-  1x H200 evaluations. The app is
-  `competition/modal/halo_muse.py`; each function names its GPU type and each record names its commit.
-- **Hugging Face Hub**: the public Muse Glimmer checkpoint and the public FineWeb-Edu sample.
-- **Halo**: the training framework, and the Muse Glimmer path and benchmark harness added here.
+Seven partner platforms, each with the branch that carries the work and the measured result. The shared
+records are on this branch under `competition/results/`.
+
+- **Modal** (every branch): every GPU run behind the fourteen entries, on the Halo 1.3.0 Hopper image: the
+  optimization sweeps and A/Bs, the Qwen and Gemma parity probes, the five fresh-template evaluations, the
+  companion SFT runs and their 300-row evaluations. Each record names its commit and GPU type.
+- **Baseten** (`ft-meta`, `ft-hf`): Model APIs ran `meta-models/muse-spark-open` over the same 300 held-out
+  diffs, followed by a three-judge panel over those replies, and sandboxes ran the live Halo environment
+  test. 300/300 rows completed, with material 212/300 full and 39/300 content, and kind 296/300 full and
+  261/300 content; the sandbox test took 5.17 s for under $0.0015. Billed $1.49, fully covered by credits.
+  Record: `competition/results/baseten-reviews.json`.
+- **Nebius Token Factory** (`ft-hf`, `ft-mistral`): judged 280 saved replies, 60 Mistral replies and the
+  40-item out-of-distribution slice. Every adapter named the kind on every judged row, Mistral scored 30/30,
+  and the out-of-distribution base repeated material on 3 of 40 against 0 for the adapter. Records:
+  `nebius-judge.json`, `nebius-judge-mistral.json`.
+- **OpenRouter** (`ft-mistral`, `ft-hf`): `mistralai/ministral-3b-2512` scored the same 300 diffs, and
+  `openai/gpt-5-mini` judged 370 base and tuned rows for the Tavily check. The ministral run measured 0/300
+  material leaks and 300/300 kinds for $0.01175 of the $15 credit. Record: `openrouter-reviews.json`.
+- **Firecrawl** (`ft-hf`): 17 provider pages across 6 credential kinds built a 30-diff grounding eval. The
+  core rotate-or-revoke claim scored 30/30, rotation mechanics 25/30, and strict every-claim 0/30, for 44
+  credits. Record: `firecrawl-grounding.json`.
+- **Lovable** (`ft-hf`): the live Secret Review Arena at <https://secret-review-arena.lovable.app>, with a
+  24-diff base-versus-tuned arena, a browser linter, and the fourteen-track scorecard. Record: `lovable.md`.
+- **White Circle** (`ft-hf`): 480 sampled reviews scored against the credential-kind policy, and those
+  verdicts were the reward of a 3-epoch offline GRPO run. Reward moved from 0.5433 to 0.6767 on 300
+  held-out diffs, and the probes record where the policy misses verbatim leaks. Records:
+  `whitecircle-grpo.json`, `whitecircle-probes.json`.
+- **Hugging Face Hub**: the base checkpoints, datasets, adapters, the fourteen per-track Spaces and the
+  portfolio Space.
+- **Halo**: the training framework, and every patch, recipe and harness added here.
+
+Two platforms are used as verification, not as best-use tracks: **Tavily** (94 pages, 82 new versus
+Firecrawl, 185 base and 185 tuned replies judged for $3.053667) and **Daytona** (45 isolated sandboxes,
+exact counts on every shard, $0.001552 estimated).
 
 ## Limits
 
