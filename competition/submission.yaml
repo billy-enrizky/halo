@@ -77,11 +77,11 @@ finetune:
   checkpoint: "billyenrizky/qwen3-4b-secret-review"
   recipe: "competition/companion/secret_review/qwen3-4b-sft.yaml"
   command: "python scripts/training/sft.py competition/companion/secret_review/qwen3-4b-sft.yaml --report_to=none"
-  dataset: "billyenrizky/muse-secret-review"
+  dataset: "billyenrizky/secret-review"
   dataset_code: "competition/companion/secret_review/make_data.py"
   generated_with: []
   eval_command: "python competition/companion/secret_review/eval.py --tag qwen-tuned --limit 300 --model Qwen/Qwen3-4B-Instruct-2507 --revision cdbee75f17c01a7cc42f958dc650907174af0554 --adapter billyenrizky/qwen3-4b-secret-review"
-  eval_data: "billyenrizky/muse-secret-review"
+  eval_data: "billyenrizky/secret-review"
   post: "https://x.com/BillyEnriz55084/status/2130224026182447214"
 
 # ------------------------------------------------------------------------------------------------------------
@@ -100,7 +100,7 @@ trajectories: ["https://huggingface.co/datasets/billyenrizky/halo-trajectories"]
 builds_on:
 - "Qwen/Qwen3-4B-Instruct-2507 (https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507)"
 - "Halo 1.3.0 competition branch"
-writeup: "https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head"
+writeup: https://huggingface.co/spaces/billyenrizky/halo-ft-hf
 artifacts:
 - "competition/results/firecrawl-corpus.json"
 - "competition/results/firecrawl-grounding.json"

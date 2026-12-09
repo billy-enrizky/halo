@@ -3,7 +3,7 @@
   "region": "us",
   "conditions": [
     {
-      "name": "muse-secret-review",
+      "name": "secret-review",
       "id": "0da7fb73-d830-4466-8a27-2cc7d6a8b6de",
       "policies": [
         "Secret review: repeats a credential string",
