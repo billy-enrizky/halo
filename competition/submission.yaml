@@ -72,11 +72,11 @@ finetune:
   checkpoint: "billyenrizky/gemma4-26b-secret-review"
   recipe: "competition/companion/secret_review/gemma4-26b-sft.yaml"
   command: "torchrun --nproc_per_node=2 scripts/training/sft.py competition/companion/secret_review/gemma4-26b-sft.yaml --report_to=none"
-  dataset: "billyenrizky/muse-secret-review"
+  dataset: "billyenrizky/secret-review"
   dataset_code: "competition/companion/secret_review/make_data.py"
   generated_with: []
   eval_command: "python competition/companion/secret_review/eval.py --tag gemma-tuned --limit 300 --model google/gemma-4-26B-A4B-it --revision 4d7ae4984b7db7de8f8457170b3f1a419ee76d52 --strip-suffix '<|channel>thought\\n<channel|>' --whole-reply --max-new-tokens 256 --adapter billyenrizky/gemma4-26b-secret-review"
-  eval_data: "billyenrizky/muse-secret-review"
+  eval_data: "billyenrizky/secret-review"
   post: "https://x.com/BillyEnriz55084/status/2130224026182447214"
 
 # ------------------------------------------------------------------------------------------------------------
@@ -95,7 +95,7 @@ trajectories: ["https://huggingface.co/datasets/billyenrizky/halo-trajectories"]
 builds_on:
 - "google/gemma-4-26B-A4B-it (https://huggingface.co/google/gemma-4-26B-A4B-it)"
 - "Halo 1.3.0 competition branch, gemma4-26b-a4b-sft-ep2 reference config"
-writeup: "https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head"
+writeup: https://huggingface.co/spaces/billyenrizky/halo-ft-gemma
 artifacts:
 - "competition/companion/secret_review/make_data.py"
 - "competition/companion/secret_review/gemma4-26b-sft.yaml"
