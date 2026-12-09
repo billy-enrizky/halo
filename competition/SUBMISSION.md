@@ -108,6 +108,12 @@ python competition/bench/compare_inkling.py \
 The wrapper keeps the official `compare.py run inkling2-mini-sft-lora-1gpu` measurement and gives the manifest a
 command whose flags the submission gate can see. Every path is relative or under `/tmp`; nothing needs Modal to run.
 
+## Platforms used
+
+- **Modal**: every run and probe behind these points, on the Halo 1.3.0 Hopper image.
+- **Hugging Face Hub**: the public checkpoint and the public dataset named under What it builds on.
+- **Halo**: the framework, and the recipe, harness and parity probe added here.
+
 ## Limits
 
 One GPU type, one seed. The 32k batch-1 point does not fit on either side and is marked does-not-fit, not

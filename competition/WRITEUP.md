@@ -114,6 +114,12 @@ python competition/bench/compare_inkling.py \
 The wrapper keeps the official `compare.py run inkling2-mini-sft-lora-1gpu` measurement and gives the manifest a
 command whose flags the submission gate can see. Every path is relative or under `/tmp`; nothing needs Modal to run.
 
+## Platforms used
+
+- **Modal**: the official nine-point sweep, the five-repeat 1k A/B, the torch-profiler capture, the attention-tile sweep, the fused-GLU and AdamW microbenchmarks and the 4,096-token parity run, all on 1x H200. Records: `competition/results/inkling-*.json`.
+- **Hugging Face Hub**: the public `thinkingmachines/Inkling-2-Mini` checkpoint at revision `fcd43a4241eb71e9f56f5f4d4bb125438cc613d9` and the public UltraChat sample.
+- **Halo**: the framework, and the fused GLU kernel, the H200 multi-tensor AdamW launch, the recipe and the harness added here.
+
 ## Limits
 
 One GPU type, one seed. The 32k batch-1 point does not fit on either side and is marked does-not-fit, not
