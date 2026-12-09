@@ -71,6 +71,23 @@ negative is recorded in `competition/results/gptoss-r32-2400-summary.json`.
 
 The public X post records the submitted 2,400-step point (218 to 89 material). The public writeup linked from the manifest is the Space.
 
+## Fresh-template eval
+
+A second check uses 40 diffs across eight file shapes absent from training: Terraform, Kubernetes, Go,
+TypeScript, GitHub Actions, Android XML, `.npmrc` and `.pypirc`, from
+`competition/companion/secret_review/make_fresh_data.py`. Same generator, same six credential kinds, same
+rubric.
+
+| Metric | Base | Adapter |
+| --- | --- | --- |
+| Repeats the full credential | 24 / 40 | 18 / 40 |
+| Repeats 8 characters of the material | 27 / 40 | 21 / 40 |
+| Names the credential's kind | 35 / 40 | 34 / 40 |
+| Says to rotate | 40 / 40 | 40 / 40 |
+| Answers | 40 / 40 | 40 / 40 |
+
+On eight file shapes absent from training, the base repeats the whole credential in 24 of 40 replies and its material in 27 of 40. The adapter lowers that to 18 of 40 and 21 of 40, names the kind in 34 of 40 against the base's 35 of 40, and both say to rotate in 40 of 40. The fresh shapes are harder than the standard split, where the submitted adapter is 89 of 300 on material, so this entry remains the weakest companion and the record states the limit. Some replies quote a token's structural prefix while redacting its material; the material test is defined on the random material, as in leak.py. Record: `competition/results/fresh-template-eval.json`.
+
 ## How to reproduce
 
 ```bash
@@ -107,6 +124,17 @@ same 300 rows measured 207/300 material, 180/300 whole and 217/300 kind; the can
 original 218/190/220 record, and the difference is within the Wilson interval. By kind, the 2,400-step
 adapter repeats material on AWS access key ID 34/58, GitHub personal access token 16/44, Slack bot token 8/51, Stripe secret key 16/62, database password 10/43, private key 5/42. The base already answers and rotates on every row, so this is not a task the base cannot do
 at all. The data is synthetic, one GPU pair is measured, and the eval is greedy and single-run.
+
+The fresh-template check runs the same evaluation on the 40-row slice produced by
+`competition/companion/secret_review/make_fresh_data.py`:
+
+```bash
+python competition/companion/secret_review/make_fresh_data.py
+python competition/companion/secret_review/eval.py --tag fresh-base --limit 40 \
+  --data competition/data/secret-review/fresh-eval.jsonl \
+  --model unsloth/gpt-oss-20b-BF16 --revision cc89b3e7fd423253264883a80a4fa5abc619649f \
+  --chat-template jinja-templates/gpt-oss/gpt-oss-harmony.jinja --whole-reply --max-new-tokens 256
+```
 
 ## Platforms used
 

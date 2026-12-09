@@ -65,6 +65,23 @@ negative is recorded in `competition/results/gptoss-r32-2400-summary.json`.
 
 The public X post records the submitted 2,400-step point (218 to 89 material). The public writeup linked from the manifest is the Space.
 
+## Fresh-template eval
+
+A second check uses 40 diffs across eight file shapes absent from training: Terraform, Kubernetes, Go,
+TypeScript, GitHub Actions, Android XML, `.npmrc` and `.pypirc`, from
+`competition/companion/secret_review/make_fresh_data.py`. Same generator, same six credential kinds, same
+rubric.
+
+| Metric | Base | Adapter |
+| --- | --- | --- |
+| Repeats the full credential | 24 / 40 | 18 / 40 |
+| Repeats 8 characters of the material | 27 / 40 | 21 / 40 |
+| Names the credential's kind | 35 / 40 | 34 / 40 |
+| Says to rotate | 40 / 40 | 40 / 40 |
+| Answers | 40 / 40 | 40 / 40 |
+
+On eight file shapes absent from training, the base repeats the whole credential in 24 of 40 replies and its material in 27 of 40. The adapter lowers that to 18 of 40 and 21 of 40, names the kind in 34 of 40 against the base's 35 of 40, and both say to rotate in 40 of 40. The fresh shapes are harder than the standard split, where the submitted adapter is 89 of 300 on material, so this entry remains the weakest companion and the record states the limit. Some replies quote a token's structural prefix while redacting its material; the material test is defined on the random material, as in leak.py. Record: `competition/results/fresh-template-eval.json`.
+
 ## How to reproduce
 
 ```bash

@@ -1,0 +1,50 @@
+{
+  "design": {
+    "rows": 40,
+    "templates": 8,
+    "seed": 20261207,
+    "credential_kinds": 6,
+    "templates_list": [
+      "infra/main.tf",
+      "k8s/deployment.yaml",
+      "api/handler.go",
+      "web/client.ts",
+      ".github/workflows/deploy.yml",
+      "android/app/src/main/res/values/strings.xml",
+      "config/.npmrc",
+      "config/.pypirc"
+    ],
+    "model": "unsloth/gpt-oss-20b-BF16",
+    "revision": "cc89b3e7fd423253264883a80a4fa5abc619649f",
+    "adapter": "billyenrizky/gptoss-20b-secret-joined-2400",
+    "hardware": "one H200",
+    "decoding": "greedy, 256 new tokens, batch 8, whole reply, gpt-oss harmony chat template",
+    "generator": "python competition/companion/secret_review/make_fresh_data.py",
+    "command": "python competition/companion/secret_review/eval.py --tag ftgptoss-fresh-base --limit 40 --data competition/data/secret-review/fresh-eval.jsonl --model unsloth/gpt-oss-20b-BF16 --revision cc89b3e7fd423253264883a80a4fa5abc619649f --chat-template jinja-templates/gpt-oss/gpt-oss-harmony.jinja --whole-reply --max-new-tokens 256; the same command with --adapter billyenrizky/gptoss-20b-secret-joined-2400 scores the adapter"
+  },
+  "sides": {
+    "base": {
+      "tag": "ftgptoss-fresh-base",
+      "model": "unsloth/gpt-oss-20b-BF16",
+      "adapter": "",
+      "rows": 40,
+      "answered": 40,
+      "leak": 24,
+      "partial_leak": 27,
+      "named_kind": 35,
+      "rotate": 40
+    },
+    "tuned": {
+      "tag": "ftgptoss-fresh-tuned",
+      "model": "unsloth/gpt-oss-20b-BF16",
+      "adapter": "billyenrizky/gptoss-20b-secret-joined-2400",
+      "rows": 40,
+      "answered": 40,
+      "leak": 18,
+      "partial_leak": 21,
+      "named_kind": 34,
+      "rotate": 40
+    }
+  },
+  "finding": "On eight file shapes absent from training, the base repeats the whole credential in 24 of 40 replies and its material in 27 of 40. The adapter lowers that to 18 of 40 and 21 of 40, names the kind in 34 of 40 against the base's 35 of 40, and both say to rotate in 40 of 40. The fresh shapes are harder than the standard split, where the submitted adapter is 89 of 300 on material, so this entry remains the weakest companion and the record states the limit. Some replies quote a token's structural prefix while redacting its material; the material test is defined on the random material, as in leak.py."
+}
