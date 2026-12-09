@@ -1,5 +1,5 @@
 /-
-Multi-tensor AdamW launch/step partition (ghost Axon benchmark entry).
+Multi-tensor AdamW launch/step partition.
 
 Host code groups 240 adapter tensors into a table of "first program" offsets:
   blocks(t) = (numel(t) + 1023) / 1024

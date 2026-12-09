@@ -1,6 +1,6 @@
 /-
 Formal proof of the two partial-derivative identities used by the Inkling-2-Mini
-softcapped SwiGLU Triton backward (ghost Axon benchmark entry).
+softcapped SwiGLU Triton backward.
 
 Eager reference forward, over Real:
   out(g,u) = (tanh(g/4) * 4) * sigmoid(g) * (tanh(u/25) * 25)

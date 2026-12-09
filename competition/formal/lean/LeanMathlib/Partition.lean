@@ -1,6 +1,6 @@
 /-
 Coverage/exactly-once proof for the multi-tensor AdamW block partition
-(ghost Axon benchmark entry).
+.
 
 Model, mirroring the host code and the Triton kernel:
 * Tensor `i` has `numel i > 0` elements.
