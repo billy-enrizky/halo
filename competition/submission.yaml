@@ -73,7 +73,7 @@ builds_on:
 - "Halo 1.3.0 competition branch, inkling2-mini-sft-lora-1gpu reference config"
 - "Strata's Inkling SITU expert fusion (design corroboration, https://github.com/Niko1221/Strata)"
 - "HuggingFaceH4/ultrachat_200k"
-writeup: "https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head"
+writeup: https://huggingface.co/spaces/billyenrizky/halo-opt-inkling
 artifacts:
 - "halo/kernels/fused_glu.py"
 - "halo/distributed/expert_parallel/families/inkling2.py"
