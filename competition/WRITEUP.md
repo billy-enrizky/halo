@@ -43,6 +43,15 @@ Geometric mean over the nine defined points: **1.0977x**. Peak allocation falls 
 
 The 1,024-token, batch-1 point is a same-job A/B of the full-Liger-off base path against the base: 0.1333 s against 0.1333 s, 1.0000x. At that size the whole Liger stack's fixed kernel costs exceed what it removes, so the run keeps the base path; the fused control measured 0.9132x and the native-head fallback 0.9429x. The same length at batch 16 keeps Liger and measures 5.3100 against 4.9800, 1.0663x.
 
+## Parity
+
+At 1,024 tokens on one H200, the same Qwen3 FineWeb batch runs through the same bf16 weights twice with
+LoRA r16 on q/k/v/o: once with the native head, which builds the [tokens, 151936] plane and runs cross
+entropy, and once through the fused head. The losses are identical, absolute delta 0.0, and the
+LoRA-gradient cosine is 0.9999796489924732 over 288 trainable tensors; the largest absolute gradient delta
+is 0.00011218106374144554. Peak allocation is 13.975081443786621 GiB native and 12.295885562896729 GiB
+fused. Record: `competition/results/qwen-parity-1024.json`.
+
 ## How to reproduce
 
 ```bash

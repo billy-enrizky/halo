@@ -25,4 +25,4 @@ The nine points give 1.0977x, and peak allocation at 16,384 tokens falls from 12
 
 ## Limit
 
-This is a config-level result, not a new kernel. No Qwen loss or gradient parity record exists. The base disables the whole Liger stack, so the gain is the stack.
+This is a config-level result, not a new kernel: the base disables the whole Liger stack, so the gain is the stack. Parity is measured on the same recipe at 1,024 tokens: the native and fused paths give an identical loss (absolute delta 0.0) and a LoRA-gradient cosine of 0.9999796489924732 over 288 trainable tensors (`competition/results/qwen-parity-1024.json`).

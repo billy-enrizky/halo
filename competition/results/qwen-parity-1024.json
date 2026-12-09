@@ -1,0 +1,18 @@
+{
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "seq": 1024,
+  "trainable_tensors": 288,
+  "native_loss": 3.1059393882751465,
+  "fused_loss": 3.1059393882751465,
+  "loss_abs_delta": 0.0,
+  "native_peak_gb": 13.975081443786621,
+  "fused_peak_gb": 12.295885562896729,
+  "gradient_cosine": 0.9999796489924732,
+  "gradient_max_abs_delta": 0.00011218106374144554,
+  "gradient_native_norm": 0.6501518342615512,
+  "gradient_fused_norm": 0.6502747043427499,
+  "hardware": "one H200",
+  "lora": "r16, alpha 32, target q_proj/k_proj/v_proj/o_proj",
+  "method": "Run the same 1,024-token Qwen3 FineWeb batch through the same bf16 weights twice with LoRA on q/k/v/o: once with the native head (skip_logits=False builds the [tokens, 151936] plane and cross entropy) and once through the fused head (skip_logits=True). Compare the loss and all 288 trainable gradients."
+}

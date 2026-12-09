@@ -99,6 +99,7 @@ artifacts:
 - examples/sft/qwen3/qwen3-4b-fineweb-lora.yaml
 - examples/sft/qwen3/qwen3-4b-fineweb-lora-baseline.yaml
 - competition/results/qwen-1k-fallback.json
+- competition/results/qwen-parity-1024.json
 agents:
 - name: Codex
   model: rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
@@ -110,7 +111,7 @@ notes: 'Every number quoted in competition/SUBMISSION.md is held here. Nine defi
   The base side adds --use_liger_kernel=false; both sides share the recipe, rows, ranks and seed. Agent trajectories are submitted:
   six Codex session logs from 19 November to 7 December, redacted before publication (every .env value by name, token shapes,
   PEM blocks, home paths and two unrelated project names) and verified afterwards to contain none of the nine live values,
-  at https://huggingface.co/datasets/billyenrizky/halo-trajectories.'
+  at https://huggingface.co/datasets/billyenrizky/halo-trajectories. Parity at 1,024 tokens, one H200, LoRA r16 on q/k/v/o: native loss 3.1059393882751465 and fused loss 3.1059393882751465, absolute delta 0.0, LoRA-gradient cosine 0.9999796489924732, maximum absolute gradient delta 0.00011218106374144554, native gradient norm 0.6501518342615512 and fused 0.6502747043427499 over 288 trainable tensors, peak allocation 13.975081443786621 GiB native and 12.295885562896729 GiB fused.'
 limitations: The 1,024-token, batch-1 point is made neutral by keeping the base path, 1.0000x; the fused control measured 0.9132x and the native-head fallback 0.9429x. At
   that size the kernel's own cost exceeds the plane it removes. The fallback improves the point but does not remove the slowdown.
   32,768 tokens is OOM on both sides on one H200, so that point carries no timing. One GPU type is measured, and the gain
