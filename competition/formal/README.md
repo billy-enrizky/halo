@@ -59,6 +59,7 @@ instance is 4 tensors and 56 blocks. TLC checks `CountBound` (no block stepped t
 
 ```
 cd competition/formal/tla
+curl -L -o tla2tools.jar https://github.com/tlaplus/tlaplus/releases/latest/download/tla2tools.jar
 java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -config MultiTensorAdamWMC.cfg MultiTensorAdamWMC.tla
 ```
 
