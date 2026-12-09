@@ -66,6 +66,8 @@ recompute policy. The composite record is `competition/results/nemotron-shape-po
 same-job A/Bs are `nemotron-gc-ab-1k8k.json` and `nemotron-gc-ab-2k4k.json`; the probes are in the same
 directory.
 
+A clean public checkout at `02304e70` ran the same wrapper on 8x H200 and measured 14401.7 tokens/s/GPU at 8,192 tokens, 76.57 GiB allocated and return code 0. The record is `competition/results/nemotron-clean-repro.json`.
+
 ## Formal verification
 
 Lean 4 proves the chunk-composition, state-carry, document-independence and length-split reconstruction

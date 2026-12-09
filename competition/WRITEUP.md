@@ -86,6 +86,8 @@ The full record is `competition/results/nemotron-shape-policy-sweep.json`; the s
 `nemotron-gc-ab-1k8k.json` and `nemotron-gc-ab-2k4k.json`; the isolate probes are
 `nemotron-gc-probe.json`, `nemotron-scan-chunk-probe.json` and `nemotron-layer-profile.json`.
 
+A clean public checkout at `02304e70` ran the wrapper on 8x H200 and measured 14401.7 tokens/s/GPU at 8,192 tokens, 76.57 GiB allocated and return code 0; the record is `competition/results/nemotron-clean-repro.json`.
+
 ## Platforms used
 
 - **Modal**: every GPU run behind these numbers, on the Halo 1.3.0 Hopper image. The shape-policy A/Bs ran

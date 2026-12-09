@@ -115,4 +115,5 @@ The full record is `competition/results/nemotron-shape-policy-sweep.json`; the s
 | `competition/results/nemotron-gc-probe.json` | one-block checkpointing on/off probe |
 | `competition/results/nemotron-scan-chunk-probe.json` | fused scan chunk 64/128/256 probe |
 | `competition/results/nemotron-layer-profile.json` | one-block torch profiler after fusion |
+| `competition/results/nemotron-clean-repro.json` | clean public-checkout run of the official 8k wrapper |
 | `competition/formal/REPORT.md` | Lean and TLA+ verification report |

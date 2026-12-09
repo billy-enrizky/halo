@@ -86,6 +86,12 @@ result:
     speedup: 1.5168
     base_peak_gib: 54.8
     head_peak_gib: 53.11
+  clean_repro:
+    head_commit: 02304e701049e926c9b5cedeef48ae47c18e62a8
+    rate_tokens_per_s_per_gpu: 14401.7
+    peak_allocated_gib: 76.57
+    returncode: 0
+    record: competition/results/nemotron-clean-repro.json
 optimization:
   category: sft-step-time
   dataset: HuggingFaceH4/ultrachat_200k
@@ -145,6 +151,7 @@ artifacts:
 - competition/formal/tla/MambaScanDocuments.tla
 - competition/formal/tla/MambaScanDocumentsMC.tla
 - competition/formal/tla/MambaScanDocumentsMC.cfg
+- competition/results/nemotron-clean-repro.json
 agents:
 - name: Codex
   model: rits/deepseek-ai/DeepSeek-V4.1-Flash-1017

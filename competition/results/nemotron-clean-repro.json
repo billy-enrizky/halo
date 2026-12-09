@@ -1,0 +1,19 @@
+{
+  "row": "nemotron-3.5-lightning-sft-lora-ep8",
+  "point": "8192x1",
+  "unit": "tokens/s/GPU",
+  "rate": 14401.662900242503,
+  "seconds": 436.0,
+  "peak_mem_allocated_gib": 76.567138671875,
+  "peak_mem_reserved_gib": 78.4609375,
+  "time_to_first_step_s": 404.28411173820496,
+  "step1_loss": 1.2161626815795898,
+  "last_step": 25,
+  "last_loss": 0.8963862657546997,
+  "world_size": 8,
+  "gpu_name": "NVIDIA H200",
+  "head_commit": "02304e701049e926c9b5cedeef48ae47c18e62a8",
+  "command": "python competition/bench/compare_nemotron.py --seq 8192 --root /mnt/halo/nemotron-repro-check --timeout 1800",
+  "clean_checkout": "public billy-enrizky/halo at 02304e701049e926c9b5cedeef48ae47c18e62a8",
+  "verdict": "the official one-point wrapper completed from a clean public checkout with return code 0; the rate is within 0.3 percent of the 8k A/B head rate"
+}
