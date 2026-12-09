@@ -1,0 +1,88 @@
+{
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head_commit": "c38a85ff75889e8e7939779fcbbe291656f1ca77",
+  "seq": 8192,
+  "batch": 1,
+  "steps": 4,
+  "attention": "sdpa",
+  "results": [
+    {
+      "seq": 8192,
+      "batch": 1,
+      "side": "base",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 160.01,
+      "step_time_seconds": 11.3875,
+      "peak_allocated_gb": null,
+      "loss": 1.841,
+      "log": "/__modal/volumes/vo-Uxr0HrGGqkDqQ4iPYwl9cY/bench/mistral-public/work-s8192-b1/logs/base-s8192-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 1,
+      "side": "head",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 96.37,
+      "step_time_seconds": 5.1375,
+      "peak_allocated_gb": null,
+      "loss": 1.838,
+      "log": "/__modal/volumes/vo-Uxr0HrGGqkDqQ4iPYwl9cY/bench/mistral-public/work-s8192-b1/logs/head-s8192-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 1,
+      "side": "head",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 99.03,
+      "step_time_seconds": 5.175,
+      "peak_allocated_gb": null,
+      "loss": 1.841,
+      "log": "/__modal/volumes/vo-Uxr0HrGGqkDqQ4iPYwl9cY/bench/mistral-public/work-s8192-b1/logs/head-s8192-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 1,
+      "side": "base",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 99.69,
+      "step_time_seconds": 5.3375,
+      "peak_allocated_gb": null,
+      "loss": 1.84,
+      "log": "/__modal/volumes/vo-Uxr0HrGGqkDqQ4iPYwl9cY/bench/mistral-public/work-s8192-b1/logs/base-s8192-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 1,
+      "side": "base",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 98.49,
+      "step_time_seconds": 5.35,
+      "peak_allocated_gb": null,
+      "loss": 1.84,
+      "log": "/__modal/volumes/vo-Uxr0HrGGqkDqQ4iPYwl9cY/bench/mistral-public/work-s8192-b1/logs/base-s8192-r3.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 1,
+      "side": "head",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 99.96,
+      "step_time_seconds": 5.1975,
+      "peak_allocated_gb": null,
+      "loss": 1.839,
+      "log": "/__modal/volumes/vo-Uxr0HrGGqkDqQ4iPYwl9cY/bench/mistral-public/work-s8192-b1/logs/head-s8192-r3.log",
+      "status": "ok"
+    }
+  ]
+}
