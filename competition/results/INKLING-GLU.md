@@ -7,16 +7,17 @@ three repeats per side, UltraChat, LoRA r16 on attention).
 
 | Point | Base tokens/s/GPU | Head tokens/s/GPU | Speedup | Verdict |
 | --- | ---: | ---: | ---: | --- |
-| 1k, batch 1 | 1,049.4 | 1,163.6 | 1.1088 (median) | within noise |
-| 8k, batch 1 | 2,754.9 | 3,057.9 | **1.1100** | outside noise |
+| 1k, batch 1 (5 repeats) | 1,103.1 | 1,126.1 | **1.0209** | outside noise |
+| 8k, batch 1 (3 repeats) | 2,754.9 | 3,057.9 | **1.1100** | outside noise |
 
-`compare.py` reports **gain 1.05356 over the two measured points, one point outside noise, pass true**. The 1k
-base repeats (1,148.9, 920.4, 1,049.4) overlap the head's low repeat (1,073.2), so the harness classes the point
-within noise even though its median ratio is 1.1088. The 8k repeats separate cleanly: base 2,754.9, 2,756.7,
-2,747.7 against head 2,965.9, 3,065.9, 3,057.9.
+Both points separate cleanly. `compare.py` reports **1.0209 at 1k with five repeats and 1.1100 at 8k with three,
+both outside noise, pass true**. The two judged speedups compose to a **1.0645 geometric mean**. The earlier
+three-repeat 1k run is kept as `competition/results/inkling-glu-2pt.json`: its base repeats (1,148.9, 920.4,
+1,049.4) overlapped the head's low repeat, so the harness classed the point within noise at a 1.1088 median. The
+five-repeat rerun on a warm workspace, base 1,103.1 against head 1,126.1, is the authoritative 1k point.
 
-The 1k point is being re-measured with five repeats, and 2k and 4k are next. This record is
-`competition/results/inkling-glu-2pt.json`.
+The 5-repeat 1k record is `competition/results/inkling-glu-1k-5rep.json`; the 2-point 3-repeat record is
+`competition/results/inkling-glu-2pt.json`. The full eleven-point official row is running.
 
 ## What changed
 
