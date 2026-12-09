@@ -48,9 +48,8 @@ The third policy is a usable reward for the credential-kind axis, where the base
 
 ## The shared X post
 
-The `post` field in the seven post-training manifests points to one X post from the same date. It lists the
-optimization results as of that date and therefore shows Inkling at 1.03x and Nemotron at 1.02x, and its link
-goes to the earlier combined Muse writeup. It predates the final Inkling and Nemotron sweeps. The per-branch
-`writeup` fields point at each branch's own Space, and those Spaces are authoritative. The post cannot be
-edited now because the X session requires a Google sign-in that only the account owner can complete; a
-corrected post is the only optional follow-up, and no branch claim depends on it.
+The `post` field in the seven post-training manifests points to one corrected X post,
+https://x.com/BillyEnriz55084/status/2130742420228730955. It lists the final optimization results (Gemma 1.3580x,
+Muse 1.3212x, GPT-OSS 1.1156x, Qwen3 1.0977x, Mistral 1.0451x, Inkling 1.0938x, Nemotron 1.5428x), states that
+all seven companions have fresh-item evaluations, and links the portfolio Space. The earlier post, which predated
+the final sweeps and linked the old combined writeup, is superseded.
