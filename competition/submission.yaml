@@ -44,7 +44,7 @@ finetune:
   generated_with: []
   eval_command: python competition/companion/secret_review/eval.py --tag inkling-tuned --limit 300 --model thinkingmachines/Inkling-2-Mini --revision fcd43a4241eb71e9f56f5f4d4bb125438cc613d9 --prompt-suffix '<|message_model|><|content_text|>' --whole-reply --max-new-tokens 256 --adapter billyenrizky/inkling2-mini-secret-review
   eval_data: billyenrizky/secret-review
-  post: https://x.com/BillyEnriz55084/status/2130224026182447214
+  post: https://x.com/BillyEnriz55084/status/2130742420228730955
 partner:
   used: 'Modal: the training run and every base and adapter evaluation behind this ft-inkling entry, on the Halo 1.3.0 Hopper image. The shared best-use platform evidence is on the work branch and the portfolio Space.'
   url: https://huggingface.co/spaces/billyenrizky/halo-ft-inkling
