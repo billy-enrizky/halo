@@ -69,7 +69,7 @@ A LoRA r32 run at 2,400 steps, with alpha 64 to keep the same scaling, regressed
 208 of 300 whole-value, with kind at 249 of 300; capacity alone overfits this data. It was not submitted; the
 negative is recorded in `competition/results/gptoss-r32-2400-summary.json`.
 
-The public X post records the submitted 2,400-step point (218 to 89 material). The public writeup linked from the manifest is the Space.
+The public X post links the combined portfolio with the final optimization results. This branch's Space is the writeup linked from the manifest, and it records the submitted 2,400-step point (218 to 89 material).
 
 ## Fresh-template eval
 
