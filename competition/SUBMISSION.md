@@ -73,6 +73,12 @@ harness records the head-only step. The sweep ran the public `axolotl-ai-co/Mist
 dequant of the FP8 release at revision `7918b06c`, recorded in
 `competition/results/mistral-public-checkpoint.json`; the recipe pins the same repo and revision.
 
+## Platforms used
+
+- **Modal**: every run and probe behind these points, on the Halo 1.3.0 Hopper image.
+- **Hugging Face Hub**: the public checkpoint and the public dataset named under What it builds on.
+- **Halo**: the framework, and the recipe, harness and parity probe added here.
+
 ## Limitations
 
 The five batch-1 ratios give 1.0493x and the nine defined ratios give 1.0451x, not 2.6x. The largest-batch

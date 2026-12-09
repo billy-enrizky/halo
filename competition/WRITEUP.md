@@ -76,6 +76,12 @@ harness records the head-only step. The sweep ran the public `axolotl-ai-co/Mist
 dequant of the FP8 release at revision `7918b06c`, recorded in
 `competition/results/mistral-public-checkpoint.json`; the recipe pins the same repo and revision.
 
+## Platforms used
+
+- **Modal**: the full 8x H200 batch-1 and largest-batch sweep from 1,024 to 32,768 tokens, including the 1k x8, 2k x4, 4k x2, 8k x2, 16k x2 and 32k x2 probes, plus the 1,024-token gradient-parity probe on the 24B wrapper checkpoint, on the Halo Hopper image. Records: `competition/results/mistral-*.json`.
+- **Hugging Face Hub**: the public `axolotl-ai-co/Mistral-Small-4-119B-2603-BF16` checkpoint at revision `7918b06c` and the public FineWeb-Edu sample.
+- **Halo**: the framework, and the wrapper-level fused forward, the mistral4 family spec and the harness added here.
+
 ## Limitations
 
 The five batch-1 ratios give 1.0493x and the nine defined ratios give 1.0451x, not 2.6x. The largest-batch
