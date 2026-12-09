@@ -133,7 +133,7 @@ finetune:
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
   used: "Modal: the base and candidate SFT A/B at 8x H200, the fused-only head isolation at 4,096 tokens, and the parity probes in competition/results/. Hugging Face Hub hosts the public checkpoint and data."
-  url: "https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head"
+  url: "https://huggingface.co/spaces/billyenrizky/halo-opt-meta"
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------
@@ -165,7 +165,7 @@ builds_on:
 - "Liger Kernel 0.8.4 Muse Glimmer applier (https://github.com/linkedin/Liger-Kernel)"
 - "transformers 5.24.1 Muse Glimmer implementation"
 - "HuggingFaceFW/fineweb-edu sample-10BT revision 87f09149ef4734204d70ed1d046ddc9ca3f2b8f9"
-writeup: "https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head"
+writeup: "https://huggingface.co/spaces/billyenrizky/halo-opt-meta"
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and

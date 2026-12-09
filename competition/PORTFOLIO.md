@@ -2,7 +2,7 @@
 
 One Halo harness, seven optimization entries, seven post-training entries, seven best-use rows and one verification platform. The
 public fork is `billy-enrizky/halo`; the last commit on each branch is that track's submission. The public
-writeup is <https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head>.
+writeup is <https://huggingface.co/spaces/billyenrizky/halo-portfolio>.
 
 ## The reusable system
 
