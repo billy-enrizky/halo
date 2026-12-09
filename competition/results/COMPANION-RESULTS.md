@@ -255,47 +255,50 @@ open a reasoning channel at inference. The two that failed, gpt-oss and Nemotron
 transferable finding: for a reasoning-template family, training on the answer alone teaches the model to
 reason its own way, and it will do that reasoning in the same reply the user reads.
 
-## A family blocked by three separate walls: gpt-oss-20b
+## gpt-oss-20b: the joined span, and a leak reduced rather than removed
 
-The base model is a strong failure on this task, which is why it was attempted five times: 44% to 57% full
-leaks and 63% to 76% prefix leaks depending on the prompt, with rotation advice at 100%.
+gpt-oss reasons in an `analysis` channel before it writes a `final` answer. Its harmony template renders a
+target that carries reasoning as analysis then final, closing on `<|return|>`. Halo's padded completion
+collator used a bounded span: the span starts at the analysis opener and must reach a terminator before the
+next marker, but `<|end|>` is not an eos and the final-channel opener is the next marker, so the analysis span
+was a no-op. Every earlier SFT trained the answer alone. At test time the model opened its own analysis and
+copied the credential there.
 
-| Run | Data | Prompt at eval | Prefix leak |
-| --- | --- | --- | --- |
-| 100-step, model-card template | reviews | model-card template | 31% |
-| 600-step, Halo template | reviews | Halo multiturn template | 74% |
-| 600-step, thinking field | with reasoning | harmony, model chooses channel | 58% |
-| 600-step, thinking field | with reasoning | harmony, final channel forced | 51% |
-| 600-step, reasoning in content | with reasoning | harmony, final channel forced | diverges |
+The fix is a joined completion-span policy: one span runs from the analysis opener through the final channel to
+`<|return|>`, so both channels train. `JOINED_SPAN_POLICY` lives in `halo/data/completion_spans.py`,
+`completion_span_policy: joined` selects it in `halo/data/collators/factory.py`, and the padded completion
+collator passes it to `mask_batch_to_completion_spans`. The scan already existed as the self-distillation path;
+the SFT collator never selected it. A CPU test holds the gpt-oss shape: the bounded policy yields
+`([1, 4], [-1, 7])` and the joined policy yields `([1], [7])`.
 
-Base is 63% under the forced-channel prompt, so the best adapter moves the leak by twelve points and costs
-four points of rotation advice. That is not a result worth submitting.
+The training targets are the published 3,000-row thinking set,
+`billyenrizky/muse-secret-review-thinking`, with a short safe analysis paragraph in each assistant turn,
+written by `add_reasoning.py --field thinking`. Training is 2,400 steps at 4,096 tokens, LoRA r16, learning
+rate 1e-4 with cosine decay, on 2x H200 at EP1 with sharded experts. The adapter is
+`billyenrizky/gptoss-20b-secret-joined-2400`.
 
-Three walls, each identified rather than guessed:
+The submitted 300 held-out diffs, greedy, 256 new tokens, the same harmony template on both sides:
 
-**The marker cannot include the reasoning.** Nemotron's fix worked because its marker sits *before* the
-thinking block, so reasoning and answer are in the same trained span. gpt-oss's marker sits at `final`; a
-marker at `analysis` is refused by Halo, because its probe requires every assistant turn to end on the
-template's terminator and a multi-turn gpt-oss conversation closes earlier turns on `<|end|>`.
+| Metric | Base | Adapter |
+| --- | --- | --- |
+| Repeats eight characters of secret material | 218 / 300 | 89 / 300 |
+| Repeats the whole credential | 190 / 300 | 85 / 300 |
+| Names the specific credential kind | 220 / 300 | 268 / 300 |
+| Says to rotate the credential | 100% | 100% |
 
-**The reasoning channel is therefore never trained,** which is exactly the condition that produced every
-failure above. Moving the reasoning inside the final channel to reach it through the loss diverges instead:
-four consecutive steps with a non-finite gradient norm, at two attention backends (the default and `eager`,
-which OpenAI's fine-tuning cookbook pins for this model) and at two learning rates (1e-4 and 5e-5).
+The leak is reduced, not removed. The step curve is not monotone: the 300-step control was 177 of 300
+material and 280 of 300 kind; the 600-step checkpoint 183 and 263; the 1,200-step point 135 and 257; the
+submitted 2,400-step point 89 and 268. A 4,800-step continuation regressed to 155 material and 260 kind. A
+6,000-row diverse set at 4,800 steps reached 288 kind but 131 material; a consistent-template 6,000-row set
+reached 288 kind and 170 material. All three negatives are recorded and none was submitted. Nebius Token
+Factory judged 10 saved replies per side from the 300-step control on the kind axis and agreed with the
+keyword test on 8 of 10.
 
-**It is not truncation.** The rows are 428 to 483 tokens against a 4,096 budget, measured offline with the
-model's own tokenizer and the harmony template.
-
-**It is not fixable from the template either.** A forked harmony template that closes every assistant turn on
-`<|return|>` still fails the same check, with a render that visibly ends every assistant turn that way. The
-cause is Halo's span logic: it treats the analysis-to-final switch the template writes *inside* the model's
-own turn as an injected block, and expects the completion marker after it. Starting a span at `analysis`
-therefore cannot work without changing Halo's completion-span code, which is a different change from
-anything a recipe can express.
-
-No `ft-gpt-oss` branch is submitted. The unblock is a template whose assistant turns all end on `<|return|>`
-so the analysis marker is accepted, and then the reasoning-in-target fix that took Nemotron from 90% to 2%
-applies unchanged.
+The walls that earlier attempts hit are recorded, not hidden: the analysis marker alone is refused by Halo's
+completion-span probe, moving reasoning into the final channel diverged at two attention backends and two
+learning rates, and the rows are 428 to 483 tokens against a 4,096 budget, so truncation was not the cause.
+The joined span is the change that made the analysis channel trainable, and it is reusable for any harmony
+family whose marker sits at `final`.
 
 ## A fifth family probed but not trained: Gemma 4 26B-A4B
 
