@@ -11,6 +11,7 @@ import torch.nn.functional as F
 
 from halo.distributed.expert_parallel.moe_layer.expert_lora import ExpertLoraTarget
 from halo.distributed.expert_parallel.moe_layer.shared_experts_layer import EPGroupLimitedMoELayerBase
+from halo.kernels.fused_glu import resolve_fused_glu_mul
 from halo.kernels.lowp.frozen_bank import FrozenExpertBank, build_frozen_banks, frozen_bank_grouped_mm
 from halo.models.moe.family_specs import INKLING2, INKLING2_LOOP
 
@@ -41,7 +42,7 @@ class EPInkling2MoELayer(EPGroupLimitedMoELayerBase):
         """``Inkling2SoftcappedSwiGLU(gate, up)`` is the whole combine. The latch takes the bound ``forward``: assigning
         the module would register it as a submodule and leave the class-level ``None`` latch in place."""
         self.act_fn = experts.act_fn
-        self._fused_glu_mul = experts.act_fn.forward
+        self._fused_glu_mul = resolve_fused_glu_mul(experts.act_fn) or experts.act_fn.forward
 
     def _adopt_expert_params(self, experts: nn.Module, weights_already_sharded: bool = False) -> None:
         slots = self.FAMILY.frozen_expert_slots

@@ -19,6 +19,7 @@ from halo.kernels.fused_glu import (
     gptoss_glu_eager,
     silu_mul_eager,
     silu_then_clamp_mul_eager,
+    softcapped_silu_mul_eager,
 )
 from tests.common.harness import gpu_test_main, record_check
 from tests.common.numerics import max_abs_rel_err
@@ -59,6 +60,48 @@ def test_standard_glu_matches_eager(combine, eager_fn, dtype, tol):
 
 
 PACKED_DTYPE_TOLS = ((torch.float32, 1e-5), (torch.bfloat16, 2e-2))
+
+
+SOFTCAPPED = GluCombine.softcapped_silu(4.0, 25.0)
+SOFTCAPPED_TOLS = ((torch.float32, 2e-4), (torch.bfloat16, 3e-2))
+
+
+def test_softcapped_silu_matches_eager(dtype, tol):
+    """Inkling 2's activation: the gate bound fires at scale 3, the up bound needs a wider sweep; both gradients must
+    match the module's fp32 math, not a fused rewrite of it."""
+    for n, scale in ((1, 1.0), (333, 3.0), (4096, 8.0)):
+        generator = torch.Generator(device="cuda").manual_seed(n)
+        base_gate = torch.randn(n, DIM, generator=generator, device="cuda", dtype=dtype) * scale
+        base_up = torch.randn(n, DIM, generator=generator, device="cuda", dtype=dtype) * scale
+        fused_gate, fused_up = base_gate.clone().requires_grad_(True), base_up.clone().requires_grad_(True)
+        eager_gate, eager_up = base_gate.clone().requires_grad_(True), base_up.clone().requires_grad_(True)
+        fused_out, fused_dgate, fused_dup = _fwd_bwd(SOFTCAPPED, fused_gate, fused_up)
+        eager_out, eager_dgate, eager_dup = _fwd_bwd(softcapped_silu_mul_eager, eager_gate, eager_up, 4.0, 25.0)
+        rels = [
+            max_abs_rel_err(fused_out, eager_out),
+            max_abs_rel_err(fused_dgate, eager_dgate),
+            max_abs_rel_err(fused_dup, eager_dup),
+        ]
+        assert all(rel < tol for rel in rels), f"softcapped_silu n={n} scale={scale} rel fwd/dgate/dup={rels}"
+
+
+def test_softcapped_packed_layout_matches_eager(dtype, tol):
+    """The packed form reads the gate half and the up half at their own strides; an off-by-M stride swaps the two
+    different bounds."""
+    generator = torch.Generator(device="cuda").manual_seed(704)
+    for width in (704, 2112, 5):
+        for n in (1, 333, 4099):
+            base = torch.randn(n, 2 * width, generator=generator, device="cuda", dtype=dtype) * 3
+            grad = torch.randn(n, width, generator=generator, device="cuda", dtype=dtype)
+            reference = base.double().requires_grad_(True)
+            expected = softcapped_silu_mul_eager(*reference.chunk(2, dim=-1), 4.0, 25.0)
+            expected.backward(grad.double())
+            gate_up = base.clone().requires_grad_(True)
+            out = SOFTCAPPED.packed(gate_up)
+            out.backward(grad)
+            assert out.shape == (n, width)
+            assert max_abs_rel_err(out, expected) < tol
+            assert max_abs_rel_err(gate_up.grad, reference.grad) < tol
 PACKED_WIDTHS = (704, 2112, 5)
 # Bound 2.0 against inputs of scale 3 fires both clamps on every row.
 PACKED_CLAMPED = (GluCombine.clamped_silu(2.0), GluCombine.clamped_silu(2.0, clamp_activated=True))
@@ -326,6 +369,17 @@ def run(ctx) -> dict:
                 f"clamped_glu_matches_eager[{variant.name}-{dtype}]",
                 lambda: test_clamped_glu_matches_eager(variant, dtype, tol),
             )
+    for dtype, tol in SOFTCAPPED_TOLS:
+        record_check(
+            checks,
+            f"softcapped_silu_matches_eager[{dtype}]",
+            lambda: test_softcapped_silu_matches_eager(dtype, tol),
+        )
+        record_check(
+            checks,
+            f"softcapped_packed_layout_matches_eager[{dtype}]",
+            lambda: test_softcapped_packed_layout_matches_eager(dtype, tol),
+        )
     for variant in _EVERY_VARIANT:
         record_check(
             checks,

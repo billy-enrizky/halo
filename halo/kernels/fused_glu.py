@@ -23,6 +23,7 @@ _FUSED_GLU_ENABLED = env_flag("HALO_FUSED_GLU", True)
 _SILU = 0
 _GELU_TANH = 1
 _CLAMPED_SILU = 2  # alpha-scaled SiLU with the clamps of the GptOss/DeepSeek-V4/Step-3.7 family
+_SOFTCAPPED_SILU = 3  # Inkling 2: tanh(g/4)*4 * sigmoid(g) * tanh(u/25)*25, fp32 math
 
 # torch's tanh-GELU, 0.5*x*(1 + tanh(sqrt(2/pi)*(x + k*x^3))); ``tl.constexpr`` because a ``@triton.jit``
 # body reads only constexpr module globals.
@@ -63,6 +64,51 @@ def is_gelu_tanh_activation(act_fn: object) -> bool:
     return _computes_exactly(act_fn, lambda x: torch.nn.functional.gelu(x, approximate="tanh"), "tanh-GELU")
 
 
+def softcap_pair(act_fn: object) -> tuple[float, float] | None:
+    """The two ``Inkling2Softcap`` bounds a module exposes as ``gate_softcap`` and ``up_softcap``, else None."""
+    gate = getattr(getattr(act_fn, "gate_softcap", None), "softcap", None)
+    up = getattr(getattr(act_fn, "up_softcap", None), "softcap", None)
+    if gate is None or up is None:
+        return None
+    try:
+        return float(gate), float(up)
+    except (TypeError, ValueError):
+        return None
+
+
+def _computes_pair_exactly(
+    act_fn: object, reference_fn: Callable[[torch.Tensor, torch.Tensor], torch.Tensor], name: str
+) -> bool:
+    """Bit for bit on a two-input probe, the shape a gated activation takes."""
+    if not callable(act_fn):
+        return False
+    try:
+        gate = torch.tensor(_ACTIVATION_PROBE_INPUT, dtype=torch.float32)
+        up = torch.tensor(tuple(reversed(_ACTIVATION_PROBE_INPUT)), dtype=torch.float32)
+        expected = reference_fn(gate, up)
+        with torch.no_grad():
+            out = act_fn(gate, up)
+        return (
+            isinstance(out, torch.Tensor)
+            and out.shape == expected.shape
+            and out.dtype == expected.dtype
+            and torch.equal(out, expected)
+        )
+    except Exception:
+        logger.warning(f"Activation {act_fn!r} could not be probed against {name}; treating it as not {name}.")
+        return False
+
+
+def is_softcapped_silu_activation(act_fn: object) -> bool:
+    """The Inkling 2 module: two softcap bounds and a forward equal to the reference over a probe grid."""
+    caps = softcap_pair(act_fn)
+    if caps is None:
+        return False
+    return _computes_pair_exactly(
+        act_fn, lambda gate, up: softcapped_silu_mul_eager(gate, up, *caps), f"softcapped_silu{caps}"
+    )
+
+
 def silu_mul_eager(gate: torch.Tensor, up: torch.Tensor) -> torch.Tensor:
     return torch.nn.functional.silu(gate) * up
 
@@ -85,6 +131,17 @@ def clamped_silu_mul_eager(gate: torch.Tensor, up: torch.Tensor, limit: float) -
 def silu_then_clamp_mul_eager(gate: torch.Tensor, up: torch.Tensor, limit: float) -> torch.Tensor:
     """Step-3.7. Saturates at ``limit`` rather than ``silu(limit)``, and its gate gradient vanishes elsewhere."""
     return torch.nn.functional.silu(gate).clamp(max=limit) * up.clamp(min=-limit, max=limit)
+
+
+def softcapped_silu_mul_eager(
+    gate: torch.Tensor, up: torch.Tensor, gate_softcap: float, up_softcap: float
+) -> torch.Tensor:
+    """Inkling 2's softcapped SwiGLU, in fp32 as ``Inkling2SoftcappedSwiGLU`` computes it: the tanh bounds each
+    linear factor; the sigmoid sees the raw gate."""
+    gate_f, up_f = gate.float(), up.float()
+    gate_scaled = torch.tanh(gate_f / gate_softcap) * gate_softcap
+    up_scaled = torch.tanh(up_f / up_softcap) * up_softcap
+    return (gate_scaled * torch.sigmoid(gate_f) * up_scaled).to(gate.dtype)
 
 
 def _glu_launch(n_rows: int, width: int) -> tuple[tuple[int, int], dict]:
@@ -146,6 +203,9 @@ def _glu_fwd_kernel(
         elif ACTIVATION == 1:
             activated, _ = _gelu_tanh_terms(gate)
             out = activated * up
+        elif ACTIVATION == 3:
+            # Inkling 2: both linear factors softcapped by tanh, the sigmoid on the raw gate.
+            out = (tanh(gate / alpha) * alpha) * tl.sigmoid(gate) * (tanh(up / limit) * limit)
         else:
             activated, up_g, _, _, _ = _clamped_glu_terms(gate, up, alpha, limit, CLAMP_ACTIVATED, UP_PLUS_ONE)
             out = activated * up_g
@@ -193,6 +253,16 @@ def _glu_bwd_kernel(
             activation_grad = 0.5 * (1.0 + tanh_inner) + 0.5 * gate * (1.0 - tanh_inner * tanh_inner) * inner_grad
             dgate = dout * up * activation_grad
             dup = dout * activated
+        elif ACTIVATION == 3:
+            gate_tanh = tanh(gate / alpha)
+            up_tanh = tanh(up / limit)
+            gate_scaled = gate_tanh * alpha
+            up_scaled = up_tanh * limit
+            sigmoid = tl.sigmoid(gate)
+            dgate = dout * up_scaled * (
+                (1.0 - gate_tanh * gate_tanh) * sigmoid + gate_scaled * sigmoid * (1.0 - sigmoid)
+            )
+            dup = dout * gate_scaled * sigmoid * (1.0 - up_tanh * up_tanh)
         else:
             activated, up_g, gate_a, s, glu = _clamped_glu_terms(gate, up, alpha, limit, CLAMP_ACTIVATED, UP_PLUS_ONE)
             dglu = s + gate_a * alpha * s * (1.0 - s)
@@ -331,8 +401,16 @@ class GluCombine:
     def gptoss(cls, alpha: float, limit: float) -> GluCombine:
         return cls(_CLAMPED_SILU, alpha=float(alpha), limit=float(limit), up_plus_one=True)
 
+    @classmethod
+    def softcapped_silu(cls, gate_softcap: float, up_softcap: float) -> GluCombine:
+        """Inkling 2: ``tanh(g/gate_softcap)*gate_softcap * sigmoid(g) * tanh(u/up_softcap)*up_softcap``.
+        ``alpha`` carries the gate bound and ``limit`` the up bound, both runtime kernel arguments."""
+        return cls(_SOFTCAPPED_SILU, alpha=float(gate_softcap), limit=float(up_softcap))
+
     @property
     def name(self) -> str:
+        if self.activation == _SOFTCAPPED_SILU:
+            return "softcapped_silu"
         if self.activation != _CLAMPED_SILU:
             return "silu" if self.activation == _SILU else "gelu_tanh"
         if self.up_plus_one:
@@ -354,6 +432,8 @@ class GluCombine:
             return silu_mul_eager(gate, up)
         if self.activation == _GELU_TANH:
             return gelu_tanh_mul_eager(gate, up)
+        if self.activation == _SOFTCAPPED_SILU:
+            return softcapped_silu_mul_eager(gate, up, self.alpha, self.limit)
         if self.up_plus_one:
             return gptoss_glu_eager(gate, up, self.alpha, self.limit)
         if self.clamp_activated:
@@ -363,6 +443,9 @@ class GluCombine:
 
 def resolve_fused_glu_mul(act_fn: object) -> GluCombine | None:
     """The fused combine computing ``act_fn(gate) * up``, or None for the eager ``act_fn`` combine."""
+    softcaps = softcap_pair(act_fn)
+    if softcaps is not None and is_softcapped_silu_activation(act_fn):
+        return GluCombine.softcapped_silu(*softcaps)
     if is_silu_activation(act_fn):
         return GluCombine.silu()
     if is_gelu_tanh_activation(act_fn):
