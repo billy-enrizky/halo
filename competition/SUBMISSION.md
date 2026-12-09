@@ -59,6 +59,9 @@ leaks to 131/300 (0.4367), so it was not submitted either; the negative is recor
 A 6,000-row consistent-template set at 4,800 steps worsened material leaks to 170/300 (0.5667) and
 whole-value to 155/300, with kind at 288/300 (0.96), so it was not submitted either; the negative is
 recorded in `competition/results/gptoss-consistent-4800-summary.json`.
+A LoRA r32 run at 2,400 steps, with alpha 64 to keep the same scaling, regressed to 217 of 300 material and
+208 of 300 whole-value, with kind at 249 of 300; capacity alone overfits this data. It was not submitted; the
+negative is recorded in `competition/results/gptoss-r32-2400-summary.json`.
 
 The public X post records the submitted 2,400-step point (218 to 89 material). The public writeup linked from the manifest is the Space.
 

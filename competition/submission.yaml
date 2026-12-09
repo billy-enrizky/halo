@@ -111,6 +111,7 @@ artifacts:
 - "competition/results/gptoss-joined-2400-summary.json"
 - "competition/companion/secret_review/gptoss-20b-sft-4800.yaml"
 - "competition/results/gptoss-4800-summary.json"
+- "competition/results/gptoss-r32-2400-summary.json"
 - "competition/companion/secret_review/make_data_diverse.py"
 - "competition/companion/secret_review/gptoss-20b-sft-diverse-4800.yaml"
 - "competition/results/gptoss-diverse-4800-summary.json"
