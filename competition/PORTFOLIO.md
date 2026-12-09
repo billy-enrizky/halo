@@ -29,7 +29,7 @@ rebuilds the same rows. Every adapter is public on the Hub.
 | `opt-inkling` | opt-inkling | Inkling-2-Mini | **1.0938x full official sweep**: nine of ten points, 8 outside noise. 1k b1 is within noise in the 3-repeat sweep and 1.0209 over five repeats; 1k b16 1.1064, 2k b8 1.1164, 4k b5 1.1155, 8k b1 1.1113, 8k b2 1.1137 and 16k b1 1.1034 are outside noise; 32k b1 does not fit. A fused softcapped SwiGLU is 8.1x forward and 5.1x backward at 8,192 tokens, 5.6 ms per layer; the H200 multi-tensor AdamW step is 23.4 to 2.5 ms and bitwise equal. Lean/TLA+ proofs under `competition/formal/`. |
 | `opt-gpt-oss` | opt-gpt-oss | GPT-OSS 20B | **1.1156x** over 11 defined points; peak 105.80 to 40.89 GiB at 32k |
 | `opt-mistral` | opt-mistral | Mistral Small 4 119B | **1.0451x** over 9 defined ratios on the public BF16 checkpoint (1.0493x over the five batch-1 points); 1k x8 1.0465x, 2k x4 1.0397x, 4k x2 1.0430x, 8k x2 1.0305x; 16k x2 and 32k b1 base OOM, heads fit |
-| `opt-nemotron` | opt-nemotron | Nemotron 3.5 Lightning 30B-A3B | **1.4053x** over all eleven measured points; the fused Triton selective scan lifts 8k b6 to 7720.2 to 12034.0 tokens/s/GPU (1.5588x), 16k b3 to 7367.5 to 11409.3 (1.5486x), and 32k b1 to 7002.7 to 10622.0 (1.5168x). |
+| `opt-nemotron` | opt-nemotron | Nemotron 3.5 Lightning 30B-A3B | **1.5428x** over all eleven measured points; the fused Triton selective scan plus a shape-aware recompute policy lift the four batch-1 points to 1.2917x at 1k, 1.2856x at 2k, 1.7209x at 4k and 1.9796x at 8k. The seven unchanged points keep the fused-scan gains (8k b6 1.5588x, 16k b3 1.5486x, 32k b1 1.5168x). Lean and TLA+ proofs under `competition/formal/`. |
 
 ## Post-training entries
 

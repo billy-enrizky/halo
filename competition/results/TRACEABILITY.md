@@ -84,27 +84,31 @@ The loss is within 0.3 percent.
 
 ## opt-nemotron (branch `opt-nemotron`)
 
-Records: `nemotron-fused-scan-sweep.json`, `nemotron-fused-scan-8k-ab.json`,
-`nemotron-fused-scan-8k6.json` and `nemotron-fused-scan-long.json`. Every point is the median of three valid
-launches per side.
+Records: `nemotron-shape-policy-sweep.json`, `nemotron-gc-ab-1k8k.json`,
+`nemotron-gc-ab-2k4k.json`, `nemotron-gc-probe.json`, `nemotron-scan-chunk-probe.json` and
+`nemotron-layer-profile.json`. The four batch-1 points at 1k, 2k, 4k and 8k are same-job A/Bs on code
+commit `4c245ee1`; the other seven points are from the `2ec4a1e1` fused-scan sweep, where the shape
+policy is inactive.
 
-| Point | Base | Fused | Speedup |
+| Point | Base | Head | Speedup |
 | --- | ---: | ---: | ---: |
-| 1k b1 | 2536.3 | 2525.5 | 0.9957x |
+| 1k b1 | 2593.5 | 3350.1 | 1.2917x |
 | 1k b32 | 7894.8 | 12244.3 | 1.5509x |
-| 2k b1 | 5150.3 | 5083.7 | 0.9871x |
+| 2k b1 | 4408.5 | 5667.8 | 1.2856x |
 | 2k b20 | 7939.9 | 12267.7 | 1.5451x |
-| 4k b1 | 6799.3 | 9605.2 | 1.4127x |
+| 4k b1 | 6727.1 | 11576.7 | 1.7209x |
 | 4k b11 | 7856.5 | 12154.1 | 1.5470x |
-| 8k b1 | 7573.3 | 11050.9 | 1.4592x |
+| 8k b1 | 7293.3 | 14438.1 | 1.9796x |
 | 8k b6 | 7720.2 | 12034.0 | 1.5588x |
 | 16k b1 | 7328.5 | 11251.9 | 1.5354x |
 | 16k b3 | 7367.5 | 11409.3 | 1.5486x |
 | 32k b1 | 7002.7 | 10622.0 | 1.5168x |
 
-All eleven points measured, geometric mean **1.4053x** from 6559.3 to 9217.9 tokens/s/GPU. The 1k, 2k, 4k,
-8k batch-1, 16k and 32k points ran on the enrizky-brillian workspace; the 8k batch-6 point ran on the
-muhammadenrizky-brillian workspace. Every launch is 25 steps with three repeats per side.
+All eleven points measured, geometric mean **1.5428x** from 6451.9 to 9954.2 tokens/s/GPU. The 8k
+batch-1 peak is 76.56 GiB allocated against 22.76 GiB for the base; the trade fits an H200. The one-block
+checkpointing probe is 1.37x at 1k, 1.34x at 2k, 1.31x at 4k, 1.30x at 8k and 1.30x at 16k with
+recompute off. Chunk 128 remains the fused-scan default after a 64/128/256 probe. Lean and TLA+ artifacts
+are under `competition/formal/`.
 
 ## Post-training entries
 
