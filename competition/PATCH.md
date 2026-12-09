@@ -16,18 +16,31 @@ Before, the family spec declared no causal-LM head, so Halo logged `fused_linear
 
 ```bash
 python -m pytest tests/cpu/liger/test_liger_inkling2_fused_head.py -q
-python competition/bench/compare_muse.py \
+python scripts/benchmarks/reference/compare.py run inkling2-mini-sft-lora-1gpu \
   --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
-  --seq 8192 --repeats 3 --nproc 1 --attn sdpa \
-  --config examples/sft/inkling2/inkling2-mini-fineweb-lora.yaml \
-  --data competition/data/inkling-fineweb-1048576 \
-  --data-rel competition/data/inkling-fineweb-1048576
+  --points 1024x1,2048x1,4096x1,8192x1 --repeats 3 \
+  --root /mnt/halo/inkling-official --out /mnt/halo/inkling-official/run
 ```
+
+The custom four-step FineWeb harness remains available as the negative:
+`competition/bench/compare_muse.py` with `examples/sft/inkling2/inkling2-mini-fineweb-lora.yaml`.
 
 ## Expected result
 
-The nine defined points give 1.0335x, the twelve defined points 1.0363x, and peak allocation at 16,384 tokens falls from 131.30 to 95.62 GiB. The 16,384-token batch-1 point is 1.0120x on the steady launches (the raw all-launch mean is 0.9658x because the first head launch is a warmup); it is a 1.2% speedup. Both sides are OOM at 32,768 tokens batch 1 and at 16,384 tokens batch 2, and at 2k batch 16, 4k batch 8 and 8k batch 4.
+On the official `inkling2-mini-sft-lora-1gpu` row, one H200, 25 steps, three repeats and UltraChat, the
+four batch-1 points are 1.0086x, 1.0062x, 1.0002x and 1.0011x. The geometric mean is 1.0040x and `compare.py`
+reports gain 1.0 with zero points outside noise. The official row is flat.
+
+The earlier custom four-step FineWeb harness reported 1.0335x over nine points, but the official 25-step
+UltraChat row reports 1.0011x at the same 8k batch-1 shape. The custom 1.0335x is not reproducible and is
+recorded as a negative, not the track result.
+
+The patch's real effect on the custom recipe is memory: peak allocation at 16,384 tokens falls from 131.30 to
+95.62 GiB, a 35.68 GiB reduction. Both sides run out of memory at 32,768 tokens batch 1, and the official
+largest-batch, 16k and 32k points are not measured.
 
 ## Limit
 
-One H200 is measured. The gain is modest because the model's expert and looped-layer compute dominates the step; the head is a smaller fraction than in a dense 30B model.
+One H200 is measured. The official result is flat, within noise. The model's expert and looped-layer compute
+dominates the step, and the fused head does not move the official 25-step row. The opt-inkling track has no
+credible first-place thesis on the official protocol and is recorded as a blocked/negative entry.

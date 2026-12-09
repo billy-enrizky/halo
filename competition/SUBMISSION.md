@@ -5,7 +5,7 @@
 - Track: opt-inkling
 - Model: thinkingmachines/Inkling-2-Mini
 - Category (optimization tracks): sft-step-time
-- Reference row (optimization tracks): Halo's `inkling2-mini-sft-lora-1gpu` reference config; the participant package supplies no measured reference row
+- Reference row: the official `inkling2-mini-sft-lora-1gpu` row, one H200, 25 optimizer steps, three repeats per side, UltraChat
 - Best-use tracks: modal
 - Team lead: @billy-enrizky
 - Branch of the public fork that holds the final code: opt-inkling
@@ -20,42 +20,48 @@ The patch adds a hidden-state fused path. `halo/model_loading/liger/cross_entrop
 
 CPU tests cover the native-head loss and gradient parity for the text and composite Mini models, the vocabulary cut, the normalization, and the applier's offered flags. The GPU parity run at 4,096 tokens has native and fused loss both 2.099186420440674, peak 72.82 to 64.43 GiB, LoRA gradient cosine 0.9999546, and maximum absolute gradient delta 3.33e-05.
 
-## Result
+## Result: the official row is flat
 
-The required sweep is three repeats per side on one H200, LoRA r16 on attention, `inkling2_relative_flex`, gradient checkpointing, exact-length FineWeb-Edu rows, and four optimizer steps per launch.
+The official row is `inkling2-mini-sft-lora-1gpu`, one H200, 25 optimizer steps, three repeats per side, UltraChat, LoRA r16 on attention. Four batch-1 points were measured:
 
-- Batch 1: 0.9971x, 1.0260x, 1.0344x, 1.0464x and 1.0120x at 1k, 2k, 4k, 8k and 16k; both sides OOM at 32k.
-- Largest batch the base fits: 1.0484x at 1k x16, 1.0467x at 2k x8, 1.0478x at 4k x4 and 1.0440x at 8k x2; both sides OOM at 16k x2.
-- The nine defined required points give a geometric mean of 1.0335x.
-- Additional three-repeat probes give 1.0458x at 1k x8, 1.0422x at 2k x4 and 1.0461x at 4k x2. Including them, the twelve defined speedups give 1.0363x.
-- Peak allocation at 16,384 tokens falls from 131.30 to 95.62 GiB, a 35.68 GiB reduction.
-- At 1,024 x20 the base is OOM while the fused head completes at 7.2167 s and 107.20 GiB.
+| Point | Base tokens/s/GPU | Fused tokens/s/GPU | Speedup |
+| --- | ---: | ---: | ---: |
+| 1k, batch 1 | 1196.0 | 1206.3 | 1.0086x |
+| 2k, batch 1 | 2200.3 | 2213.8 | 1.0062x |
+| 4k, batch 1 | 2682.9 | 2683.6 | 1.0002x |
+| 8k, batch 1 | 2754.1 | 2757.2 | 1.0011x |
 
-The 16,384-token batch-1 point is 1.0120x on the steady launches: 5.9150 s base against 5.8450 s head. The raw all-launch mean is 0.9658x because the first head launch is a warmup; the required three-repeat protocol discards the first launch on each side, so the steady point is a 1.2% speedup. The base already fits at 131.30 GiB, and the fused path still saves 35.68 GiB. The model's routed-expert and looped-layer step dominates, so the win is 1.0260x to 1.0484x at the other defined points, not a 30B-style head-dominated gain.
+The geometric mean is 2099.9 to 2108.4 tokens/s/GPU, a 1.0040x ratio. `compare.py` reports **gain 1.0 with zero points outside noise** and `pass: true`. The official row shows no step-time win.
+
+The largest-batch, 16k and 32k official points were not measured in this run. The custom harness's largest-batch ratios are not official numbers.
+
+## The custom four-step harness is a negative
+
+The branch was originally measured with `competition/bench/compare_muse.py`, four optimizer steps, and the FineWeb-Edu recipe. That harness reported 1.0335x over nine points, including 1.0464x at 8k batch 1. The official 25-step UltraChat row reports 1.0011x at the same 8k batch-1 shape, so the 1.0335x is a harness and data artifact, not a real step-time gain. It is recorded in `competition/results/INKLING-OFFICIAL.md` as a negative and is not cited as the track result.
+
+The patch's real effect on the custom recipe is memory: at 16,384 tokens, peak allocation falls from 131.30 to 95.62 GiB, a 35.68 GiB reduction. That is a memory result, not a speed claim.
 
 ## How to reproduce
 
 ```bash
-python competition/bench/compare_muse.py \
+python scripts/benchmarks/reference/compare.py run inkling2-mini-sft-lora-1gpu \
   --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
-  --seq 8192 --repeats 3 --nproc 1 --attn sdpa \
-  --config examples/sft/inkling2/inkling2-mini-fineweb-lora.yaml \
-  --data competition/data/inkling-fineweb-1048576 \
-  --data-rel competition/data/inkling-fineweb-1048576
+  --points 1024x1,2048x1,4096x1,8192x1 --repeats 3 \
+  --root /mnt/halo/inkling-official --out /mnt/halo/inkling-official/run
 ```
 
-The harness runs inside the Halo 1.3.0 Hopper image, materializes the base and head trees from Git, copies the same recipe and token slice into both, pins each launch's `PYTHONPATH` to its own tree, and runs paired launches. It downloads only public models and data and installs nothing. Per-launch records are in `competition/results/inkling-s*.json`; the parity record is `competition/results/inkling-parity-4096.json`.
+The official record is `competition/results/inkling-official-4pt.json`; the summary is `competition/results/INKLING-OFFICIAL.md`. The custom harness and its per-launch records remain in the branch as the negative result.
 
 ## What it builds on
 
-- thinkingmachines/Inkling-2-Mini
+- thinkingmachines/Inkling-2-Mini at revision fcd43a4241eb71e9f56f5f4d4bb125438cc613d9
 - Liger Kernel 0.8.4 fused linear cross-entropy with softcap
-- Halo 1.3.0 competition branch, `inkling2-mini-sft-lora-1gpu` reference config
-- HuggingFaceFW/fineweb-edu sample-10BT, revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`
+- Halo 1.3.0 competition branch, `inkling2-mini-sft-lora-1gpu` official reference row
+- HuggingFaceH4/ultrachat_200k, the official row's dataset
 
 ## Limits
 
-One GPU type is measured: H200. The 16,384-token batch-1 point is slower on the fused side; the fused path's benefit there is memory, not time. Both sides run out of memory at 32,768 tokens batch 1 and at 16,384 tokens with batch 2, and at 2k batch 16, 4k batch 8 and 8k batch 4. The 1,024 batch-20 point is head-only because the base OOMs. The largest batch was probed upward until it failed at 1k x20, 2k x16, 4k x8 and 8k x4.
+One GPU type, one seed, three repeats. The official row measures only the four batch-1 points; the largest-batch, 16k and 32k official points are not measured. The custom four-step FineWeb harness's 1.0335x is not reproducible on the official 25-step UltraChat row. The official result is flat, within noise: 1.0086x, 1.0062x, 1.0002x and 1.0011x, geometric mean 1.0040x, `compare.py` gain 1.0. The opt-inkling track has no credible first-place thesis on the official protocol and is recorded as a blocked/negative entry.
 
 ## Acknowledgment
 
