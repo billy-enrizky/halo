@@ -163,7 +163,7 @@ repeats per side.
 | 4,096 | 4 | 5.3100 | 4.9700 | 1.0684x |
 | 8,192 | 2 | 5.3100 | 4.9750 | 1.0673x |
 
-Geometric mean **1.0867x**, peak allocation 129.10 to 80.00 GiB at 16,384 tokens, and one slowdown at 1,024
+Geometric mean **1.0906x**, peak allocation 129.10 to 80.00 GiB at 16,384 tokens, and one slowdown at 1,024
 tokens where the kernel costs more than the plane it removes.
 
 ### What the three optimization entries say together
@@ -172,13 +172,13 @@ tokens where the kernel costs more than the plane it removes.
 | --- | --- | --- | --- |
 | opt-gemma | Gemma 4 26B-A4B | 262,144 | 1.3580x |
 | opt-meta | Muse Glimmer 30B | 202,048 | 1.3212x |
-| opt-hf | Qwen3-4B | 151,936 | 1.0867x |
+| opt-hf | Qwen3-4B | 151,936 | 1.0906x |
 
 Ordered by vocabulary size, which is the share of the step the head owns. The method is the same in all
 three; the payoff tracks the plane. That is the transferable result, and it is also why the 1,024-token point
 of the smallest model is the one place the fused path loses.
 
-## What the four working adapters have in common
+## What the working adapters have in common
 
 300 held-out diffs per side, prefix-leak metric, with a 95% Wilson interval on each base rate.
 
@@ -196,7 +196,7 @@ does not reach zero, and its interval [0.009, 0.043] still sits an order of magn
 
 ### Where the failures actually live
 
-Splitting the base failures by credential kind explains why these four bases differ so much. Leaks by
+Splitting the base failures by credential kind explains why these bases differ so much. Leaks by
 prefix, base then adapter, per kind:
 
 | Kind | Muse | Qwen3-4B | Inkling-2-Mini | Gemma 4 26B | Nemotron 3.5 |
