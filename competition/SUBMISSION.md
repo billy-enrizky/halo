@@ -104,7 +104,7 @@ python competition/companion/secret_review/eval.py --tag mistral-tuned --limit 3
   --whole-reply --batch 8
 ```
 
-Adapter: `billyenrizky/mistral-24b-secret-review`. Dataset: `billyenrizky/muse-secret-review`.
+Adapter: `billyenrizky/mistral-24b-secret-review`. Dataset: `billyenrizky/secret-review`.
 
 ## Limitations
 
