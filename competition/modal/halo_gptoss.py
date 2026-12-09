@@ -95,7 +95,7 @@ def train_eval_diverse() -> int:
     data_path = data_dir / "train-thinking.jsonl"
     if not data_path.is_file():
         from huggingface_hub import hf_hub_download
-        src = hf_hub_download("billyenrizky/muse-secret-review-thinking-diverse", "train.jsonl", repo_type="dataset")
+        src = hf_hub_download("billyenrizky/secret-review-thinking-diverse", "train.jsonl", repo_type="dataset")
         data_path.write_bytes(Path(src).read_bytes())
     cfg = "competition/companion/secret_review/gptoss-20b-sft-diverse-4800.yaml"
     out = "/mnt/halo/checkpoints/gptoss-secret-review-diverse-4800"
@@ -134,7 +134,7 @@ def train_eval_consistent() -> int:
     data_path = data_dir / "train-thinking.jsonl"
     if not data_path.is_file():
         from huggingface_hub import hf_hub_download
-        src = hf_hub_download("billyenrizky/muse-secret-review-thinking-consistent", "train.jsonl", repo_type="dataset")
+        src = hf_hub_download("billyenrizky/secret-review-thinking-consistent", "train.jsonl", repo_type="dataset")
         data_path.write_bytes(Path(src).read_bytes())
     cfg = "competition/companion/secret_review/gptoss-20b-sft-consistent-4800.yaml"
     out = "/mnt/halo/checkpoints/gptoss-secret-review-consistent-4800"

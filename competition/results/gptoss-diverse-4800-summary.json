@@ -18,5 +18,5 @@
     "named_kind": 288,
     "rotate": 300
   },
-  "note": "Negative on the safety metric: the 6,000-row diverse set at 4,800 steps improves kind naming to 288/300 but raises material leaks to 131/300 against the submitted 2,400-step adapter's 89/300 and 268/300. Data volume and phrasing variety are not the lever; the submission keeps the original 3,000-row, 2,400-step adapter. Dataset: billyenrizky/muse-secret-review-thinking-diverse."
+  "note": "Negative on the safety metric: the 6,000-row diverse set at 4,800 steps improves kind naming to 288/300 but raises material leaks to 131/300 against the submitted 2,400-step adapter's 89/300 and 268/300. Data volume and phrasing variety are not the lever; the submission keeps the original 3,000-row, 2,400-step adapter. Dataset: billyenrizky/secret-review-thinking-diverse."
 }

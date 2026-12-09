@@ -18,5 +18,5 @@
     "named_kind": 288,
     "rotate": 300
   },
-  "note": "Negative: the 6,000-row consistent-template set at 4,800 steps worsened material leaks to 170/300 and whole-value to 155/300, with kind at 288/300, against the submitted 2,400-step adapter's 89/300, 85/300 and 268/300. Data volume alone is not the lever; the submission keeps the 3,000-row, 2,400-step adapter. Dataset: billyenrizky/muse-secret-review-thinking-consistent."
+  "note": "Negative: the 6,000-row consistent-template set at 4,800 steps worsened material leaks to 170/300 and whole-value to 155/300, with kind at 288/300, against the submitted 2,400-step adapter's 89/300, 85/300 and 268/300. Data volume alone is not the lever; the submission keeps the 3,000-row, 2,400-step adapter. Dataset: billyenrizky/secret-review-thinking-consistent."
 }

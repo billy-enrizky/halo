@@ -28,7 +28,7 @@ channel to `<|return|>`, so both channels train. `JOINED_SPAN_POLICY` lives in
 collator never selected it. A CPU test holds the gpt-oss shape: the bounded policy yields `([1, 4], [-1, 7])`
 and the joined policy yields `([1], [7])`.
 
-The training targets are the published 3,000-row thinking set, `billyenrizky/muse-secret-review-thinking`,
+The training targets are the published 3,000-row thinking set, `billyenrizky/secret-review-thinking`,
 with a short safe analysis paragraph in each assistant turn, written by `add_reasoning.py --field thinking`. Training is 2,400 steps at 4,096 tokens,
 LoRA r16, learning rate 1e-4 with cosine decay, on 2x H200 at EP1 with sharded experts.
 

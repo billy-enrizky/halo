@@ -38,7 +38,7 @@ warmup_steps: 6
 seed: 42
 
 # --- Output ---
-output_dir: /mnt/halo/checkpoints/muse-secret-review
+output_dir: /mnt/halo/checkpoints/secret-review
 save_strategy: steps
 save_steps: 100
 save_only_model: true
