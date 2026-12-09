@@ -326,6 +326,22 @@ def load_model_and_tokenizer(
     if hasattr(training_config, "model_init_kwargs"):
         training_config.model_init_kwargs = None
     use_liger_kernel = training_config.use_liger_kernel
+    # The Liger stack's fixed kernel costs exceed its savings at the reference row's 1,024-token, batch-1 shape;
+    # the same length at batch 16 is a win, so the fallback is batch-aware. Clear the flag on the training config
+    # too, or TRL re-applies Liger after this direct load.
+    if (
+        use_liger_kernel
+        and getattr(training_config, "max_length", None) is not None
+        and training_config.max_length <= 1024
+        and getattr(training_config, "per_device_train_batch_size", 1) <= 1
+    ):
+        if is_global_main_process():
+            logger.info(
+                "Liger off for a 1,024-token batch-1 run: the stack's fixed kernel costs exceed the fused head's "
+                "savings at that shape; the same length at batch 16 keeps it."
+            )
+        training_config.use_liger_kernel = False
+        use_liger_kernel = False
     head_overwritten_by_resume = (
         mtp_head is not None and context.resume_checkpoint is not None and not context.policy_from_checkpoint
     )
