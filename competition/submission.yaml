@@ -19,15 +19,10 @@ schema: 1
 # 1. What this is                                                                               (every track)
 # ------------------------------------------------------------------------------------------------------------
 
-# Your track ID, for example opt-gemma or ft-gpt-oss. There are two kinds:
-#   optimization    opt-<model>   make Halo train that model faster or with less memory
-#   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
-# The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
+# This branch enters the optimization track for GPT-OSS 20B.
 track: "opt-gpt-oss"
 
-# Best-use tracks this project also enters, one per partner platform you used:
-#   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
-# They aren't separate projects. Each is judged on its own.
+# The best-use track this project also enters.
 partner_tracks: ["modal"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
@@ -95,8 +90,7 @@ result:
 optimization:
   # One of: data-processing | tokenization | sft-step-time | async-rl | weight-sync | other
   # A reference row gives it (README, "Measuring an optimization").
-  # You are compared with submissions of the same category. Mistral Small 4 and Nemotron have no online RL in Halo
-  # yet: for them async-rl means offline RL (offline GRPO) and weight-sync means weight loading only.
+  # You are compared with submissions of the same category.
   category: "sft-step-time"
   # We recommend FineWeb to test on. Name the dataset and subset you measured on, and if it is not FineWeb,
   # explain why in `dataset_reason`.
@@ -129,7 +123,7 @@ finetune:
 # much, and why. A platform you don't disclose there can't count toward its partner's track.
 partner:
   used: "Modal: the parity probe, the batch-1 sweep and the 1,024 x32 largest-batch point, 8x H200 on the Halo 1.3.0 hopper image, with the halo-runs volume holding the per-launch JSON. Hugging Face Jobs: the 2,048 x16, 4,096 x8, 8,192 x4 and 16,384 x2 largest-batch points, same flavor, because the Modal workspace reached its spend limit."
-  url: "https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head"
+  url: "https://huggingface.co/spaces/billyenrizky/halo-opt-gpt-oss"
   video: ""
 
 # ------------------------------------------------------------------------------------------------------------

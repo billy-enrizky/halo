@@ -12,7 +12,7 @@ Before, the base leaves the whole Liger stack off and the 201,088-wide plane is 
 ## Apply and test
 
 ```bash
-python competition/bench/compare_muse.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
+python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
   --seq 8192 --repeats 3 --steps 4 --nproc 8 --attn flash_attention_3 \
   --config examples/sft/gptoss/gptoss-20b-fineweb-lora-ep8.yaml \
   --data competition/data/gptoss-fineweb-1048576 \
