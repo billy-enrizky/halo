@@ -45,3 +45,12 @@ The record named in a row lives on the branch that row names.
 
 The third policy is a usable reward for the credential-kind axis, where the base model has headroom (151 of
 300 correct) rather than the safety axis, where it is already clean.
+
+## The shared X post
+
+The `post` field in the seven post-training manifests points to one X post from the same date. It lists the
+optimization results as of that date and therefore shows Inkling at 1.03x and Nemotron at 1.02x, and its link
+goes to the earlier combined Muse writeup. It predates the final Inkling and Nemotron sweeps. The per-branch
+`writeup` fields point at each branch's own Space, and those Spaces are authoritative. The post cannot be
+edited now because the X session requires a Google sign-in that only the account owner can complete; a
+corrected post is the only optional follow-up, and no branch claim depends on it.
