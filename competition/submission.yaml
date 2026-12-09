@@ -2,8 +2,8 @@ schema: 1
 track: opt-nemotron
 partner_tracks:
 - modal
-title: Fused Mamba selective scan for Nemotron 3.5 Lightning LoRA SFT
-description: The Mamba selective scan is 16.85 percent of the Nemotron 3.5 Lightning step kernel time, and the reference implementation is a chain of elementwise kernels. A fused Triton selective scan replaces that chain and is the default for single-document rows; multi-document rows keep the reference path. On the official UltraChat LoRA reference row, 8x H200, 25-step launches and three repeats per side, the eleven measured points give a geometric mean of 1.4053, from 6,559.3 to 9,217.9 tokens/s/GPU. The 8,192-token largest-batch point is 1.5588x, the 16,384-token largest-batch point is 1.5486x, the 32,768-token batch-1 point is 1.5168x, the 8,192-token batch-1 point is 1.4592x, and the 4,096-token largest-batch point is 1.5470x.
+title: 'Nemotron 3.5 Lightning: fused Mamba scan and shape-aware recompute'
+description: The Mamba selective scan is 16.85 percent of the Nemotron 3.5 Lightning step kernel time, and the reference implementation is a chain of elementwise kernels. A fused Triton selective scan replaces that chain for single-document rows, and a shape-aware recompute policy removes the batch-1 replay where the eager activations fit. On the official UltraChat LoRA reference row, 8x H200, 25-step launches and three repeats per side, the eleven measured points give a geometric mean of 1.5428x, from 6,451.9 to 9,954.2 tokens/s/GPU. The 8,192-token batch-1 point is 1.9796x; the 1k and 2k batch-1 points keep the grouped scan and still gain from the recompute policy.
 base_commit: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
 run:
   command: python competition/bench/compare_nemotron.py --seq 8192 --root /tmp/nemotron-repro
@@ -16,31 +16,52 @@ result:
   unit: tokens/s/GPU
   repeats: 3
   seed: 42
-  baseline: 6559.3
-  value: 9217.9
-  conditions: 'reference row nemotron-3.5-lightning-sft-lora-ep8 (scripts/benchmarks/reference/rows.yaml), 25 steps, one discarded warm-up launch per side per point, 3 interleaved repeats per side, base e4048dd7cbbfbc71dacf58281fa0f9063675af9f, head 0dd8a481. The head replaces the Mamba mixer eager selective scan with the vendored mamba-ssm 2.3.2 Triton SSD kernel behind halo/kernels/nemotron_scan.py. The fused path is the default; HALO_NEMOTRON_FUSED_SCAN=0 restores the reference path. All eleven points measured, gain 1.4053 (+40.53%): 1k, 2k, 4k and 8k at batch 1 and the largest batch that fits, plus 16k at batch 1 and the largest batch that fits, and 32k at batch 1. The 1k, 2k, 4k, 8k batch-1, 16k and 32k points ran on the enrizky-brillian workspace; the 8k batch-6 point ran on the muhammadenrizky-brillian workspace. Checks passed on every repeat: finite_loss, batch_digests, order, data, step1_loss, loss_band, loss_mean. Peak allocated GiB, base/head: seq 1k, batch 1 13.41/13.35; seq 1k, largest batch that fits (32) 54.75/52.56; seq 2k, batch 1 14.74/14.63; seq 2k, largest batch that fits (20) 65.45/62.76; seq 4k, batch 1 17.41/17.22; seq 4k, largest batch that fits (11) 70.81/67.95; seq 8k, batch 1 22.64/22.27; seq 8k, largest batch that fits (6) 76.15/73.14; seq 16k, batch 1 33.43/32.55; seq 16k, batch 3 76.20/73.25; seq 32k, batch 1 54.80/53.11.'
+  baseline: 6451.9
+  value: 9954.2
+  conditions: reference row nemotron-3.5-lightning-sft-lora-ep8 (scripts/benchmarks/reference/rows.yaml), 25 steps, one discarded warm-up launch per side per point, 3 interleaved repeats per side, base e4048dd7cbbfbc71dacf58281fa0f9063675af9f. The four shape-policy points (1k, 2k, 4k and 8k batch 1) are same-job A/Bs on code commit 4c245ee1; the other seven points are from the 2ec4a1e1 fused-scan sweep, where the shape policy is inactive. The head fuses the Mamba scan for single-document rows and skips reentrant recompute up to 8,192 tokens per block call. The remaining seven points keep the memory-bounded checkpointed path. All eleven points are measured; the geometric mean is computed from the composite record. Every launch passed the seven kit checks.
   points:
-  - {label: "seq 1k, batch 1", baseline: 2536.3, value: 2525.5}
-  - {label: "seq 1k, largest batch that fits (32)", baseline: 7894.8, value: 12244.3}
-  - {label: "seq 2k, batch 1", baseline: 5150.3, value: 5083.7}
-  - {label: "seq 2k, largest batch that fits (20)", baseline: 7939.9, value: 12267.7}
-  - {label: "seq 4k, batch 1", baseline: 6799.3, value: 9605.2}
-  - {label: "seq 4k, largest batch that fits (11)", baseline: 7856.5, value: 12154.1}
-  - {label: "seq 8k, batch 1", baseline: 7573.3, value: 11050.9}
-  - {label: "seq 8k, largest batch that fits (6)", baseline: 7720.2, value: 12034.0}
-  - {label: "seq 16k, batch 1", baseline: 7328.5, value: 11251.9}
-  - {label: "seq 16k, batch 3", baseline: 7367.5, value: 11409.3}
-  - {label: "seq 32k, batch 1", baseline: 7002.7, value: 10622.0}
+  - label: seq 1k, batch 1
+    baseline: 2593.5296732391994
+    value: 3350.1014016559016
+  - label: seq 1k, largest batch that fits (32)
+    baseline: 7894.8
+    value: 12244.3
+  - label: seq 2k, batch 1
+    baseline: 4408.488742336296
+    value: 5667.752641190033
+  - label: seq 2k, largest batch that fits (20)
+    baseline: 7939.9
+    value: 12267.7
+  - label: seq 4k, batch 1
+    baseline: 6727.106556438054
+    value: 11576.731928024508
+  - label: seq 4k, largest batch that fits (11)
+    baseline: 7856.5
+    value: 12154.1
+  - label: seq 8k, batch 1
+    baseline: 7293.301832918564
+    value: 14438.128003139176
+  - label: seq 8k, largest batch that fits (6)
+    baseline: 7720.2
+    value: 12034.0
+  - label: seq 16k, batch 1
+    baseline: 7328.5
+    value: 11251.9
+  - label: seq 16k, batch 3
+    baseline: 7367.5
+    value: 11409.3
+  - label: seq 32k, batch 1
+    baseline: 7002.7
+    value: 10622.0
 optimization:
   category: sft-step-time
   dataset: HuggingFaceH4/ultrachat_200k
   subset: train_sft
   dataset_reason: The official reference row's dataset and config; the same row the judges measure.
-  post: "https://x.com/BillyEnriz55084/status/2130224026182447214"
+  post: https://x.com/BillyEnriz55084/status/2130224026182447214
 partner:
-  used: >-
-  Modal: the full eleven-point sweep and the 8,192-token probe on the Halo 1.3.0 Hopper image. The enrizky-brillian workspace ran the 1k, 2k and 4k points, the 8k batch-1 A/B, and the 16k and 32k points from a warm cache; the muhammadenrizky-brillian workspace ran the 8k batch-6 point. The sweep is the official reference row nemotron-3.5-lightning-sft-lora-ep8; every launch is 25 steps and three repeats per side. The model and UltraChat data were downloaded once per workspace.
-  url: https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head
+  used: 'Modal: the full eleven-point sweep and the shape-policy A/Bs on the Halo 1.3.0 Hopper image. The original fused-scan sweep ran on the enrizky-brillian and muhammadenrizky-brillian workspaces; the 1k/2k/4k/8k batch-1 A/Bs on code commit 4c245ee1 ran on the billy-enrizky workspace. Every launch is 25 steps and three repeats per side. The model and UltraChat data were downloaded once per workspace.'
+  url: https://huggingface.co/spaces/billyenrizky/halo-opt-nemotron
   video: ''
 final_review: true
 trajectories:
@@ -48,7 +69,7 @@ trajectories:
 builds_on:
 - nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 at revision a9904d24bcc1d289a1950fa9d2b978c47cf903b9
 - Halo 1.3.0 competition branch e4048dd7cbbfbc71dacf58281fa0f9063675af9f
-writeup: https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head
+writeup: https://huggingface.co/spaces/billyenrizky/halo-opt-nemotron
 artifacts:
 - halo/models/families/nemotron_h.py
 - scripts/benchmarks/reference/configs/nemotron-3.5-lightning-sft-lora-ep8.yaml
@@ -71,32 +92,31 @@ artifacts:
 - competition/modal/halo_nemotron_sweep.py
 - halo/kernels/nemotron_scan.py
 - halo/kernels/mamba_ssm/
+- competition/results/nemotron-shape-policy-sweep.json
+- competition/results/nemotron-gc-ab-1k8k.json
+- competition/results/nemotron-gc-ab-2k4k.json
+- competition/results/nemotron-gc-probe.json
+- competition/results/nemotron-scan-chunk-probe.json
+- competition/results/nemotron-layer-profile.json
+- competition/bench/combine_nemotron_shape_policy.py
+- competition/bench/render_nemotron_results.py
+- competition/modal/nemotron_gc_probe.py
+- competition/modal/nemotron_scan_chunk_probe.py
+- competition/modal/nemotron_layer_profile.py
+- competition/modal/halo_nemotron_gc_ab.py
+- competition/formal/REPORT.md
+- competition/formal/README.md
+- competition/formal/lean/LeanMathlib/MambaScan.lean
+- competition/formal/lean/LeanMathlib.lean
+- competition/formal/lean/CheckAxioms.lean
+- competition/formal/tla/MambaScanDocuments.tla
+- competition/formal/tla/MambaScanDocumentsMC.tla
+- competition/formal/tla/MambaScanDocumentsMC.cfg
 agents:
 - name: Codex
   model: rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
-notes: >-
-  The fused path is halo/kernels/nemotron_scan.py over the vendored mamba-ssm 2.3.2.post1 Triton SSD kernels in halo/kernels/mamba_ssm/, Apache 2.0, with imports rewritten for Halo. halo/models/families/nemotron_h.py routes a single-document mixer (layout is None) through the fused scan and keeps the reference path for multi-document seq_idx batches. HALO_NEMOTRON_FUSED_SCAN=0 restores the reference path. The profile measured the scan at 516.39 ms of 3,064.29 ms of step kernel time, 16.85 percent, and 76 percent of that scan was elementwise kernels. The one-block probe measured eager 25.333 ms against fused 4.619 ms (5.4848x), with output relative L2 3.0e-3 and gradient relative L2 2.5e-4 to 6.7e-3. The 8k full-step A/B measured 7,573.3 to 11,050.9 tokens/s/GPU (1.4592x). The eleven-point sweep is competition/results/nemotron-fused-scan-sweep.json; the 8k A/B is nemotron-fused-scan-8k-ab.json; the 8k batch-6 point is nemotron-fused-scan-8k6.json; the 16k and 32k points are nemotron-fused-scan-long.json; the profile and probe are nemotron-fused-scan-profile.json and nemotron-fused-scan-scanprobe.json. torch.compile was rejected on the same step: max-autotune 1.0557x and reduce-overhead 1.047x. The model is nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 at revision a9904d24bcc1d289a1950fa9d2b978c47cf903b9; the base is e4048dd7cbbfbc71dacf58281fa0f9063675af9f.
-  The fused path is `halo/kernels/nemotron_scan.py` over the vendored mamba-ssm 2.3.2.post1 Triton SSD kernels in
-  `halo/kernels/mamba_ssm/`, Apache 2.0, with imports rewritten for Halo. `halo/models/families/nemotron_h.py` routes a
-  single-document mixer (layout is None) through the fused scan and keeps the reference path for multi-document `seq_idx`
-  batches. `HALO_NEMOTRON_FUSED_SCAN=0` restores the reference path. The profile measured the scan at 516.39 ms of 3,064.29
-  ms of step kernel time, 16.85 percent, and 76 percent of that scan was elementwise kernels. The one-block probe measured
-  eager 25.333 ms against fused 4.619 ms (5.4848x), with output relative L2 3.0e-3 and gradient relative L2 2.5e-4 to 6.7e-3.
-  The 8k full-step A/B measured 7,573.3 to 11,050.9 tokens/s/GPU (1.4592x) with peak 22.64 to 22.27 GiB allocated. The
-  seven-point sweep is `competition/results/nemotron-fused-scan-sweep.json`; the 8k A/B is
-  `competition/results/nemotron-fused-scan-8k-ab.json`; the profile and one-block probe are
-  `competition/results/nemotron-fused-scan-profile.json` and `competition/results/nemotron-fused-scan-scanprobe.json`.
-  `torch.compile` was rejected on the same step: max-autotune 1.0557x and reduce-overhead 1.047x, both below the fused scan.
-  The model is `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16` at revision `a9904d24bcc1d289a1950fa9d2b978c47cf903b9`;
-  the base is `e4048dd7cbbfbc71dacf58281fa0f9063675af9f`. The sweep was stopped after the 4k points to protect the Modal
-  credit balance; the 8k batch-1 A/B had already been measured in its own three-repeat job.
-limitations: >-
-  One GPU type, one seed, three repeats per side. All eleven of the row's points are measured: 1k, 2k, 4k and 8k at batch 1 and the largest batch that fits, 16k at batch 1 and the largest batch that fits, and 32k at batch 1. The fused path handles single-document rows only; multi-document batches stay on the reference path and are outside this result. A point within noise counts as 1.0. The two batch-1 points at 1k and 2k are slightly slower (0.9957x and 0.9871x) and are reported as measured.
-  One GPU type, one seed, three repeats per side. The measured sweep covers seven of the row's eleven points:
-  1k, 2k and 4k at batch 1 and the largest batch that fits, plus 8k at batch 1. The 8k largest-batch, 16k and 32k points
-  are not measured because the reference kit requires at least three repeats and the remaining four points would need about
-  $320 of H200 time, above the remaining Modal credit. The fused path handles single-document rows only; multi-document
-  batches stay on the reference path and are outside this result. A point within noise counts as 1.0. The two batch-1 points
-  at 1k and 2k are slightly slower (0.9957x and 0.9871x) and are reported as measured.
+notes: 'The fused path is `halo/kernels/nemotron_scan.py` over the vendored mamba-ssm 2.3.2.post1 Triton SSD kernels in `halo/kernels/mamba_ssm/`, Apache 2.0, with imports rewritten for Halo. `halo/models/families/nemotron_h.py` routes a single-document mixer of 4,096 tokens or more through the fused scan and keeps the reference path for short and multi-document rows. The same family sets a block-level recompute bound: reentrant checkpointing is skipped for a block call of 8,192 tokens or fewer, and kept for the largest-batch and long points. `HALO_NEMOTRON_FUSED_SCAN=0` and `HALO_NEMOTRON_GC_MAX_TOKENS=0` restore the reference paths. The profile measured the scan at 516.39 ms of 3,064.29 ms before fusion, 16.85 percent, and 76 percent of that scan was elementwise. The one-block probe measured eager 25.333 ms against fused 4.619 ms (5.4848x), with output relative L2 3.0e-3 and gradient relative L2 2.5e-4 to 6.7e-3. The four shape-policy points are same-job A/Bs on 4c245ee1; the other seven
+  points are from the 2ec4a1e1 sweep. Chunk 128 remains the fused-scan default after a 64/128/256 probe. torch.compile was rejected at 1.0557x max-autotune and 1.047x reduce-overhead. Lean and TLA+ artifacts are under competition/formal/.'
+limitations: One GPU type, one seed, three repeats per side. The 8k batch-1 head peak is 76.56 GiB allocated against 22.76 GiB for the base; it fits an H200 but is a memory-for-time trade. The fused path handles single-document rows only; multi-document batches stay on the reference path. A point within the kit's noise margin counts as 1.0. The four changed points are same-job A/Bs; the other seven points are reused from the earlier fused-scan sweep because the policy is inactive there.
 extra:
   model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16

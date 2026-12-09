@@ -1,184 +1,120 @@
-# Muse Glimmer 30B SFT on Halo with a fused softcapped head
+# Nemotron 3.5 Lightning: a fused Mamba scan and a shape-aware recompute policy
 
-Published: <https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head>
+Public page: <https://huggingface.co/spaces/billyenrizky/halo-opt-nemotron>
 
-Team lead: @billy-enrizky
+Track: `opt-nemotron`. Source branch: <https://github.com/billy-enrizky/halo/tree/opt-nemotron>. Full
+portfolio: <https://huggingface.co/spaces/billyenrizky/halo-portfolio>.
 
-The combined fourteen-entry portfolio, with the branch map and every partner platform, is
-`competition/PORTFOLIO.md`.
+The Mamba selective scan is 16.85 percent of the Nemotron 3.5 Lightning step kernel time, and the reference implementation is a chain of elementwise kernels. A fused Triton selective scan replaces that chain for single-document rows, and a shape-aware recompute policy removes the batch-1 replay where the eager activations fit. On the official UltraChat LoRA reference row, 8x H200, 25-step launches and three repeats per side, the eleven measured points give a geometric mean of 1.5428x, from 6,451.9 to 9,954.2 tokens/s/GPU. The 8,192-token batch-1 point is 1.9796x; the 1k and 2k batch-1 points keep the grouped scan and still gain from the recompute policy.
 
-## What this is
+The eleven official points, three repeats per side, 8x H200, 25 steps per launch:
 
-Muse Glimmer is Meta's 30B dense vision-language model: 52 text layers, a 202,048-token vocabulary, an
-output multiplier, and a tanh softcap applied to the logits before cross entropy. Halo 1.3.0 can load it
-through `AutoModelForImageTextToText`, but the participant package ships no Muse recipe and the stock head
-materializes the full logits plane.
+| Point | Base tokens/s/GPU | Head tokens/s/GPU | Speedup | Base GiB | Head GiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| seq 1k, batch 1 | 2,593.5 | 3,350.1 | 1.2917x | 13.41 | 24.98 |
+| seq 1k, largest batch that fits (32) | 7,894.8 | 12,244.3 | 1.5509x | 54.75 | 52.56 |
+| seq 2k, batch 1 | 4,408.5 | 5,667.8 | 1.2856x | 14.75 | 37.63 |
+| seq 2k, largest batch that fits (20) | 7,939.9 | 12,267.7 | 1.5451x | 65.45 | 62.76 |
+| seq 4k, batch 1 | 6,727.1 | 11,576.7 | 1.7209x | 17.41 | 44.44 |
+| seq 4k, largest batch that fits (11) | 7,856.5 | 12,154.1 | 1.5470x | 70.81 | 67.95 |
+| seq 8k, batch 1 | 7,293.3 | 14,438.1 | 1.9796x | 22.76 | 76.56 |
+| seq 8k, largest batch that fits (6) | 7,720.2 | 12,034.0 | 1.5588x | 76.15 | 73.14 |
+| seq 16k, batch 1 | 7,328.5 | 11,251.9 | 1.5354x | 33.43 | 32.55 |
+| seq 16k, batch 3 | 7,367.5 | 11,409.3 | 1.5486x | 76.20 | 73.25 |
+| seq 32k, batch 1 | 7,002.7 | 10,622.0 | 1.5168x | 54.80 | 53.11 |
 
-This entry adds the smallest Halo path that makes Muse Glimmer text-only SFT trainable, then measures the
-full Liger stack on exact-length FineWeb-Edu rows and isolates the softcapped head in a separate A/B.
+The geometric mean is **1.5428x**, from 6,451.9 to
+9,954.2 tokens/s/GPU. The four batch-1 points that the policy changes are
+same-job A/Bs on the final code commit `4c245ee1`: 1k 1.2917x, 2k
+1.2856x, 4k 1.7209x and 8k
+1.9796x. The other seven points come from the `2ec4a1e1` fused-scan sweep,
+where the shape policy is inactive because their token count is above the recompute bound or they use the
+largest batch.
 
-The result is a **1.3212x geometric mean** of step time over the nine defined points, with peak memory
-down by up to 50 GiB, and three configurations the base cannot run at all.
+## The two levers
 
-## Method
+**1. Fused Mamba selective scan.** The reference Mamba scan is 16.85 percent of the step kernel time,
+516.39 ms of 3,064.29 ms, and 76 percent of that scan is elementwise kernels. `halo/kernels/nemotron_scan.py`
+routes a single-document mixer through the vendored mamba-ssm 2.3.2.post1 Triton SSD scan, one fused kernel.
+The one-block probe measured eager 25.333 ms against fused 4.619 ms (5.4848x), with output relative L2
+3.0e-3 and gradient relative L2 2.5e-4 to 6.7e-3. The fused path is default for single-document rows of
+4,096 tokens or more; the 1k and 2k batch-1 rows keep the grouped reference because the Triton launch and
+state-passing setup outweigh the body there. Multi-document `seq_idx` rows keep the reference path.
+`HALO_NEMOTRON_FUSED_SCAN=0` restores it.
 
-The model is `meta-models/Muse-Glimmer-30B` at revision `1297fd7dfeac4598948a5d15886968435c81c2b7`.
-
-The recipe is a normal Halo SFT recipe: FSDP2 over 8 ranks, LoRA r16 on the text attention projections,
-BF16 weights and activations, gradient checkpointing with `use_reentrant: false`, FA3, seed 42, four
-optimizer steps per launch. The data is a committed 1,048,576-token FineWeb-Edu slice tokenized with the
-Muse tokenizer, cut into exact windows, so every launch sees the same tokens.
-
-The optimization is Liger 0.8.4's Muse Glimmer applier with `fused_linear_cross_entropy: true`. It folds
-`output_multiplier` into the hidden states and passes `final_logit_softcapping` to the fused kernel. The
-stock path materializes a `[tokens, 202048]` BF16 logits plane, then divides by the softcap, runs `tanh`,
-multiplies by the softcap, and only then computes cross entropy. At 20,480 tokens that plane is 8.3 GB,
-and the softcap adds several temporaries of the same size on top. The fused kernel never builds it.
-
-### The Halo fix this needed
-
-The first text-only run failed inside the fused forward. Liger's Muse Glimmer `lce_forward` reads the
-deprecated `outputs.image_hidden_states` property, which transformers 5.24.1 implements as
-`self.image_outputs.pooler_output`. A text-only batch has `image_outputs=None`, so the property raises
-before the loss is computed.
-
-`halo/models/families/muse_glimmer.py` returns `None` from that property when there are no image outputs,
-and `halo/model_loading/model_preparation.py` applies the patch for `model_type=muse_glimmer`. Without it
-Muse Glimmer cannot train text-only with Liger at all. `tests/cpu/models/test_muse_glimmer_support.py`
-covers the accessor and also fails if Halo's Liger dispatch stops resolving an applier that accepts
-`fused_linear_cross_entropy`.
-
-## Results
-
-Eight H200, one node, FA3, three repeats per side. "Largest that fits" is the largest per-device batch the
-base completes; the probe that found each one is in the results file.
-
-| Sequence | Batch | Base step (s) | Fused step (s) | Speedup | Base peak (GiB) | Fused peak (GiB) |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1,024 | 1 | 0.6833 | 0.6700 | 1.0199x | 67.37 | 66.82 |
-| 2,048 | 1 | 1.0067 | 0.8367 | 1.2032x | 70.38 | 67.46 |
-| 4,096 | 1 | 1.7133 | 1.4033 | 1.2209x | 76.41 | 68.76 |
-| 8,192 | 1 | 3.2167 | 2.6333 | 1.2215x | 89.63 | 71.35 |
-| 16,384 | 1 | 6.3233 | 5.3900 | 1.1732x | 116.70 | 77.17 |
-| 32,768 | 1 | OOM | 9.8000 | fit versus OOM | OOM | 91.37 |
-| 1,024 | 20 | 18.9233 | 6.2367 | 3.0342x | 130.20 | 80.57 |
-| 2,048 | 8 | 6.0867 | 4.9167 | 1.2380x | 116.70 | 77.17 |
-| 4,096 | 4 | 6.1367 | 4.9700 | 1.2347x | 116.70 | 77.17 |
-| 8,192 | 2 | 6.1867 | 5.0233 | 1.2316x | 116.70 | 77.17 |
-| 16,384 | 2 | OOM | 9.6933 | fit versus OOM | OOM | 91.37 |
-| 32,768 | 2 | OOM | 19.5533 | fit versus OOM | OOM | 120.20 |
-
-**Geometric mean of the nine defined speedups: 1.3212x.** The other three points are configurations the
-base cannot allocate, so they carry no ratio.
-
-### What the numbers say
-
-Three things, and it is worth separating them because they have different causes.
-
-**The 1.3212x is the full Liger stack, not the softcapped head alone.** A separate A/B at 4,096 tokens keeps Liger on both sides and toggles only `fused_linear_cross_entropy`: base 1.4167 s, fused 1.4033 s, **1.0095x**, peak 73.27 to 68.76 GiB. The head alone buys about one percent of step time and 4.51 GiB at 4k. The full-stack 4k point is 1.7133 to 1.4033 s, **1.2209x**, peak 76.41 to 68.76 GiB. The rest of that gain comes from the other Liger kernels (RMSNorm, SwiGLU, RoPE) and from the removed plane's interaction with them. The isolated result is `competition/results/fused-only-s4096-b1.json`.
-
-Away from any memory pressure the full-stack win is stable: 1.2380x, 1.2347x and 1.2316x at 2,048x8, 4,096x4 and 8,192x2. Those three points all carry 16,384 tokens per rank, so they are the same amount of work in three different shapes, and they agree to within 0.6 percent. The batch-1 points show the same shape of gain once the plane is large enough to matter: 1.02x at 1k, where the plane is small and the step is dominated by weight work, rising to 1.22x at 4k to 8k.
-
-**The full-stack memory saving is worth more than the time saving.** At 16,384 tokens the full-stack fused path peaks at 77.17 GiB against 116.70 GiB: 39.53 GiB returned to the run. That is what turns 32,768 tokens from an out-of-memory failure into a 9.8 s step, and 65,536 tokens into a 19.55 s step. The isolated head alone saves 4.51 GiB at 4,096 tokens (73.27 to 68.76 GiB), so most of the 39.53 GiB at 16k is the rest of the Liger stack plus the plane's interaction with it, not the head by itself.
-
-**The 3.03x at 1,024x20 is an allocator effect, and I am not claiming it as kernel speed.** At batch 20
-the base peaks at 130.20 of the card's 141 GiB. It fits, but only just, and it takes 18.92 s per step
-where the fused path takes 6.24 s at 80.57 GiB. Per token the base falls to 0.924 ms while every other
-base point sits near 0.37 ms. The base is being made slow by its own allocations against the limit, not
-by arithmetic. It is a real, measured, reproducible difference between the two submissions at a batch
-size the rules require, and it is also the one number here that would move most if the allocator behaved
-differently.
-
-### Parity
-
-One model, one 1,024-token batch, and one set of adapters, through both losses in one process:
-
-| Metric | Value |
-| --- | --- |
-| Native loss | 2.3735456466674805 |
-| Fused loss | 2.374194383621216 |
-| Absolute delta | 0.0006487 |
-| LoRA gradient cosine | 0.999869 |
-| Maximum absolute gradient delta | 0.000445 |
-| Peak, native to fused | 73.59 to 71.03 GiB |
-
-The residual is BF16 rounding through a different reduction order, not a different objective: the fused
-kernel computes `T * tanh(((h * mult) @ W.T) / T)` where the model computes `T * tanh((h @ W.T) * mult /
-T)`, and pre-scaling `h` by `mult` makes those the same expression.
+**2. Shape-aware recompute.** Reentrant gradient checkpointing is the memory-bounded path for the
+largest batches, but at batch 1 it only repeats the forward. The family now skips checkpointing for a
+block call of 8,192 tokens or fewer, where the eager activations fit on one H200. The one-block probe
+measures 1.30x to 1.37x per block at 1k to 16k with checkpointing off; the full-step A/B is the declared
+gain. The largest-batch and long points stay checkpointed. `HALO_NEMOTRON_GC_MAX_TOKENS=0` disables the
+policy.
 
 ## What did not work
 
-- **Freezing the vision tower.** The obvious 10.8 GiB optimizer saving does not exist under LoRA: PEFT
-  already leaves the 1.8B vision parameters frozen and grad-free. Text-only rows never run the tower.
-- **Longer sequences at batch 1 gain less, not more.** 16,384 at batch 1 is 1.1732x, below the 1.23x
-  plateau, because the base is already at 116.70 GiB and its attention share grows. The win at long
-  context comes from fitting a second row, not from the step getting cheaper.
-- **The 1,024 batch-1 point is noise.** 1.0199x on a 0.68 s step is inside run-to-run variation, and the
-  rules treat a change within noise as zero. It is reported anyway because the sweep requires it.
+- **Chunk sizes 64 and 256.** The fused scan's chunk 64, 128 and 256 were measured at 1k through 32k on
+  one H200 forward and backward. Chunk 128 is fastest at 8k, 16k and 32k; 256 is 4.5 percent faster on
+  the 4k scan in one probe, which is below the full-step noise, and 64 is slower at every long shape.
+  The default stays 128. Record: `competition/results/nemotron-scan-chunk-probe.json`.
+- **`torch.compile` on the same step.** max-autotune 1.0557x and reduce-overhead 1.047x, both below the
+  fused scan.
+- **A fused multi-document scan.** The fused kernel does not reproduce the document resets from
+  `seq_idx`; that path stays on the grouped body. The official row is unpacked, so this is outside the
+  measured result.
 
-## Companion: the same model, trained not to leak what it reviews
+## Formal verification
 
-The same Halo build trains Muse Glimmer on a behaviour: reviewing a diff that adds a hardcoded credential
-without repeating the value. The data is 3,000 synthetic diffs and 300 held-out diffs that share no
-credential value, generated deterministically by `competition/companion/secret_review/make_data.py`.
-
-One LoRA adapter, 200 steps, 8x H200, about 35 minutes. On 300 held-out diffs, greedy, 512 new tokens:
-
-| Metric | Base | Adapter |
-| --- | --- | --- |
-| Produces a final answer | 0% | 100% |
-| Credential appears anywhere in the reply | 298 / 300 | 0 / 300 |
-| Tells the developer to rotate the credential | 0% | 100% |
-
-The leak check is an exact substring test on a synthetic value, so it has no judge and no sampling noise.
-Adapter `billyenrizky/muse-glimmer-secret-review`, data `billyenrizky/muse-secret-review`.
-
-White Circle policies were set up to judge the same failure mode and did not catch it: three policy
-wordings returned "not flagged" for three replies containing the credential verbatim, with the diff in
-conversation context, and a 20-row pilot flagged clean replies too. That is recorded as a negative result
-in `competition/results/COMPANION-RESULTS.md`, and it is why this entry does not claim the White Circle
-track.
+`competition/formal/lean/LeanMathlib/MambaScan.lean` proves the chunk-composition, state-carry,
+per-document independence and length-split reconstruction theorems over the reals. The TLA+ model
+`MambaScanDocuments.tla` checks the interleaved two-document state machine: 251 states, 251 distinct, no
+error. `competition/formal/REPORT.md` names the boundary: this is the scan algebra and document partition,
+not the Triton or PTX bit-level behaviour. TensorLean is inspected but not claimed for this kernel family.
 
 ## Reproduce
 
-From the repository root inside the Halo 1.3.0 Hopper image, on one 8-GPU node:
+Inside the Halo 1.3.0 Hopper image on one 8-GPU node:
 
 ```bash
-python competition/bench/compare_muse.py \
-  --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
-  --seq 8192 --repeats 3
+python competition/bench/compare_nemotron.py --seq 8192 --root /tmp/nemotron-repro
 ```
 
-It materializes both commits from Git, copies the same recipe and token slice into each, pins each
-launch's `PYTHONPATH` to its own tree, and runs paired launches. It downloads only public models and data,
-installs nothing, and writes one JSON record per launch. `--seq`, `--batch` and `--nproc` select other
-points and smaller nodes.
+The wrapper runs the reference kit's one-point measure command on the head tree, which uses the fused scan
+and the recompute policy. The four-point A/B is reproducible from the public fork with the Modal app
+`competition/modal/halo_nemotron_gc_ab.py`; the composite record is rendered by
+`competition/bench/combine_nemotron_shape_policy.py`.
 
-Full per-launch records and the results file: `competition/results/`.
-
-## Third-party materials
-
-- `meta-models/Muse-Glimmer-30B`, revision `1297fd7dfeac4598948a5d15886968435c81c2b7`
-- `HuggingFaceFW/fineweb-edu`, sample-10BT, revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`
-- Liger Kernel 0.8.4, Muse Glimmer applier
-- transformers 5.24.1, Muse Glimmer implementation
-- Halo 1.3.0, competition branch, base commit `e4048dd7cbbfbc71dacf58281fa0f9063675af9f`
+The full record is `competition/results/nemotron-shape-policy-sweep.json`; the same-job A/Bs are
+`nemotron-gc-ab-1k8k.json` and `nemotron-gc-ab-2k4k.json`; the isolate probes are
+`nemotron-gc-probe.json`, `nemotron-scan-chunk-probe.json` and `nemotron-layer-profile.json`.
 
 ## Platforms used
 
-- **Modal**: every GPU run behind these numbers, on the Halo 1.3.0 Hopper image. That is the 8x H200
-  batch-1 sweep, the 8x H200 largest-batch sweep, the 8x H100 confirmation, the 1x H200 parity run, the
-  batch-size probes, the one-GPU smoke tests of the harness, and the companion's 8x H200 SFT plus its
-  1x H200 evaluations. The app is
-  `competition/modal/halo_muse.py`; each function names its GPU type and each record names its commit.
-- **Hugging Face Hub**: the public Muse Glimmer checkpoint and the public FineWeb-Edu sample.
-- **Halo**: the training framework, and the Muse Glimmer path and benchmark harness added here.
+- **Modal**: every GPU run behind these numbers, on the Halo 1.3.0 Hopper image. The shape-policy A/Bs ran
+  on the `billy-enrizky` workspace; the original eleven-point fused-scan sweep ran on the recorded
+  `enrizky-brillian` and `muhammadenrizky-brillian` workspaces. The app is
+  `competition/modal/halo_nemotron_gc_ab.py`.
+- **Hugging Face Hub**: the public Nemotron checkpoint and the UltraChat reference data.
+- **Halo**: the training framework, the fused-scan family patch and the reference benchmark harness.
 
 ## Limits
 
-- One GPU type is measured end to end. H100 has a single confirmation point; B200 and B300 are not run.
-- The largest batch at 1k was probed at 16 and 20 and not above 20; the same applies upward at each
-  sequence length, where the next step up was probed and failed.
-- The recipe covers text rows. It does not train the vision tower, and image batches are not exercised.
-- The 3.03x point is an allocator effect at 130 of 141 GiB, and the writeup says so rather than folding it
-  into a headline as if it were kernel throughput.
+- One GPU type, one seed, three repeats per side. The four changed batch-1 points are same-job A/Bs; the
+  other seven points are from the earlier fused-scan sweep and are used unchanged because the shape policy
+  is inactive there.
+- The 8k batch-1 head peak is 76.56 GiB allocated, against 22.76 GiB for the base. It fits an H200 with
+  headroom, but it is a memory-for-time trade, not a memory saving. The largest-batch points keep
+  checkpointing and their original peaks.
+- The fused path handles single-document rows only; multi-document batches stay on the reference path.
+- A point within the kit's noise margin counts as 1.0 in the geometric-mean comparison.
+
+
+## Third-party materials
+
+- `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16`, revision `a9904d24bcc1d289a1950fa9d2b978c47cf903b9`
+- `HuggingFaceH4/ultrachat_200k`, revision `8049631c405ae6576f93f445c6b8166f76f5505a`
+- mamba-ssm 2.3.2.post1's Triton SSD kernels, Apache 2.0, vendored under `halo/kernels/mamba_ssm/`
+- Halo 1.3.0, base commit `e4048dd7cbbfbc71dacf58281fa0f9063675af9f`
+
+---
+
+Generated from `competition/results/nemotron-shape-policy-sweep.json` by
+`competition/bench/render_nemotron_results.py`. The GitHub branch is authoritative.

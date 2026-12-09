@@ -1,0 +1,561 @@
+{
+  "gpu": "H200:1",
+  "block": "NemotronHBlock layer 0 at release geometry",
+  "results": {
+    "8192": {
+      "table": "-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  \n                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  \n-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  \n                                               aten::mm         1.68%     848.179us         2.30%       1.163ms      64.588us      20.366ms        42.45%      20.366ms       1.131ms            18  \n       autograd::engine::evaluate_function: MmBackward0         0.09%      47.021us         1.52%     770.689us     128.448us       0.000us         0.00%      13.590ms       2.265ms             6  \n                                            MmBackward0         0.10%      49.809us         1.43%     723.668us     120.611us       0.000us         0.00%      13.590ms       2.265ms             6  \n                                              aten::mul         1.32%     666.007us         2.05%       1.037ms      13.296us       8.392ms        17.49%       8.392ms     107.594us            78  \n                                           aten::linear         0.04%      21.271us         1.45%     732.073us     122.012us       0.000us         0.00%       6.776ms       1.129ms             6  \n                                           aten::matmul         0.09%      44.767us         1.29%     654.436us     109.073us       0.000us         0.00%       6.776ms       1.129ms             6  \nautograd::engine::evaluate_function: MambaChunkScanC...         0.15%      78.259us        15.12%       7.649ms       2.550ms       0.000us         0.00%       6.033ms       2.011ms             3  \n                       MambaChunkScanCombinedFnBackward        10.86%       5.492ms        14.84%       7.510ms       2.503ms       5.539ms        11.55%       6.030ms       2.010ms             3  \n                                            aten::copy_         0.86%     433.172us         5.54%       2.802ms      37.361us       4.808ms        10.02%       4.906ms      65.409us            75  \n      autograd::engine::evaluate_function: MulBackward0         0.26%     129.281us         1.52%     770.728us      51.382us       0.000us         0.00%       4.874ms     324.944us            15  \n         nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT         0.00%       0.000us         0.00%       0.000us       0.000us       4.709ms         9.81%       4.709ms       1.570ms             3  \n         nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN         0.00%       0.000us         0.00%       0.000us       0.000us       4.691ms         9.78%       4.691ms       1.564ms             3  \n         nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT         0.00%       0.000us         0.00%       0.000us       0.000us       4.672ms         9.74%       4.672ms       1.557ms             3  \n                                           MulBackward0         0.09%      44.292us         0.75%     378.873us      25.258us       0.000us         0.00%       4.216ms     281.066us            15  \n                                               aten::to         0.16%      81.793us         6.28%       3.179ms      30.274us       0.000us         0.00%       4.088ms      38.932us           105  \n                                         aten::_to_copy         0.59%     299.927us         6.12%       3.097ms      51.617us       0.000us         0.00%       4.088ms      68.130us            60  \nvoid at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       3.916ms         8.16%       3.916ms     108.782us            36  \n      autograd::engine::evaluate_function: PowBackward0         0.18%      88.860us         1.52%     768.087us      85.343us       0.000us         0.00%       3.530ms     392.252us             9  \n                                           PowBackward0         0.10%      50.424us         1.20%     606.379us      67.375us       0.000us         0.00%       2.695ms     299.434us             9  \nvoid at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us       2.450ms         5.11%       2.450ms     136.098us            18  \n         nvjet_sm90_tst_320x128_64x3_1x2_h_bz_coopB_NNT         0.00%       0.000us         0.00%       0.000us       0.000us       2.125ms         4.43%       2.125ms     708.350us             3  \n         nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       2.080ms         4.34%       2.080ms     693.407us             3  \n         nvjet_sm90_tst_128x256_64x4_2x1_v_bz_coopA_NTN         0.00%       0.000us         0.00%       0.000us       0.000us       2.073ms         4.32%       2.073ms     690.846us             3  \nvoid at::native::unrolled_elementwise_kernel<at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us       2.027ms         4.23%       2.027ms      96.544us            21  \nautograd::engine::evaluate_function: ToCopyBackward0...         0.20%      99.795us         1.07%     541.290us      22.554us       0.000us         0.00%       1.862ms      77.573us            24  \n                                          nemotron.scan         0.00%       0.000us         0.00%       0.000us       0.000us       1.741ms         3.63%       1.741ms     580.351us             3  \n                                        ToCopyBackward0         0.06%      31.312us         0.82%     414.392us      17.266us       0.000us         0.00%       1.723ms      71.784us            24  \n                                          nemotron.scan         0.36%     183.277us         4.85%       2.452ms     817.183us       0.000us         0.00%       1.720ms     573.269us             3  \n                               MambaChunkScanCombinedFn         3.88%       1.962ms         4.48%       2.268ms     756.091us       1.720ms         3.58%       1.720ms     573.269us             3  \n                                              aten::pow         0.58%     294.836us         1.29%     653.540us      27.231us     775.711us         1.62%       1.580ms      65.819us            24  \n                  _chunk_scan_chunk_state_bwd_dx_kernel         0.00%       0.000us         0.00%       0.000us       0.000us       1.360ms         2.83%       1.360ms     453.269us             3  \nvoid at::native::vectorized_elementwise_kernel<8, at...         0.00%       0.000us         0.00%       0.000us       0.000us       1.300ms         2.71%       1.300ms      36.115us            36  \n                                              aten::sum         0.89%     451.950us         1.42%     716.619us      21.716us       1.012ms         2.11%       1.012ms      30.670us            33  \n                                             aten::add_         0.21%     105.306us         0.35%     177.676us      11.845us     989.950us         2.06%     989.950us      65.997us            15  \nvoid at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     983.742us         2.05%     983.742us     163.957us             6  \n                                              aten::div         5.35%       2.705ms         5.50%       2.781ms     308.949us     962.847us         2.01%     962.847us     106.983us             9  \nvoid at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     962.847us         2.01%     962.847us     106.983us             9  \n                                 _chunk_scan_fwd_kernel         0.00%       0.000us         0.00%       0.000us       0.000us     904.222us         1.88%     904.222us     301.407us             3  \n                                _chunk_state_fwd_kernel         0.00%       0.000us         0.00%       0.000us       0.000us     875.582us         1.83%     875.582us     145.930us             6  \nvoid at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     855.359us         1.78%     855.359us      71.280us            12  \n                         Memcpy DtoD (Device -> Device)         0.00%       0.000us         0.00%       0.000us       0.000us     803.936us         1.68%     803.936us      89.326us             9  \n                    _chunk_scan_bwd_ddAcs_stable_kernel         0.00%       0.000us         0.00%       0.000us       0.000us     791.231us         1.65%     791.231us     263.744us             3  \nvoid at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     768.544us         1.60%     768.544us      51.236us            15  \nvoid at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us     767.039us         1.60%     767.039us      85.227us             9  \n     autograd::engine::evaluate_function: MeanBackward1         0.05%      25.198us         0.32%     163.941us      27.324us       0.000us         0.00%     721.856us     120.309us             6  \n                                          MeanBackward1         0.04%      19.853us         0.27%     138.743us      23.124us       0.000us         0.00%     721.856us     120.309us             6  \n                              _state_passing_fwd_kernel         0.00%       0.000us         0.00%       0.000us       0.000us     700.896us         1.46%     700.896us     116.816us             6  \nautograd::engine::evaluate_function: SplitWithSizesB...         0.08%      42.797us         0.32%     162.231us      27.039us       0.000us         0.00%     700.254us     116.709us             6  \n                                SplitWithSizesBackward0         0.02%      10.933us         0.24%     119.434us      19.906us       0.000us         0.00%     700.254us     116.709us             6  \n                                              aten::cat         0.15%      74.179us         0.21%     108.501us      18.084us     700.254us         1.46%     700.254us     116.709us             6  \nvoid at::native::(anonymous namespace)::CatArrayBatc...         0.00%       0.000us         0.00%       0.000us       0.000us     700.254us         1.46%     700.254us     116.709us             6  \nautograd::engine::evaluate_function: CausalConv1dFnB...         0.06%      31.263us         1.45%     734.501us     244.834us       0.000us         0.00%     699.678us     233.226us             3  \n                                 CausalConv1dFnBackward         0.34%     173.213us         1.39%     703.238us     234.413us       0.000us         0.00%     699.678us     233.226us             3  \n                       DaoAILab::_causal_conv1d_bwd_cpp         0.53%     267.270us         0.57%     288.173us      96.058us     686.302us         1.43%     686.302us     228.767us             3  \nvoid causal_conv1d_channellast_bwd_kernel<Causal_con...         0.00%       0.000us         0.00%       0.000us       0.000us     686.302us         1.43%     686.302us     228.767us             3  \nvoid at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us     662.846us         1.38%     662.846us     220.949us             3  \n                              _state_passing_bwd_kernel         0.00%       0.000us         0.00%       0.000us       0.000us     579.680us         1.21%     579.680us     193.227us             3  \n     autograd::engine::evaluate_function: SiluBackward0         0.07%      35.785us         0.18%      93.272us      31.091us       0.000us         0.00%     554.301us     184.767us             3  \n                                          SiluBackward0         0.02%      10.359us         0.11%      57.487us      19.162us       0.000us         0.00%     554.301us     184.767us             3  \n                                    aten::silu_backward         0.06%      29.994us         0.09%      47.128us      15.709us     554.301us         1.16%     554.301us     184.767us             3  \n-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  \nSelf CPU time total: 50.592ms\nSelf CUDA time total: 47.976ms\n",
+      "top": [
+        {
+          "key": "aten::mm",
+          "device_time_total_us": 20365.974000000002,
+          "count": 18,
+          "self_device_time_total_us": 20365.974000000002
+        },
+        {
+          "key": "autograd::engine::evaluate_function: MmBackward0",
+          "device_time_total_us": 13589.826999999997,
+          "count": 6,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "MmBackward0",
+          "device_time_total_us": 13589.826999999997,
+          "count": 6,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "aten::mul",
+          "device_time_total_us": 8392.307999999986,
+          "count": 78,
+          "self_device_time_total_us": 8392.307999999986
+        },
+        {
+          "key": "aten::linear",
+          "device_time_total_us": 6776.147000000003,
+          "count": 6,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "aten::matmul",
+          "device_time_total_us": 6776.147000000003,
+          "count": 6,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "autograd::engine::evaluate_function: MambaChunkScanCombinedFnBackward",
+          "device_time_total_us": 6033.368000000008,
+          "count": 3,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "MambaChunkScanCombinedFnBackward",
+          "device_time_total_us": 6030.296000000008,
+          "count": 3,
+          "self_device_time_total_us": 5539.417999999991
+        },
+        {
+          "key": "aten::copy_",
+          "device_time_total_us": 4905.649999999981,
+          "count": 75,
+          "self_device_time_total_us": 4808.210999999982
+        },
+        {
+          "key": "autograd::engine::evaluate_function: MulBackward0",
+          "device_time_total_us": 4874.16700000001,
+          "count": 15,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+          "device_time_total_us": 4708.790999999996,
+          "count": 3,
+          "self_device_time_total_us": 4708.790999999996
+        },
+        {
+          "key": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+          "device_time_total_us": 4690.583000000002,
+          "count": 3,
+          "self_device_time_total_us": 4690.583000000002
+        },
+        {
+          "key": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NNT",
+          "device_time_total_us": 4672.022000000001,
+          "count": 3,
+          "self_device_time_total_us": 4672.022000000001
+        },
+        {
+          "key": "MulBackward0",
+          "device_time_total_us": 4215.9909999999945,
+          "count": 15,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "aten::to",
+          "device_time_total_us": 4087.8259999999777,
+          "count": 105,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "aten::_to_copy",
+          "device_time_total_us": 4087.8259999999777,
+          "count": 60,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+          "device_time_total_us": 3916.1540000000005,
+          "count": 36,
+          "self_device_time_total_us": 3916.1540000000005
+        },
+        {
+          "key": "autograd::engine::evaluate_function: PowBackward0",
+          "device_time_total_us": 3530.26700000001,
+          "count": 9,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "PowBackward0",
+          "device_time_total_us": 2694.908000000004,
+          "count": 9,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",
+          "device_time_total_us": 2449.7569999999832,
+          "count": 18,
+          "self_device_time_total_us": 2449.7569999999832
+        },
+        {
+          "key": "nvjet_sm90_tst_320x128_64x3_1x2_h_bz_coopB_NNT",
+          "device_time_total_us": 2125.0509999999995,
+          "count": 3,
+          "self_device_time_total_us": 2125.0509999999995
+        },
+        {
+          "key": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_TNT",
+          "device_time_total_us": 2080.2200000000003,
+          "count": 3,
+          "self_device_time_total_us": 2080.2200000000003
+        },
+        {
+          "key": "nvjet_sm90_tst_128x256_64x4_2x1_v_bz_coopA_NTN",
+          "device_time_total_us": 2072.5390000000025,
+          "count": 3,
+          "self_device_time_total_us": 2072.5390000000025
+        },
+        {
+          "key": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+          "device_time_total_us": 2027.4170000000013,
+          "count": 21,
+          "self_device_time_total_us": 2027.4170000000013
+        },
+        {
+          "key": "autograd::engine::evaluate_function: ToCopyBackward0",
+          "device_time_total_us": 1861.7559999999721,
+          "count": 24,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "nemotron.scan",
+          "device_time_total_us": 1741.0519999999997,
+          "count": 3,
+          "self_device_time_total_us": 1741.0519999999997
+        },
+        {
+          "key": "ToCopyBackward0",
+          "device_time_total_us": 1722.8129999999692,
+          "count": 24,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "nemotron.scan",
+          "device_time_total_us": 1719.8059999999923,
+          "count": 3,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "MambaChunkScanCombinedFn",
+          "device_time_total_us": 1719.8059999999923,
+          "count": 3,
+          "self_device_time_total_us": 1719.8059999999923
+        },
+        {
+          "key": "aten::pow",
+          "device_time_total_us": 1579.6470000000095,
+          "count": 24,
+          "self_device_time_total_us": 775.7110000000116
+        }
+      ]
+    },
+    "16384": {
+      "table": "-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  \n                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  \n-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  \n                                               aten::mm         0.80%     765.122us         1.16%       1.104ms      61.353us      40.998ms        42.84%      40.998ms       2.278ms            18  \n       autograd::engine::evaluate_function: MmBackward0         0.06%      60.315us         0.88%     840.261us     140.044us       0.000us         0.00%      27.368ms       4.561ms             6  \n                                            MmBackward0         0.08%      74.725us         0.82%     779.946us     129.991us       0.000us         0.00%      27.368ms       4.561ms             6  \n                                              aten::mul         0.63%     601.337us         1.00%     954.822us      12.241us      16.718ms        17.47%      16.718ms     214.337us            78  \n                                           aten::linear         0.02%      19.204us         0.64%     606.036us     101.006us       0.000us         0.00%      13.630ms       2.272ms             6  \n                                           aten::matmul         0.04%      35.372us         0.57%     540.430us      90.072us       0.000us         0.00%      13.630ms       2.272ms             6  \nautograd::engine::evaluate_function: MambaChunkScanC...         0.08%      73.417us         7.42%       7.078ms       2.359ms       0.000us         0.00%      11.973ms       3.991ms             3  \n                       MambaChunkScanCombinedFnBackward         5.31%       5.067ms         7.28%       6.946ms       2.315ms      11.113ms        11.61%      11.970ms       3.990ms             3  \n                                            aten::copy_         0.43%     414.437us         2.62%       2.501ms      33.343us       9.519ms         9.95%       9.711ms     129.477us            75  \n         nvjet_sm90_tst_320x128_64x3_1x2_h_bz_coopB_NNT         0.00%       0.000us         0.00%       0.000us       0.000us       9.570ms        10.00%       9.570ms       3.190ms             3  \n      autograd::engine::evaluate_function: MulBackward0         0.14%     130.794us         0.78%     741.724us      49.448us       0.000us         0.00%       9.551ms     636.724us            15  \n         nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT         0.00%       0.000us         0.00%       0.000us       0.000us       9.368ms         9.79%       9.368ms       3.123ms             3  \n         nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN         0.00%       0.000us         0.00%       0.000us       0.000us       9.363ms         9.78%       9.363ms       3.121ms             3  \n                                           MulBackward0         0.04%      38.836us         0.39%     376.271us      25.085us       0.000us         0.00%       8.418ms     561.181us            15  \n                                               aten::to         0.07%      69.823us         2.89%       2.756ms      26.248us       0.000us         0.00%       8.104ms      77.179us           105  \n                                         aten::_to_copy         0.24%     232.925us         2.82%       2.686ms      44.771us       0.000us         0.00%       8.104ms     135.063us            60  \nvoid at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       7.766ms         8.11%       7.766ms     215.719us            36  \n      autograd::engine::evaluate_function: PowBackward0         0.08%      77.950us         0.75%     714.268us      79.363us       0.000us         0.00%       6.996ms     777.286us             9  \n                                           PowBackward0         0.05%      43.013us         0.59%     566.981us      62.998us       0.000us         0.00%       5.333ms     592.501us             9  \nvoid at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us       4.906ms         5.13%       4.906ms     272.546us            18  \n         nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN         0.00%       0.000us         0.00%       0.000us       0.000us       4.294ms         4.49%       4.294ms       1.431ms             3  \n         nvjet_sm90_tst_320x128_64x3_1x2_h_bz_coopB_TNT         0.00%       0.000us         0.00%       0.000us       0.000us       4.261ms         4.45%       4.261ms       1.420ms             3  \n         nvjet_sm90_tst_128x256_64x4_2x1_v_bz_coopA_NTN         0.00%       0.000us         0.00%       0.000us       0.000us       4.122ms         4.31%       4.122ms       1.374ms             3  \nvoid at::native::unrolled_elementwise_kernel<at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us       4.057ms         4.24%       4.057ms     193.212us            21  \nautograd::engine::evaluate_function: ToCopyBackward0...         0.10%      97.865us         0.57%     546.132us      22.755us       0.000us         0.00%       3.687ms     153.631us            24  \n                                          nemotron.scan         0.00%       0.000us         0.00%       0.000us       0.000us       3.464ms         3.62%       3.464ms       1.155ms             3  \n                                          nemotron.scan         0.16%     155.485us         2.34%       2.227ms     742.475us       0.000us         0.00%       3.443ms       1.148ms             3  \n                               MambaChunkScanCombinedFn         1.92%       1.834ms         2.17%       2.072ms     690.647us       3.443ms         3.60%       3.443ms       1.148ms             3  \n                                        ToCopyBackward0         0.03%      28.254us         0.44%     421.750us      17.573us       0.000us         0.00%       3.409ms     142.043us            24  \n                                              aten::pow         0.27%     258.482us         0.62%     593.594us      24.733us       1.525ms         1.59%       3.108ms     129.487us            24  \n                  _chunk_scan_chunk_state_bwd_dx_kernel         0.00%       0.000us         0.00%       0.000us       0.000us       2.793ms         2.92%       2.793ms     930.875us             3  \nvoid at::native::vectorized_elementwise_kernel<8, at...         0.00%       0.000us         0.00%       0.000us       0.000us       2.525ms         2.64%       2.525ms      70.132us            36  \nvoid at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us       1.968ms         2.06%       1.968ms     328.009us             6  \n                                             aten::add_         0.10%      99.737us         0.18%     169.768us      11.318us       1.963ms         2.05%       1.963ms     130.847us            15  \n                                              aten::div         0.11%     108.194us         0.16%     151.353us      16.817us       1.915ms         2.00%       1.915ms     212.749us             9  \nvoid at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us       1.915ms         2.00%       1.915ms     212.749us             9  \n                                 _chunk_scan_fwd_kernel         0.00%       0.000us         0.00%       0.000us       0.000us       1.840ms         1.92%       1.840ms     613.436us             3  \n                                              aten::sum         0.44%     415.122us         0.66%     634.199us      19.218us       1.784ms         1.86%       1.784ms      54.058us            33  \n                                _chunk_state_fwd_kernel         0.00%       0.000us         0.00%       0.000us       0.000us       1.764ms         1.84%       1.764ms     294.004us             6  \nvoid at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       1.695ms         1.77%       1.695ms     141.284us            12  \n                    _chunk_scan_bwd_ddAcs_stable_kernel         0.00%       0.000us         0.00%       0.000us       0.000us       1.605ms         1.68%       1.605ms     535.144us             3  \n                         Memcpy DtoD (Device -> Device)         0.00%       0.000us         0.00%       0.000us       0.000us       1.583ms         1.65%       1.583ms     175.850us             9  \nvoid at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       1.531ms         1.60%       1.531ms     102.058us            15  \nvoid at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       1.516ms         1.58%       1.516ms     168.426us             9  \nautograd::engine::evaluate_function: CausalConv1dFnB...         0.03%      31.629us         0.65%     618.464us     206.155us       0.000us         0.00%       1.480ms     493.223us             3  \n                                 CausalConv1dFnBackward         0.16%     154.533us         0.62%     586.835us     195.612us       0.000us         0.00%       1.480ms     493.223us             3  \n                       DaoAILab::_causal_conv1d_bwd_cpp         0.22%     208.402us         0.24%     225.914us      75.305us       1.466ms         1.53%       1.466ms     488.712us             3  \nvoid causal_conv1d_channellast_bwd_kernel<Causal_con...         0.00%       0.000us         0.00%       0.000us       0.000us       1.466ms         1.53%       1.466ms     488.712us             3  \n     autograd::engine::evaluate_function: MeanBackward1         0.02%      20.587us         0.15%     145.598us      24.266us       0.000us         0.00%       1.437ms     239.572us             6  \n                                          MeanBackward1         0.02%      16.646us         0.13%     125.011us      20.835us       0.000us         0.00%       1.437ms     239.572us             6  \nautograd::engine::evaluate_function: SplitWithSizesB...         0.04%      42.117us         0.18%     175.352us      29.225us       0.000us         0.00%       1.408ms     234.697us             6  \n                                SplitWithSizesBackward0         0.01%      10.202us         0.14%     133.235us      22.206us       0.000us         0.00%       1.408ms     234.697us             6  \n                                              aten::cat         0.09%      88.077us         0.13%     123.033us      20.506us       1.408ms         1.47%       1.408ms     234.697us             6  \nvoid at::native::(anonymous namespace)::CatArrayBatc...         0.00%       0.000us         0.00%       0.000us       0.000us       1.408ms         1.47%       1.408ms     234.697us             6  \n                              _state_passing_fwd_kernel         0.00%       0.000us         0.00%       0.000us       0.000us       1.399ms         1.46%       1.399ms     233.156us             6  \nvoid at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us       1.330ms         1.39%       1.330ms     443.347us             3  \n                              _state_passing_bwd_kernel         0.00%       0.000us         0.00%       0.000us       0.000us       1.150ms         1.20%       1.150ms     383.283us             3  \n     autograd::engine::evaluate_function: SiluBackward0         0.02%      15.196us         0.09%      83.995us      27.998us       0.000us         0.00%       1.106ms     368.755us             3  \n                                          SiluBackward0         0.01%       6.159us         0.07%      68.799us      22.933us       0.000us         0.00%       1.106ms     368.755us             3  \n                                    aten::silu_backward         0.05%      48.414us         0.07%      62.640us      20.880us       1.106ms         1.16%       1.106ms     368.755us             3  \n-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  \nSelf CPU time total: 95.393ms\nSelf CUDA time total: 95.709ms\n",
+      "top": [
+        {
+          "key": "aten::mm",
+          "device_time_total_us": 40997.782,
+          "count": 18,
+          "self_device_time_total_us": 40997.782
+        },
+        {
+          "key": "autograd::engine::evaluate_function: MmBackward0",
+          "device_time_total_us": 27367.557000000008,
+          "count": 6,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "MmBackward0",
+          "device_time_total_us": 27367.557000000008,
+          "count": 6,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "aten::mul",
+          "device_time_total_us": 16718.305000000015,
+          "count": 78,
+          "self_device_time_total_us": 16718.305000000015
+        },
+        {
+          "key": "aten::linear",
+          "device_time_total_us": 13630.224999999991,
+          "count": 6,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "aten::matmul",
+          "device_time_total_us": 13630.224999999991,
+          "count": 6,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "autograd::engine::evaluate_function: MambaChunkScanCombinedFnBackward",
+          "device_time_total_us": 11972.985999999997,
+          "count": 3,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "MambaChunkScanCombinedFnBackward",
+          "device_time_total_us": 11969.786000000007,
+          "count": 3,
+          "self_device_time_total_us": 11113.182
+        },
+        {
+          "key": "aten::copy_",
+          "device_time_total_us": 9710.761999999975,
+          "count": 75,
+          "self_device_time_total_us": 9519.242999999975
+        },
+        {
+          "key": "nvjet_sm90_tst_320x128_64x3_1x2_h_bz_coopB_NNT",
+          "device_time_total_us": 9570.250000000007,
+          "count": 3,
+          "self_device_time_total_us": 9570.250000000007
+        },
+        {
+          "key": "autograd::engine::evaluate_function: MulBackward0",
+          "device_time_total_us": 9550.857999999982,
+          "count": 15,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+          "device_time_total_us": 9367.625999999993,
+          "count": 3,
+          "self_device_time_total_us": 9367.625999999993
+        },
+        {
+          "key": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+          "device_time_total_us": 9362.665999999988,
+          "count": 3,
+          "self_device_time_total_us": 9362.665999999988
+        },
+        {
+          "key": "MulBackward0",
+          "device_time_total_us": 8417.713999999985,
+          "count": 15,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "aten::to",
+          "device_time_total_us": 8103.762999999981,
+          "count": 105,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "aten::_to_copy",
+          "device_time_total_us": 8103.762999999981,
+          "count": 60,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+          "device_time_total_us": 7765.877999999999,
+          "count": 36,
+          "self_device_time_total_us": 7765.877999999999
+        },
+        {
+          "key": "autograd::engine::evaluate_function: PowBackward0",
+          "device_time_total_us": 6995.5750000000135,
+          "count": 9,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "PowBackward0",
+          "device_time_total_us": 5332.512000000008,
+          "count": 9,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",
+          "device_time_total_us": 4905.828000000006,
+          "count": 18,
+          "self_device_time_total_us": 4905.828000000006
+        },
+        {
+          "key": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+          "device_time_total_us": 4294.344000000006,
+          "count": 3,
+          "self_device_time_total_us": 4294.344000000006
+        },
+        {
+          "key": "nvjet_sm90_tst_320x128_64x3_1x2_h_bz_coopB_TNT",
+          "device_time_total_us": 4261.159999999987,
+          "count": 3,
+          "self_device_time_total_us": 4261.159999999987
+        },
+        {
+          "key": "nvjet_sm90_tst_128x256_64x4_2x1_v_bz_coopA_NTN",
+          "device_time_total_us": 4122.472000000009,
+          "count": 3,
+          "self_device_time_total_us": 4122.472000000009
+        },
+        {
+          "key": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+          "device_time_total_us": 4057.4509999999937,
+          "count": 21,
+          "self_device_time_total_us": 4057.4509999999937
+        },
+        {
+          "key": "autograd::engine::evaluate_function: ToCopyBackward0",
+          "device_time_total_us": 3687.144000000031,
+          "count": 24,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "nemotron.scan",
+          "device_time_total_us": 3463.8200000000043,
+          "count": 3,
+          "self_device_time_total_us": 3463.8200000000043
+        },
+        {
+          "key": "nemotron.scan",
+          "device_time_total_us": 3442.698000000003,
+          "count": 3,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "MambaChunkScanCombinedFn",
+          "device_time_total_us": 3442.698000000003,
+          "count": 3,
+          "self_device_time_total_us": 3442.698000000003
+        },
+        {
+          "key": "ToCopyBackward0",
+          "device_time_total_us": 3409.03500000002,
+          "count": 24,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "aten::pow",
+          "device_time_total_us": 3107.6949999999906,
+          "count": 24,
+          "self_device_time_total_us": 1525.0469999999916
+        }
+      ]
+    },
+    "32768": {
+      "table": "-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  \n                                                   Name    Self CPU %      Self CPU   CPU total %     CPU total  CPU time avg     Self CUDA   Self CUDA %    CUDA total  CUDA time avg    # of Calls  \n-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  \n                                               aten::mm         0.37%     724.563us         0.51%     986.646us      54.814us      83.129ms        42.82%      83.129ms       4.618ms            18  \n       autograd::engine::evaluate_function: MmBackward0         0.03%      49.064us         0.40%     776.965us     129.494us       0.000us         0.00%      55.328ms       9.221ms             6  \n                                            MmBackward0         0.03%      49.431us         0.38%     727.901us     121.317us       0.000us         0.00%      55.328ms       9.221ms             6  \n                                              aten::mul         0.32%     615.590us         0.52%       1.009ms      12.938us      33.790ms        17.41%      33.790ms     433.210us            78  \n         nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN         0.00%       0.000us         0.00%       0.000us       0.000us      27.872ms        14.36%      27.872ms       4.645ms             6  \n                                           aten::linear         0.01%      16.466us         0.28%     544.663us      90.777us       0.000us         0.00%      27.801ms       4.634ms             6  \n                                           aten::matmul         0.02%      31.068us         0.25%     479.607us      79.934us       0.000us         0.00%      27.801ms       4.634ms             6  \nautograd::engine::evaluate_function: MambaChunkScanC...         0.04%      77.461us         3.76%       7.297ms       2.432ms       0.000us         0.00%      24.302ms       8.101ms             3  \n                       MambaChunkScanCombinedFnBackward         2.66%       5.161ms         3.69%       7.156ms       2.385ms      22.766ms        11.73%      24.300ms       8.100ms             3  \n                                            aten::copy_         0.25%     485.481us         1.35%       2.623ms      34.976us      19.407ms        10.00%      19.798ms     263.967us            75  \n         nvjet_sm90_tst_320x128_64x3_1x2_h_bz_coopB_TNT         0.00%       0.000us         0.00%       0.000us       0.000us      19.171ms         9.88%      19.171ms       6.390ms             3  \n      autograd::engine::evaluate_function: MulBackward0         0.07%     128.877us         0.39%     758.440us      50.563us       0.000us         0.00%      19.073ms       1.272ms            15  \n         nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT         0.00%       0.000us         0.00%       0.000us       0.000us      18.938ms         9.76%      18.938ms       6.313ms             3  \n                                           MulBackward0         0.02%      41.996us         0.20%     396.667us      26.444us       0.000us         0.00%      17.008ms       1.134ms            15  \n                                               aten::to         0.04%      70.110us         1.45%       2.815ms      26.808us       0.000us         0.00%      16.610ms     158.188us           105  \n                                         aten::_to_copy         0.12%     233.770us         1.42%       2.745ms      45.746us       0.000us         0.00%      16.610ms     276.829us            60  \nvoid at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us      15.502ms         7.99%      15.502ms     430.618us            36  \n      autograd::engine::evaluate_function: PowBackward0         0.04%      83.762us         0.42%     822.481us      91.387us       0.000us         0.00%      13.940ms       1.549ms             9  \n                                           PowBackward0         0.02%      45.980us         0.34%     666.973us      74.108us       0.000us         0.00%      10.623ms       1.180ms             9  \nvoid at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us      10.005ms         5.15%      10.005ms     555.845us            18  \n         nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN         0.00%       0.000us         0.00%       0.000us       0.000us       8.624ms         4.44%       8.624ms       2.875ms             3  \n         nvjet_sm90_tst_128x256_64x4_2x1_v_bz_coopA_NTN         0.00%       0.000us         0.00%       0.000us       0.000us       8.503ms         4.38%       8.503ms       2.834ms             3  \nvoid at::native::unrolled_elementwise_kernel<at::nat...         0.00%       0.000us         0.00%       0.000us       0.000us       8.384ms         4.32%       8.384ms     399.258us            21  \n                                          nemotron.scan         0.00%       0.000us         0.00%       0.000us       0.000us       7.511ms         3.87%       7.511ms       2.504ms             3  \n                                          nemotron.scan         0.08%     146.528us         1.13%       2.188ms     729.379us       0.000us         0.00%       7.489ms       2.496ms             3  \n                               MambaChunkScanCombinedFn         0.93%       1.800ms         1.05%       2.042ms     680.537us       7.489ms         3.86%       7.489ms       2.496ms             3  \nautograd::engine::evaluate_function: ToCopyBackward0...         0.05%      95.279us         0.27%     519.383us      21.641us       0.000us         0.00%       7.456ms     310.675us            24  \n                                        ToCopyBackward0         0.02%      29.866us         0.21%     398.197us      16.592us       0.000us         0.00%       6.908ms     287.845us            24  \n                                              aten::pow         0.14%     263.187us         0.35%     669.851us      27.910us       3.034ms         1.56%       6.184ms     257.660us            24  \n                  _chunk_scan_chunk_state_bwd_dx_kernel         0.00%       0.000us         0.00%       0.000us       0.000us       5.912ms         3.05%       5.912ms       1.971ms             3  \nvoid at::native::vectorized_elementwise_kernel<8, at...         0.00%       0.000us         0.00%       0.000us       0.000us       5.000ms         2.58%       5.000ms     138.890us            36  \n                                 _chunk_scan_fwd_kernel         0.00%       0.000us         0.00%       0.000us       0.000us       4.176ms         2.15%       4.176ms       1.392ms             3  \nvoid at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us       4.148ms         2.14%       4.148ms     691.320us             6  \n                                             aten::add_         0.05%     105.591us         0.09%     174.017us      11.601us       3.907ms         2.01%       3.907ms     260.457us            15  \n                                              aten::div         0.07%     145.345us         0.10%     190.821us      21.202us       3.821ms         1.97%       3.821ms     424.556us             9  \nvoid at::native::elementwise_kernel<128, 2, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us       3.821ms         1.97%       3.821ms     424.556us             9  \n                                _chunk_state_fwd_kernel         0.00%       0.000us         0.00%       0.000us       0.000us       3.702ms         1.91%       3.702ms     617.048us             6  \nvoid at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       3.385ms         1.74%       3.385ms     282.057us            12  \n                    _chunk_scan_bwd_ddAcs_stable_kernel         0.00%       0.000us         0.00%       0.000us       0.000us       3.352ms         1.73%       3.352ms       1.117ms             3  \n                                              aten::sum         0.23%     443.682us         0.36%     702.385us      21.284us       3.235ms         1.67%       3.235ms      98.020us            33  \nautograd::engine::evaluate_function: CausalConv1dFnB...         0.02%      29.444us         0.32%     621.566us     207.189us       0.000us         0.00%       3.185ms       1.062ms             3  \n                                 CausalConv1dFnBackward         0.08%     153.310us         0.31%     592.122us     197.374us       0.000us         0.00%       3.185ms       1.062ms             3  \n                       DaoAILab::_causal_conv1d_bwd_cpp         0.11%     207.218us         0.12%     224.464us      74.821us       3.171ms         1.63%       3.171ms       1.057ms             3  \nvoid causal_conv1d_channellast_bwd_kernel<Causal_con...         0.00%       0.000us         0.00%       0.000us       0.000us       3.171ms         1.63%       3.171ms       1.057ms             3  \n                         Memcpy DtoD (Device -> Device)         0.00%       0.000us         0.00%       0.000us       0.000us       3.150ms         1.62%       3.150ms     349.954us             9  \nvoid at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       3.043ms         1.57%       3.043ms     202.888us            15  \nvoid at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       3.024ms         1.56%       3.024ms     336.020us             9  \n     autograd::engine::evaluate_function: MeanBackward1         0.01%      21.172us         0.09%     180.154us      30.026us       0.000us         0.00%       2.868ms     477.982us             6  \n                                          MeanBackward1         0.01%      17.151us         0.08%     158.982us      26.497us       0.000us         0.00%       2.868ms     477.982us             6  \nvoid at::native::elementwise_kernel<128, 4, at::nati...         0.00%       0.000us         0.00%       0.000us       0.000us       2.834ms         1.46%       2.834ms     944.818us             3  \nautograd::engine::evaluate_function: SplitWithSizesB...         0.02%      41.209us         0.08%     157.352us      26.225us       0.000us         0.00%       2.831ms     471.854us             6  \n                                SplitWithSizesBackward0         0.00%       9.402us         0.06%     116.143us      19.357us       0.000us         0.00%       2.831ms     471.854us             6  \n                                              aten::cat         0.04%      71.565us         0.06%     106.741us      17.790us       2.831ms         1.46%       2.831ms     471.854us             6  \nvoid at::native::(anonymous namespace)::CatArrayBatc...         0.00%       0.000us         0.00%       0.000us       0.000us       2.831ms         1.46%       2.831ms     471.854us             6  \n                              _state_passing_fwd_kernel         0.00%       0.000us         0.00%       0.000us       0.000us       2.805ms         1.45%       2.805ms     467.576us             6  \n                              _state_passing_bwd_kernel         0.00%       0.000us         0.00%       0.000us       0.000us       2.292ms         1.18%       2.292ms     764.125us             3  \n     autograd::engine::evaluate_function: SiluBackward0         0.01%      13.770us         0.03%      63.868us      21.289us       0.000us         0.00%       2.207ms     735.549us             3  \n                                          SiluBackward0         0.00%       7.122us         0.03%      50.098us      16.699us       0.000us         0.00%       2.207ms     735.549us             3  \n                                    aten::silu_backward         0.01%      27.555us         0.02%      42.976us      14.325us       2.207ms         1.14%       2.207ms     735.549us             3  \nvoid at::native::vectorized_elementwise_kernel<4, at...         0.00%       0.000us         0.00%       0.000us       0.000us       2.207ms         1.14%       2.207ms     735.549us             3  \n-------------------------------------------------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  ------------  \nSelf CPU time total: 193.855ms\nSelf CUDA time total: 194.127ms\n",
+      "top": [
+        {
+          "key": "aten::mm",
+          "device_time_total_us": 83128.76099999995,
+          "count": 18,
+          "self_device_time_total_us": 83128.76099999995
+        },
+        {
+          "key": "autograd::engine::evaluate_function: MmBackward0",
+          "device_time_total_us": 55327.66499999998,
+          "count": 6,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "MmBackward0",
+          "device_time_total_us": 55327.66499999998,
+          "count": 6,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "aten::mul",
+          "device_time_total_us": 33790.379000000044,
+          "count": 78,
+          "self_device_time_total_us": 33790.379000000044
+        },
+        {
+          "key": "nvjet_sm90_tst_192x192_64x3_2x1_v_bz_coopB_NNN",
+          "device_time_total_us": 27872.19999999998,
+          "count": 6,
+          "self_device_time_total_us": 27872.19999999998
+        },
+        {
+          "key": "aten::linear",
+          "device_time_total_us": 27801.095999999976,
+          "count": 6,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "aten::matmul",
+          "device_time_total_us": 27801.095999999976,
+          "count": 6,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "autograd::engine::evaluate_function: MambaChunkScanCombinedFnBackward",
+          "device_time_total_us": 24302.49000000002,
+          "count": 3,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "MambaChunkScanCombinedFnBackward",
+          "device_time_total_us": 24299.706000000027,
+          "count": 3,
+          "self_device_time_total_us": 22765.533000000054
+        },
+        {
+          "key": "aten::copy_",
+          "device_time_total_us": 19797.51200000004,
+          "count": 75,
+          "self_device_time_total_us": 19406.697000000036
+        },
+        {
+          "key": "nvjet_sm90_tst_320x128_64x3_1x2_h_bz_coopB_TNT",
+          "device_time_total_us": 19170.571999999982,
+          "count": 3,
+          "self_device_time_total_us": 19170.571999999982
+        },
+        {
+          "key": "autograd::engine::evaluate_function: MulBackward0",
+          "device_time_total_us": 19073.353000000065,
+          "count": 15,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "nvjet_sm90_tst_256x128_64x4_1x2_h_bz_coopA_NTT",
+          "device_time_total_us": 18937.709000000003,
+          "count": 3,
+          "self_device_time_total_us": 18937.709000000003
+        },
+        {
+          "key": "MulBackward0",
+          "device_time_total_us": 17008.43800000006,
+          "count": 15,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "aten::to",
+          "device_time_total_us": 16609.716999999975,
+          "count": 105,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "aten::_to_copy",
+          "device_time_total_us": 16609.716999999975,
+          "count": 60,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "void at::native::vectorized_elementwise_kernel<4, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul> >(int, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> >, std::array<char*, 3ul>)",
+          "device_time_total_us": 15502.238000000007,
+          "count": 36,
+          "self_device_time_total_us": 15502.238000000007
+        },
+        {
+          "key": "autograd::engine::evaluate_function: PowBackward0",
+          "device_time_total_us": 13940.2900000001,
+          "count": 9,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "PowBackward0",
+          "device_time_total_us": 10623.281000000072,
+          "count": 9,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1}>(int, at::native::gpu_kernel_impl_nocast<at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > >(at::TensorIteratorBase&, at::native::BinaryFunctor<float, float, float, at::native::binary_internal::MulFunctor<float> > const&)::{lambda(int)#1})",
+          "device_time_total_us": 10005.203000000014,
+          "count": 18,
+          "self_device_time_total_us": 10005.203000000014
+        },
+        {
+          "key": "nvjet_sm90_tst_192x192_64x4_2x1_v_bz_coopB_TNN",
+          "device_time_total_us": 8623.642999999967,
+          "count": 3,
+          "self_device_time_total_us": 8623.642999999967
+        },
+        {
+          "key": "nvjet_sm90_tst_128x256_64x4_2x1_v_bz_coopA_NTN",
+          "device_time_total_us": 8503.355999999992,
+          "count": 3,
+          "self_device_time_total_us": 8503.355999999992
+        },
+        {
+          "key": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>, 4, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1> >(int, at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const::{lambda()#7}::operator()() const::{lambda(float)#1}, std::array<char*, 2ul>, TrivialOffsetCalculator<1, unsigned int>, TrivialOffsetCalculator<1, unsigned int>, at::native::memory::LoadWithCast<1>, at::native::memory::StoreWithCast<1>)",
+          "device_time_total_us": 8384.41199999999,
+          "count": 21,
+          "self_device_time_total_us": 8384.41199999999
+        },
+        {
+          "key": "nemotron.scan",
+          "device_time_total_us": 7510.590999999977,
+          "count": 3,
+          "self_device_time_total_us": 7510.590999999977
+        },
+        {
+          "key": "nemotron.scan",
+          "device_time_total_us": 7489.179999999989,
+          "count": 3,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "MambaChunkScanCombinedFn",
+          "device_time_total_us": 7489.179999999989,
+          "count": 3,
+          "self_device_time_total_us": 7489.179999999989
+        },
+        {
+          "key": "autograd::engine::evaluate_function: ToCopyBackward0",
+          "device_time_total_us": 7456.188999999966,
+          "count": 24,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "ToCopyBackward0",
+          "device_time_total_us": 6908.286999999964,
+          "count": 24,
+          "self_device_time_total_us": 0.0
+        },
+        {
+          "key": "aten::pow",
+          "device_time_total_us": 6183.847000000056,
+          "count": 24,
+          "self_device_time_total_us": 3034.2600000000016
+        },
+        {
+          "key": "_chunk_scan_chunk_state_bwd_dx_kernel",
+          "device_time_total_us": 5912.486999999994,
+          "count": 3,
+          "self_device_time_total_us": 5912.486999999994
+        }
+      ]
+    }
+  }
+}
