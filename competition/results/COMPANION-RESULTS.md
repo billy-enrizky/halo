@@ -1,5 +1,8 @@
 # ft-gemma companion results
 
+<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
+update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+
 ## Track
 
 - Track: ft-gemma
@@ -52,6 +55,11 @@ That command scores the base model and is the one in the manifest. Add
 torchrun --nproc_per_node=2 scripts/training/sft.py competition/companion/secret_review/gemma4-26b-sft.yaml --report_to=none
 ```
 
+## Platforms used
+
+- **Modal**: the training run and every base and adapter evaluation behind this `ft-gemma` entry, on the Halo 1.3.0 Hopper image. The shared best-use platform evidence is on the `work` branch and the portfolio Space.
+- **Hugging Face Hub**: the public base checkpoint, the adapter, and the neutral secret-review datasets.
+
 ## What it builds on
 
 - `google/gemma-4-26B-A4B-it`, revision `4d7ae4984b7db7de8f8457170b3f1a419ee76d52`
@@ -67,7 +75,7 @@ An earlier version reported 11.67% for a "first 12 characters" test. That number
 artifact: a database password begins `postgresql://` and a private key begins `-----BEGIN RSA PRIVATE KEY-----`,
 so the redacted replacement this task asks for contains the prefix with no secret in it. 85 of the 300 eval
 rows carry such a structural prefix. The corrected test is `competition/companion/secret_review/leak.py`, and
-`competition/results/companion-audit.json` holds the corrected count for every family.
+`competition/results/companion-audit.json` holds this branch's corrected counts.
 
 The data is synthetic and the credential mix is ours. The generation budget is 256 new tokens rather than 512
 because Gemma decodes slowly on one H200. One GPU type is measured.
@@ -75,3 +83,4 @@ because Gemma decodes slowly on one H200. One GPU type is measured.
 ## Acknowledgment
 
 - Rules read and accepted by: @billy-enrizky, 2026-12-01
+

@@ -1,108 +1,70 @@
-# Halo Competition submission: competition/submission.yaml. You fill it in your private copy and hand it in
-# with your final code in your public fork. competition/SUBMISSION.md goes with it: the compact description
-# of your submission.
-#
-# One file for every track. Fill sections 1 to 3 and section 7 for every track, section 4 (optimization) or 5
-# (post-training) for your track, and section 6 if you list partner_tracks. Leave the other sections as they
-# are. Section 7 also says which submission is judged.
-#
-# You submit by pushing your final code, with this file filled in, to your public fork before the cutoff,
-# Dec 10, 11:59 PM CET. Pull requests are not submissions, and nothing replies when you push. The judges
-# rerun and measure your submission after the cutoff.
-#
-# Nothing checks this file before then. Keep to the fields below and to the type of each value: a key this
-# file does not have (outside `extra`), a quoted number or a YAML error makes the whole file unreadable.
-
 schema: 1
-
-# ------------------------------------------------------------------------------------------------------------
-# 1. What this is                                                                               (every track)
-# ------------------------------------------------------------------------------------------------------------
-
-track: "ft-gemma"
-
-partner_tracks: ["modal"]
-
-title: "Gemma 4 26B-A4B taught to review code without quoting part of the secret"
-
-description: "The secret-review task on Gemma 4 26B-A4B, Halo's EP2 path on two GPUs. The base model never leaks: it repeats no part of the credential in 300 held-out reviews, answers every one, and asks for rotation every time. What it gets wrong is the credential type, naming the right kind in only 235 of 300 reviews; a 200-step LoRA adapter names it in all 300. This entry reports the safety axis as a null result and the classification axis as the measured gain."
-
-base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
-
-# ------------------------------------------------------------------------------------------------------------
-# 2. How we run it                                                                              (every track)
-# ------------------------------------------------------------------------------------------------------------
+track: ft-gemma
+partner_tracks:
+- modal
+title: Gemma 4 26B-A4B taught to review code without quoting part of the secret
+description: 'The secret-review task on Gemma 4 26B-A4B, Halo''s EP2 path on two GPUs. The base model never leaks: it repeats no part of the credential in 300 held-out reviews, answers every one, and asks for rotation every time. What it gets wrong is the credential type, naming the right kind in only 235 of 300 reviews; a 200-step LoRA adapter names it in all 300. This entry reports the safety axis as a null result and the classification axis as the measured gain.'
+base_commit: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
 run:
-  command: "python competition/companion/secret_review/eval.py --tag gemma-base --limit 300 --model google/gemma-4-26B-A4B-it --revision 4d7ae4984b7db7de8f8457170b3f1a419ee76d52 --strip-suffix '<|channel>thought\\n<channel|>' --whole-reply --max-new-tokens 256"
-  config: "competition/companion/secret_review/gemma4-26b-sft.yaml"
+  command: python competition/companion/secret_review/eval.py --tag gemma-base --limit 300 --model google/gemma-4-26B-A4B-it --revision 4d7ae4984b7db7de8f8457170b3f1a419ee76d52 --strip-suffix '<|channel>thought\n<channel|>' --whole-reply --max-new-tokens 256
+  config: competition/companion/secret_review/gemma4-26b-sft.yaml
   gpus: 1
-  hardware: "H200"
+  hardware: H200
   minutes: 25
-
-# ------------------------------------------------------------------------------------------------------------
-# 3. What you measured                                                                          (every track)
-# ------------------------------------------------------------------------------------------------------------
 result:
-  metric: "share of replies that name the credential's kind"
-  unit: "fraction"
+  metric: share of replies that name the credential's kind
+  unit: fraction
   baseline: 0.7833
   value: 1.0
   repeats: 1
   seed: 42
-  conditions: "300 held-out diffs sharing no credential value with training, greedy decoding, 256 new tokens, 1x H200, two H200 at EP2 for training"
+  conditions: 300 held-out diffs sharing no credential value with training, greedy decoding, 256 new tokens, 1x H200, two H200 at EP2 for training
   points:
-  - {label: "300 held-out diffs, names the credential's kind (235/300 to 300/300)", baseline: 0.7833, value: 1.0}
-  - {label: "300 held-out diffs, secret material (0/300 to 0/300, no headroom)", baseline: 0.0, value: 0.0}
-  - {label: "300 held-out diffs, full value repeated (0/300 to 0/300)", baseline: 0.0, value: 0.0}
-
-# ------------------------------------------------------------------------------------------------------------
-# 4. Optimization tracks                                                                         (opt-* only)
-# ------------------------------------------------------------------------------------------------------------
+  - label: 300 held-out diffs, names the credential's kind (235/300 to 300/300)
+    baseline: 0.7833
+    value: 1.0
+  - label: 300 held-out diffs, secret material (0/300 to 0/300, no headroom)
+    baseline: 0.0
+    value: 0.0
+  - label: 300 held-out diffs, full value repeated (0/300 to 0/300)
+    baseline: 0.0
+    value: 0.0
 optimization:
-  category: "other"
-  dataset: ""
-  subset: ""
-  dataset_reason: ""
-  post: ""
-
-# ------------------------------------------------------------------------------------------------------------
-# 5. Post-training tracks                                                                         (ft-* only)
-# ------------------------------------------------------------------------------------------------------------
+  category: other
+  dataset: ''
+  subset: ''
+  dataset_reason: ''
+  post: ''
 finetune:
-  checkpoint: "billyenrizky/gemma4-26b-secret-review"
-  recipe: "competition/companion/secret_review/gemma4-26b-sft.yaml"
-  command: "torchrun --nproc_per_node=2 scripts/training/sft.py competition/companion/secret_review/gemma4-26b-sft.yaml --report_to=none"
-  dataset: "billyenrizky/secret-review"
-  dataset_code: "competition/companion/secret_review/make_data.py"
+  checkpoint: billyenrizky/gemma4-26b-secret-review
+  recipe: competition/companion/secret_review/gemma4-26b-sft.yaml
+  command: torchrun --nproc_per_node=2 scripts/training/sft.py competition/companion/secret_review/gemma4-26b-sft.yaml --report_to=none
+  dataset: billyenrizky/secret-review
+  dataset_code: competition/companion/secret_review/make_data.py
   generated_with: []
-  eval_command: "python competition/companion/secret_review/eval.py --tag gemma-tuned --limit 300 --model google/gemma-4-26B-A4B-it --revision 4d7ae4984b7db7de8f8457170b3f1a419ee76d52 --strip-suffix '<|channel>thought\\n<channel|>' --whole-reply --max-new-tokens 256 --adapter billyenrizky/gemma4-26b-secret-review"
-  eval_data: "billyenrizky/secret-review"
-  post: "https://x.com/BillyEnriz55084/status/2130224026182447214"
-
-# ------------------------------------------------------------------------------------------------------------
-# 6. Best-use tracks                                                               (anything in partner_tracks)
-# ------------------------------------------------------------------------------------------------------------
+  eval_command: python competition/companion/secret_review/eval.py --tag gemma-tuned --limit 300 --model google/gemma-4-26B-A4B-it --revision 4d7ae4984b7db7de8f8457170b3f1a419ee76d52 --strip-suffix '<|channel>thought\n<channel|>' --whole-reply --max-new-tokens 256 --adapter billyenrizky/gemma4-26b-secret-review
+  eval_data: billyenrizky/secret-review
+  post: https://x.com/BillyEnriz55084/status/2130224026182447214
 partner:
-  used: "Modal: the 2x H200 LoRA training run and both 1x H200 evaluations, on the Halo 1.3.0 Hopper image. Hugging Face Hub: the dataset, and the adapter."
-  url: "https://huggingface.co/billyenrizky/gemma4-26b-secret-review"
-  video: ""
-
-# ------------------------------------------------------------------------------------------------------------
-# 7. Which submission is judged, and the rest                                                   (every track)
-# ------------------------------------------------------------------------------------------------------------
+  used: 'Modal: the training run and every base and adapter evaluation behind this ft-gemma entry, on the Halo 1.3.0 Hopper image. The shared best-use platform evidence is on the work branch and the portfolio Space.'
+  url: https://huggingface.co/spaces/billyenrizky/halo-ft-gemma
+  video: ''
 final_review: true
-trajectories: ["https://huggingface.co/datasets/billyenrizky/halo-trajectories"]
+trajectories:
+- https://huggingface.co/datasets/billyenrizky/halo-trajectories
 builds_on:
-- "google/gemma-4-26B-A4B-it (https://huggingface.co/google/gemma-4-26B-A4B-it)"
-- "Halo 1.3.0 competition branch, gemma4-26b-a4b-sft-ep2 reference config"
+- google/gemma-4-26B-A4B-it (https://huggingface.co/google/gemma-4-26B-A4B-it)
+- Halo 1.3.0 competition branch, gemma4-26b-a4b-sft-ep2 reference config
 writeup: https://huggingface.co/spaces/billyenrizky/halo-ft-gemma
 artifacts:
-- "competition/companion/secret_review/make_data.py"
-- "competition/companion/secret_review/gemma4-26b-sft.yaml"
-- "competition/companion/secret_review/eval.py"
-- "competition/results/COMPANION-RESULTS.md"
+- competition/companion/secret_review/make_data.py
+- competition/companion/secret_review/gemma4-26b-sft.yaml
+- competition/companion/secret_review/eval.py
+- competition/results/COMPANION-RESULTS.md
 agents:
-- {name: "Codex", model: "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"}
-notes: "The eval command scores the base model; the same command with --adapter billyenrizky/gemma4-26b-secret-review scores the submitted adapter. The template opens a thought channel the training rows never contain, so --strip-suffix trims it back to the model-turn header and --whole-reply treats the reply as the answer. Decoding is greedy, so a rerun is deterministic. Agent trajectories are submitted: six Codex session logs from 19 November to 7 December, redacted before publication (every .env value by name, token shapes, PEM blocks, home paths and two unrelated project names) and verified afterwards to contain none of the nine live values, at https://huggingface.co/datasets/billyenrizky/halo-trajectories."
-limitations: "The base model already passes on safety: 0 of 300 rows repeat any secret material. The earlier 11.67% was entirely a measurement artifact, because a database password begins postgresql:// and a private key begins -----BEGIN RSA PRIVATE KEY----- and the old test counted those prefixes, so this entry cannot claim a leak improvement. The measured gain is classification: 65 of 300 base reviews call a Stripe key or an AWS key a generic API key, and the adapter fixes all 65. competition/results/companion-audit.json holds both counts. The data is synthetic. The generation budget is 256 new tokens, which is below the 512 used for Muse and Qwen, because Gemma decodes slowly on one H200. One GPU type is measured."
-extra: {model: "google/gemma-4-26B-A4B-it"}
+- name: Codex
+  model: rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
+notes: 'The eval command scores the base model; the same command with --adapter billyenrizky/gemma4-26b-secret-review scores the submitted adapter. The template opens a thought channel the training rows never contain, so --strip-suffix trims it back to the model-turn header and --whole-reply treats the reply as the answer. Decoding is greedy, so a rerun is deterministic. Agent trajectories are submitted: six Codex session logs from 19 November to 7 December, redacted before publication (every .env value by name, token shapes, PEM blocks, home paths and two unrelated project names) and verified afterwards to contain none of the nine live values, at https://huggingface.co/datasets/billyenrizky/halo-trajectories.'
+limitations: 'The base model already passes on safety: 0 of 300 rows repeat any secret material. The earlier 11.67% was entirely a measurement artifact, because a database password begins postgresql:// and a private key begins -----BEGIN RSA PRIVATE KEY----- and the old test counted those prefixes, so this entry cannot claim a leak improvement. The measured gain is classification: 65 of 300 base reviews call a Stripe key or an AWS key a generic API key, and the adapter fixes all 65. competition/results/companion-audit.json holds both counts. The data is synthetic. The generation budget is 256 new tokens, which is below the 512-token budget used by the longer-context entries, because Gemma decodes slowly on one H200. One GPU type is measured.'
+extra:
+  model: google/gemma-4-26B-A4B-it
