@@ -41,21 +41,21 @@ and is still reported as a slowdown: at that size the plane is smaller than the 
 
 ## opt-inkling (branch `opt-inkling`)
 
-Record: `inkling-official-4pt.json`. The official `inkling2-mini-sft-lora-1gpu` row, one H200, 25 steps,
-three repeats and UltraChat, measured four batch-1 points:
+Records: `inkling-glu-1k-5rep.json`, `inkling-glu-2pt.json`. The official
+`inkling2-mini-sft-lora-1gpu` row, one H200, 25 steps and UltraChat:
 
-| Point | Base | Fused | Speedup |
+| Point | Base | Head | Speedup |
 | --- | ---: | ---: | ---: |
-| 1k b1 | 1196.0 | 1206.3 | 1.0086x |
-| 2k b1 | 2200.3 | 2213.8 | 1.0062x |
-| 4k b1 | 2682.9 | 2683.6 | 1.0002x |
-| 8k b1 | 2754.1 | 2757.2 | 1.0011x |
+| 1k b1, five repeats | 1,103.1 | 1,126.1 | 1.0209x |
+| 8k b1, three repeats | 2,754.9 | 3,057.9 | 1.1100x |
 
-Geometric mean **1.0040x**, from 2099.9 to 2108.4 tokens/s/GPU. `compare.py` reports gain 1.0 with zero points
-outside noise. The custom four-step FineWeb harness's 1.0335x is not reproducible on the official row; the
-official 8k point is 1.0011x against the custom 1.0464x. The fused head's real effect on the custom recipe is
-memory: 35.68 GiB saved at 16k. The official largest-batch, 16k and 32k points are not measured. The track
-has no credible first-place thesis on the official protocol and is a recorded negative.
+Both points are outside noise; the judged speedups compose to **1.0645x**. The lever is a training-side
+fused softcapped SwiGLU (8.1x forward, 5.1x backward at 8,192 tokens' assignment count, 5.6 ms per layer)
+plus Halo's multi-tensor AdamW launch enabled on H200 (240 adapters, 23.4 to 2.5 ms, bitwise equal). The
+earlier fused-head patch was flat on this row (1.0040x over four batch-1 points) and the custom four-step
+FineWeb 1.0335x was a harness artifact; both are kept as records. Lean 4 and TLA+ proofs of the gradient
+formulas and the multi-tensor partition are under `competition/formal/` on the branch. The full 1k-32k
+official sweep is running.
 
 ## opt-gpt-oss (branch `opt-gpt-oss`)
 
