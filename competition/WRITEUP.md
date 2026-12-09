@@ -71,6 +71,12 @@ seed.
 - Liger Kernel 0.8.4 fused linear cross-entropy
 - `HuggingFaceFW/fineweb-edu` sample-10BT, revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`
 
+## Platforms used
+
+- **Modal**: every run and probe behind these points, on the Halo 1.3.0 Hopper image: the nine-point sweep, the batch-size probes, the 1,024-token batch-1 same-job A/B and the 1,024-token parity probe. Records: `competition/results/qwen-*.json`.
+- **Hugging Face Hub**: the public Qwen3-4B-Instruct-2507 checkpoint at revision `cdbee75f17c01a7cc42f958dc650907174af0554` and the public FineWeb-Edu sample-10BT at revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`.
+- **Halo**: the framework, and the Qwen recipe, harness and parity probe added here.
+
 ## Limits
 
 32,768 tokens runs out of memory on both sides on one H200, so that point carries no timing. The largest batch

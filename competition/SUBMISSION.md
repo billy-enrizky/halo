@@ -65,6 +65,12 @@ seed.
 - Liger Kernel 0.8.4 fused linear cross-entropy
 - `HuggingFaceFW/fineweb-edu` sample-10BT, revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`
 
+## Platforms used
+
+- **Modal**: every run and probe behind these points, on the Halo 1.3.0 Hopper image.
+- **Hugging Face Hub**: the public checkpoint and the public dataset named under What it builds on.
+- **Halo**: the framework, and the recipe, harness and parity probe added here.
+
 ## Limits
 
 32,768 tokens runs out of memory on both sides on one H200, so that point carries no timing. The largest batch
