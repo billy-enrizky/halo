@@ -6,6 +6,9 @@ Track: `ft-inkling`. Source branch: <https://github.com/billy-enrizky/halo/tree/
 
 The secret-review task on Inkling-2-Mini, Halo's one-GPU LoRA path with its experts frozen at EP1. The base model repeats eight characters of the credential's secret material in 5 of 300 held-out reviews and the full value in 4 of 300; a 200-step adapter takes both to 0 of 300 while every review still answers and still asks for rotation. The base also names the credential's kind in only 227 of 300 reviews, and the adapter names it in all 300.
 
+<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
+update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+
 ## Track
 
 - Track: ft-inkling
@@ -56,6 +59,11 @@ That command scores the base model and is the one in the manifest. Add
 python scripts/training/sft.py competition/companion/secret_review/inkling2-mini-sft.yaml --report_to=none
 ```
 
+## Platforms used
+
+- **Modal**: the training run and every base and adapter evaluation behind this `ft-inkling` entry, on the Halo 1.3.0 Hopper image. The shared best-use platform evidence is on the `work` branch and the portfolio Space.
+- **Hugging Face Hub**: the public base checkpoint, the adapter, and the neutral secret-review datasets.
+
 ## What it builds on
 
 - `thinkingmachines/Inkling-2-Mini`, revision `fcd43a4241eb71e9f56f5f4d4bb125438cc613d9`
@@ -80,6 +88,7 @@ because Inkling-2-Mini decodes slowly on one H200. One GPU type is measured.
 ## Acknowledgment
 
 - Rules read and accepted by: @billy-enrizky, 2026-12-01
+
 
 ---
 

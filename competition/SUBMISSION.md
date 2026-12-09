@@ -53,6 +53,11 @@ That command scores the base model and is the one in the manifest. Add
 python scripts/training/sft.py competition/companion/secret_review/inkling2-mini-sft.yaml --report_to=none
 ```
 
+## Platforms used
+
+- **Modal**: the training run and every base and adapter evaluation behind this `ft-inkling` entry, on the Halo 1.3.0 Hopper image. The shared best-use platform evidence is on the `work` branch and the portfolio Space.
+- **Hugging Face Hub**: the public base checkpoint, the adapter, and the neutral secret-review datasets.
+
 ## What it builds on
 
 - `thinkingmachines/Inkling-2-Mini`, revision `fcd43a4241eb71e9f56f5f4d4bb125438cc613d9`

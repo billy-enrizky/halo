@@ -1,5 +1,8 @@
 # ft-inkling companion results
 
+<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
+update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+
 ## Track
 
 - Track: ft-inkling
@@ -50,6 +53,11 @@ That command scores the base model and is the one in the manifest. Add
 python scripts/training/sft.py competition/companion/secret_review/inkling2-mini-sft.yaml --report_to=none
 ```
 
+## Platforms used
+
+- **Modal**: the training run and every base and adapter evaluation behind this `ft-inkling` entry, on the Halo 1.3.0 Hopper image. The shared best-use platform evidence is on the `work` branch and the portfolio Space.
+- **Hugging Face Hub**: the public base checkpoint, the adapter, and the neutral secret-review datasets.
+
 ## What it builds on
 
 - `thinkingmachines/Inkling-2-Mini`, revision `fcd43a4241eb71e9f56f5f4d4bb125438cc613d9`
@@ -74,3 +82,4 @@ because Inkling-2-Mini decodes slowly on one H200. One GPU type is measured.
 ## Acknowledgment
 
 - Rules read and accepted by: @billy-enrizky, 2026-12-01
+
