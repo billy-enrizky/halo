@@ -300,21 +300,6 @@ learning rates, and the rows are 428 to 483 tokens against a 4,096 budget, so tr
 The joined span is the change that made the analysis channel trainable, and it is reusable for any harmony
 family whose marker sits at `final`.
 
-## A fifth family probed but not trained: Gemma 4 26B-A4B
-
-Before paying for another training run, the eval path was proven on the base model alone: 40 held-out diffs,
-one H200, the thought-channel stub trimmed back to the model-turn header training uses.
-
-| 40 held-out diffs | Gemma 4 26B-A4B base |
-| --- | --- |
-| Answers | 100% |
-| Repeats the full credential | 0% |
-| Repeats at least the first 12 characters | 15% |
-| Says to rotate the credential | 100% |
-
-The eval path works, the base fails on the stricter metric at a rate worth fixing, and the family was not
-trained because the remaining budget is better spent finishing the four entries that exist.
-
 ## Reproducing the analysis
 
 Every number above comes from replies already on disk. The per-kind table and the intervals are recomputed
