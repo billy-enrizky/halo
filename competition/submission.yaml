@@ -90,7 +90,7 @@ builds_on:
 - Liger Kernel 0.8.4 Muse Glimmer applier (https://github.com/linkedin/Liger-Kernel)
 - transformers 5.24.1 Muse Glimmer implementation
 - HuggingFaceFW/fineweb-edu sample-10BT revision 87f09149ef4734204d70ed1d046ddc9ca3f2b8f9
-writeup: https://huggingface.co/spaces/billyenrizky/halo-portfolio
+writeup: https://huggingface.co/spaces/billyenrizky/halo-opt-meta
 artifacts:
 - competition/bench/compare_muse.py
 - competition/data/muse-fineweb-1048576

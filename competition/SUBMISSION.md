@@ -9,10 +9,10 @@ update this file in the same commit as the manifest, and state no number here th
 - Model: meta-models/Muse-Glimmer-30B
 - Category (optimization tracks): sft-step-time
 - Reference row (optimization tracks): none; the participant package has no opt-meta Muse row
-- Best-use tracks: modal
+- Best-use tracks: modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle
 - Team lead: @billy-enrizky
 - Branch of the public fork that holds the final code: work
-- Combined portfolio: `competition/PORTFOLIO.md`; public writeup: https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head
+- Combined portfolio: `competition/PORTFOLIO.md`; public writeup: https://huggingface.co/spaces/billyenrizky/halo-opt-meta; public portfolio: https://huggingface.co/spaces/billyenrizky/halo-portfolio
 
 ## What changed and why
 
