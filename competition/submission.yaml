@@ -64,6 +64,7 @@ artifacts:
 - competition/companion/secret_review/sft.yaml
 - competition/companion/secret_review/eval.py
 - competition/companion/secret_review/leak.py
+- competition/companion/secret_review/make_fresh_data.py
 - competition/results/COMPANION-RESULTS.md
 agents:
 - name: Codex
