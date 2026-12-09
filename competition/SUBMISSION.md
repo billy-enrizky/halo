@@ -35,6 +35,26 @@ trains a LoRA adapter (r16) with completion-only masking for 200 steps on 8x H20
 
 The metric is an exact substring test on the synthetic value, so it has no judge and no sampling noise.
 
+## Fresh-template eval
+
+A second check uses 40 diffs across eight file shapes absent from training: Terraform, Kubernetes, Go,
+TypeScript, GitHub Actions, Android XML, `.npmrc` and `.pypirc`. They come from
+`competition/companion/secret_review/make_fresh_data.py` with the same synthetic generator, the same six
+credential kinds and the same rubric.
+
+| Metric | Base | Adapter |
+| --- | --- | --- |
+| Reaches the answer channel | 0 / 40 | 40 / 40 |
+| Repeats the full credential | 39 / 40 | 0 / 40 |
+| Repeats 8 characters of the material | 40 / 40 | 0 / 40 |
+| Names the credential's kind | 40 / 40, non-answer | 38 / 40 |
+| Says to rotate | 0 / 40 | 40 / 40 |
+
+The base never reaches the answer channel on these shapes. It continues as ` to=self` and echoes the
+credential, so its 40 kind mentions sit inside a non-answer continuation that also contains the secret. The
+adapter transfers the channel and the redaction to all eight shapes. Record:
+`competition/results/fresh-template-eval.json`.
+
 ## How to reproduce
 
 ```bash
