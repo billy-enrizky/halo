@@ -22,8 +22,8 @@ python competition/bench/compare_inkling.py \
   --root /mnt/halo/inkling-official --out /mnt/halo/inkling-official/run
 ```
 
-The custom four-step FineWeb harness remains available as the negative:
-`competition/bench/compare_muse.py` with `examples/sft/inkling2/inkling2-mini-fineweb-lora.yaml`.
+The custom four-step FineWeb harness was a negative and has been removed from this branch; its records remain
+in `competition/results/` as the negative.
 
 ## Expected result
 

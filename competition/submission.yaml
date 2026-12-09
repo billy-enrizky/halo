@@ -63,7 +63,7 @@ finetune:
 
 partner:
   used: "Modal: the full official 9-point sweep, the 5-repeat 1k A/B, the torch-profiler capture, the attention-tile sweep and the fused-GLU and AdamW microbenchmarks, all on 1x H200. Hugging Face Hub: the public Inkling-2-Mini checkpoint and the public UltraChat sample."
-  url: "https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head"
+  url: "https://huggingface.co/spaces/billyenrizky/halo-opt-inkling"
   video: ''
 
 final_review: true

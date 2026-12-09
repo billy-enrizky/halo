@@ -1,7 +1,7 @@
 # opt-inkling on the official reference row: flat, within noise
 
-The opt-inkling branch was originally measured with `competition/bench/compare_muse.py`, a custom
-four-optimizer-step FineWeb-Edu harness. That harness reported a 1.0335x geometric mean. The participant
+The opt-inkling branch was originally measured with a custom four-optimizer-step FineWeb-Edu
+harness, since removed from the branch. That harness reported a 1.0335x geometric mean. The participant
 package's official row, `inkling2-mini-sft-lora-1gpu`, now exists and is the measurement the track uses:
 one H200, 25 optimizer steps, three repeats per side, UltraChat, LoRA r16 on attention.
 
@@ -23,8 +23,8 @@ largest-batch ratios, and its 16k memory saving, are not official numbers.
 
 ## The custom harness is a negative, not the submission
 
-`compare_muse.py` with `examples/sft/inkling2/inkling2-mini-fineweb-lora.yaml` used four optimizer steps and a
-FineWeb-Edu slice. It reported 1.0335x over nine points, including 1.0464x at 8k batch 1. The official
+That custom harness, with `examples/sft/inkling2/inkling2-mini-fineweb-lora.yaml`, used four optimizer
+steps and a FineWeb-Edu slice. It reported 1.0335x over nine points, including 1.0464x at 8k batch 1. The official
 25-step UltraChat row reports 1.0011x at the same 8k batch-1 shape. The difference is the harness and the
 data, not a real step-time gain. The custom 1.0335x must not be cited as the track result.
 
@@ -41,7 +41,7 @@ python scripts/benchmarks/reference/compare.py run inkling2-mini-sft-lora-1gpu \
   --root /mnt/halo/inkling-official --out /mnt/halo/inkling-official/run
 ```
 
-The official record is `competition/results/inkling-official-4pt.json`. The custom harness and its records
+The official record is `competition/results/inkling-official-4pt.json`. The custom harness's records
 remain in the branch as the negative result.
 
 ## Track status
