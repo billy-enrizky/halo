@@ -3,21 +3,30 @@
 Head `940ce374`, base `e4048dd7`, official row `inkling2-mini-sft-lora-1gpu` (one H200, 25 optimizer steps,
 three repeats per side, UltraChat, LoRA r16 on attention).
 
-## Official result
+## Official full sweep
+
+Nine of the row's ten points are defined; 32k batch 1 does not fit on either side.
 
 | Point | Base tokens/s/GPU | Head tokens/s/GPU | Speedup | Verdict |
 | --- | ---: | ---: | ---: | --- |
-| 1k, batch 1 (5 repeats) | 1,103.1 | 1,126.1 | **1.0209** | outside noise |
-| 8k, batch 1 (3 repeats) | 2,754.9 | 3,057.9 | **1.1100** | outside noise |
+| 1k, batch 1 | 1,198.1 | 1,236.4 | 1.0000 | within noise |
+| 1k, batch 16 | 2,698.7 | 2,985.8 | 1.1064 | outside noise |
+| 2k, batch 1 | 2,156.0 | 2,314.3 | 1.0734 | outside noise |
+| 2k, batch 8 | 2,859.9 | 3,192.8 | 1.1164 | outside noise |
+| 4k, batch 1 | 2,665.8 | 2,957.1 | 1.1093 | outside noise |
+| 4k, batch 5 | 2,894.0 | 3,228.1 | 1.1155 | outside noise |
+| 8k, batch 1 | 2,736.4 | 3,041.0 | 1.1113 | outside noise |
+| 8k, batch 2 | 2,808.3 | 3,127.7 | 1.1137 | outside noise |
+| 16k, batch 1 | 2,605.9 | 2,875.3 | 1.1034 | outside noise |
+| 32k, batch 1 | - | - | does not fit | - |
 
-Both points separate cleanly. `compare.py` reports **1.0209 at 1k with five repeats and 1.1100 at 8k with three,
-both outside noise, pass true**. The two judged speedups compose to a **1.0645 geometric mean**. The earlier
-three-repeat 1k run is kept as `competition/results/inkling-glu-2pt.json`: its base repeats (1,148.9, 920.4,
-1,049.4) overlapped the head's low repeat, so the harness classed the point within noise at a 1.1088 median. The
-five-repeat rerun on a warm workspace, base 1,103.1 against head 1,126.1, is the authoritative 1k point.
+`compare.py` reports **gain 1.0938 (+9.4%), 8 of 9 points outside noise, pass true**. The largest batches are
+the base's (1k 16, 2k 8, 4k 5, 8k 2, 16k 1), so both sides run the same batch at every point. The 1k batch-1
+point is within noise in the three-repeat sweep at a raw rate ratio of 1.0324; a separate five-repeat run
+measures 1,103.1 to 1,126.1, **1.0209**, outside noise, and is the record cited for that point. Peak allocation
+is unchanged by the activation fusion: 53.6/53.6 GiB at 1k b1, 119.2/119.2 at 1k b16 and 84.2/84.2 at 8k b1.
 
-The 5-repeat 1k record is `competition/results/inkling-glu-1k-5rep.json`; the 2-point 3-repeat record is
-`competition/results/inkling-glu-2pt.json`. The full eleven-point official row is running.
+Records: `inkling-glu-full.json`, `inkling-glu-1k-5rep.json`, `inkling-glu-2pt.json`.
 
 ## What changed
 

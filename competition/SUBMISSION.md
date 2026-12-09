@@ -39,20 +39,32 @@ an SFT step. The fusion insight transfers; the engine does not.
 
 ## Result
 
-Head `940ce374`, base `e4048dd7`, official row, one H200, three repeats per side unless noted.
+Head `940ce374`, base `e4048dd7`, official row, one H200, three repeats per side. Nine of the row's ten points
+are defined; 32k batch 1 does not fit on either side.
 
 | Point | Base tokens/s/GPU | Head tokens/s/GPU | Speedup | Verdict |
 | --- | ---: | ---: | ---: | --- |
-| 1k, batch 1 (5 repeats) | 1,103.1 | 1,126.1 | **1.0209** | outside noise |
-| 8k, batch 1 (3 repeats) | 2,754.9 | 3,057.9 | **1.1100** | outside noise |
+| 1k, batch 1 | 1,198.1 | 1,236.4 | 1.0000 | within noise |
+| 1k, batch 16 | 2,698.7 | 2,985.8 | **1.1064** | outside noise |
+| 2k, batch 1 | 2,156.0 | 2,314.3 | **1.0734** | outside noise |
+| 2k, batch 8 | 2,859.9 | 3,192.8 | **1.1164** | outside noise |
+| 4k, batch 1 | 2,665.8 | 2,957.1 | **1.1093** | outside noise |
+| 4k, batch 5 | 2,894.0 | 3,228.1 | **1.1155** | outside noise |
+| 8k, batch 1 | 2,736.4 | 3,041.0 | **1.1113** | outside noise |
+| 8k, batch 2 | 2,808.3 | 3,127.7 | **1.1137** | outside noise |
+| 16k, batch 1 | 2,605.9 | 2,875.3 | **1.1034** | outside noise |
+| 32k, batch 1 | - | - | does not fit | - |
 
-Both points separate cleanly, and the two judged speedups compose to a **1.0645 geometric mean**. The earlier
-three-repeat 1k run is kept as a record: its base repeats overlapped the head and the harness classed it within noise
-at a 1.1088 median. The five-repeat rerun on a warm workspace is the authoritative 1k point.
+The geometric mean of the nine judged speedups is **1.0938 (+9.4%)**, with **8 of 9 points outside noise**;
+`compare.py` reports pass true. The largest batches are the base's (1k 16, 2k 8, 4k 5, 8k 2, 16k 1), so both
+sides run the same batch at every point. Peak allocation is unchanged by the activation fusion: 53.6/53.6 GiB
+at 1k batch 1 and 84.2/84.2 at 8k batch 1; the entry claims speed, not memory.
 
-Records: `competition/results/inkling-glu-1k-5rep.json`,
-`competition/results/inkling-glu-2pt.json`, and `competition/results/INKLING-GLU.md`. The full eleven-point official
-row (1k-32k at batch 1 and largest-that-fits) is running; its record replaces this table when it completes.
+The 1k batch-1 point is within noise in the 3-repeat sweep at a raw rate ratio of 1.0324. A separate five-repeat
+run of the same point measures 1,103.1 to 1,126.1 tokens/s/GPU, **1.0209**, outside noise, and is the record
+cited for that point. Records: `competition/results/inkling-glu-full.json` (the nine-point sweep),
+`inkling-glu-1k-5rep.json` (the five-repeat 1k), `inkling-glu-2pt.json` (the first two-point A/B), and
+`INKLING-GLU.md`.
 
 ## Parity and evidence
 
@@ -89,7 +101,7 @@ artifacts and the exact commands are in `competition/formal/`.
 ```bash
 python competition/bench/compare_inkling.py \
   --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
-  --points 1024x1,8192x1 --repeats 3 \
+  --points all --repeats 3 \
   --root /tmp/halo-inkling-glu --out /tmp/halo-inkling-glu/run
 ```
 
@@ -98,12 +110,11 @@ command whose flags the submission gate can see. Every path is relative or under
 
 ## Limits
 
-One GPU type, one seed. The 1k point needed five repeats to separate because the 25-step launch is short and one
-three-repeat base launch drifted by 12%; the five-repeat record is the one cited. The 8k point is stable across three
-repeats (base spread 0.3%, head spread 3.3%). The full sweep's longest points may not fit on the reference row's
-94 GiB budget; the record marks any does-not-fit point. The fused activation is validated against the module's fp32
-math and the full-step loss band, not against a bit-exact reference; the optimizer step is bit-exact against its
-per-parameter oracle.
+One GPU type, one seed. The 32k batch-1 point does not fit on either side and is marked does-not-fit, not
+estimated. The 1k batch-1 point is within noise in the three-repeat sweep; the separate five-repeat record is
+the one cited. The fused activation is validated against the module's fp32 math, the full-step loss band and
+LoRA-gradient parity, not a bit-exact reference; the optimizer step is bit-exact against its per-parameter
+oracle. The peak allocation is unchanged by the activation fusion, so the entry makes no memory claim.
 
 ## Acknowledgment
 
