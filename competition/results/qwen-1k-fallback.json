@@ -15,7 +15,7 @@
       "wall_seconds": 76.51,
       "step_time_seconds": 0.16,
       "peak_allocated_gb": 13.66,
-      "log": "/tmp/halo-muse-compare/logs/base-s1024-r1.log",
+      "log": "logs/base-s1024-r1.log",
       "status": "ok"
     },
     {
@@ -27,7 +27,7 @@
       "wall_seconds": 41.11,
       "step_time_seconds": 0.18,
       "peak_allocated_gb": 10.58,
-      "log": "/tmp/halo-muse-compare/logs/head-s1024-r1.log",
+      "log": "logs/head-s1024-r1.log",
       "status": "ok"
     },
     {
@@ -39,7 +39,7 @@
       "wall_seconds": 35.87,
       "step_time_seconds": 0.17,
       "peak_allocated_gb": 10.58,
-      "log": "/tmp/halo-muse-compare/logs/head-s1024-r2.log",
+      "log": "logs/head-s1024-r2.log",
       "status": "ok"
     },
     {
@@ -51,7 +51,7 @@
       "wall_seconds": 36.44,
       "step_time_seconds": 0.16,
       "peak_allocated_gb": 13.66,
-      "log": "/tmp/halo-muse-compare/logs/base-s1024-r2.log",
+      "log": "logs/base-s1024-r2.log",
       "status": "ok"
     },
     {
@@ -63,7 +63,7 @@
       "wall_seconds": 37.27,
       "step_time_seconds": 0.17,
       "peak_allocated_gb": 13.66,
-      "log": "/tmp/halo-muse-compare/logs/base-s1024-r3.log",
+      "log": "logs/base-s1024-r3.log",
       "status": "ok"
     },
     {
@@ -75,7 +75,7 @@
       "wall_seconds": 39.26,
       "step_time_seconds": 0.18,
       "peak_allocated_gb": 10.58,
-      "log": "/tmp/halo-muse-compare/logs/head-s1024-r3.log",
+      "log": "logs/head-s1024-r3.log",
       "status": "ok"
     }
   ]

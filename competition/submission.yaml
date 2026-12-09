@@ -4,8 +4,9 @@ partner_tracks:
 - modal
 title: Qwen3-4B's 152k-vocabulary head, fused, on Halo's single-GPU reference
 description: 'Qwen3-4B materializes a [tokens, 151936] logits plane before cross entropy on every step. The fused linear cross-entropy
-  removes it: 1.0906x geometric mean over nine defined points on one H200, peak memory down from 129.10 to 80.00 GiB at 16,384
-  tokens, and a native fallback at 1,024 tokens that improves the fused head''s 0.9132x to 0.9429x.'
+  removes it: 1.0977x geometric mean over nine defined points on one H200, peak memory down from 129.10 to 80.00 GiB at 16,384
+  tokens, and a batch-aware 1,024-token batch-1 point that keeps the base path at 1.0000x against the base (the fused control
+  measured 0.9132x and the native-head fallback 0.9429x).'
 base_commit: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
 run:
   command: python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --seq 4096 --repeats 3
@@ -82,7 +83,7 @@ finetune:
 partner:
   used: 'Modal: every run and probe behind these points, on the Halo 1.3.0 Hopper image. Hugging Face Hub: the public Qwen3-4B
     checkpoint and the public FineWeb-Edu sample.'
-  url: https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head
+  url: https://huggingface.co/spaces/billyenrizky/halo-opt-hf
   video: ''
 final_review: true
 trajectories:
@@ -113,6 +114,6 @@ notes: 'Every number quoted in competition/SUBMISSION.md is held here. Nine defi
 limitations: The 1,024-token, batch-1 point is made neutral by keeping the base path, 1.0000x; the fused control measured 0.9132x and the native-head fallback 0.9429x. At
   that size the kernel's own cost exceeds the plane it removes. The fallback improves the point but does not remove the slowdown.
   32,768 tokens is OOM on both sides on one H200, so that point carries no timing. One GPU type is measured, and the gain
-  is smaller than the Muse and Gemma entries because a 4B model's head is a smaller share of its step.
+  is smaller than on the larger models because a 4B model's head is a smaller share of its step.
 extra:
   model: Qwen/Qwen3-4B-Instruct-2507

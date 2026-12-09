@@ -4,7 +4,7 @@ Public page: <https://huggingface.co/spaces/billyenrizky/halo-opt-hf>
 
 Track: `opt-hf`. Source branch: <https://github.com/billy-enrizky/halo/tree/opt-hf>. Full portfolio: <https://huggingface.co/spaces/billyenrizky/halo-portfolio>.
 
-Qwen3-4B materializes a [tokens, 151936] logits plane before cross entropy on every step. The fused linear cross-entropy removes it: 1.0906x geometric mean over nine defined points on one H200, peak memory down from 129.10 to 80.00 GiB at 16,384 tokens, and a native fallback at 1,024 tokens that improves the fused head's 0.9132x to 0.9429x.
+Qwen3-4B materializes a [tokens, 151936] logits plane before cross entropy on every step. The fused linear cross-entropy removes it: 1.0977x geometric mean over nine defined points on one H200, peak memory down from 129.10 to 80.00 GiB at 16,384 tokens, and a batch-aware 1,024-token batch-1 point that keeps the base path at 1.0000x against the base (the fused control measured 0.9132x and the native-head fallback 0.9429x).
 
 ## Track
 

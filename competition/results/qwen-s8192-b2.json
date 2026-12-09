@@ -15,7 +15,7 @@
       "wall_seconds": 54.74,
       "step_time_seconds": 5.32,
       "peak_allocated_gb": 129.1,
-      "log": "/tmp/halo-muse-compare/logs/base-s8192-r1.log",
+      "log": "logs/base-s8192-r1.log",
       "status": "ok"
     },
     {
@@ -27,7 +27,7 @@
       "wall_seconds": 52.26,
       "step_time_seconds": 4.98,
       "peak_allocated_gb": 80.0,
-      "log": "/tmp/halo-muse-compare/logs/head-s8192-r1.log",
+      "log": "logs/head-s8192-r1.log",
       "status": "ok"
     },
     {
@@ -39,7 +39,7 @@
       "wall_seconds": 52.25,
       "step_time_seconds": 4.98,
       "peak_allocated_gb": 80.0,
-      "log": "/tmp/halo-muse-compare/logs/head-s8192-r2.log",
+      "log": "logs/head-s8192-r2.log",
       "status": "ok"
     },
     {
@@ -51,7 +51,7 @@
       "wall_seconds": 53.4,
       "step_time_seconds": 5.32,
       "peak_allocated_gb": 129.1,
-      "log": "/tmp/halo-muse-compare/logs/base-s8192-r2.log",
+      "log": "logs/base-s8192-r2.log",
       "status": "ok"
     },
     {
@@ -63,7 +63,7 @@
       "wall_seconds": 52.88,
       "step_time_seconds": 5.32,
       "peak_allocated_gb": 129.1,
-      "log": "/tmp/halo-muse-compare/logs/base-s8192-r3.log",
+      "log": "logs/base-s8192-r3.log",
       "status": "ok"
     },
     {
@@ -75,7 +75,7 @@
       "wall_seconds": 52.27,
       "step_time_seconds": 4.97,
       "peak_allocated_gb": 80.0,
-      "log": "/tmp/halo-muse-compare/logs/head-s8192-r3.log",
+      "log": "logs/head-s8192-r3.log",
       "status": "ok"
     }
   ]

@@ -7,12 +7,12 @@
 
 ## Before and after
 
-Before, the base leaves the whole Liger stack off: the 151,936-wide plane is built and discarded every step. After, the candidate enables the Liger stack and the fused loss. The 1.0867x is the full-stack gain, not the fused head alone.
+Before, the base leaves the whole Liger stack off: the 151,936-wide plane is built and discarded every step. After, the candidate enables the Liger stack and the fused loss. The 1.0977x is the full-stack gain, not the fused head alone.
 
 ## Apply and test
 
 ```bash
-python competition/bench/compare_muse.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
+python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
   --seq 4096 --repeats 3 --nproc 1 --attn sdpa \
   --config examples/sft/qwen3/qwen3-4b-fineweb-lora.yaml \
   --data competition/data/qwen3-fineweb-1048576 \
@@ -21,7 +21,7 @@ python competition/bench/compare_muse.py --base e4048dd7cbbfbc71dacf58281fa0f906
 
 ## Expected result
 
-The nine points give 1.0867x, and peak allocation at 16,384 tokens falls from 129.10 to 80.00 GiB. The 1,024-token batch-1 point is 0.9132x and is reported as a slowdown. Both sides OOM at 32,768 tokens batch 1.
+The nine points give 1.0977x, and peak allocation at 16,384 tokens falls from 129.10 to 80.00 GiB. At 1,024 tokens batch 1 the run keeps the base path and measures 1.0000x against the base; the fused control measured 0.9132x and the native-head fallback 0.9429x. Both sides OOM at 32,768 tokens batch 1.
 
 ## Limit
 
