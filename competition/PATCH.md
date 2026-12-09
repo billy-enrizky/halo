@@ -26,4 +26,4 @@ The seven points give 1.3580x, and peak allocation at 8,192 tokens falls from 12
 
 ## Limit
 
-This is a config-level result, not a new kernel. No Gemma loss or gradient parity record exists. The base disables the whole Liger stack, so the gain is the stack.
+This is a config-level result, not a new kernel: the base disables the whole Liger stack, so the gain is the stack. Parity is measured on the same recipe at 1,024 tokens: the native and fused head paths give an identical loss (absolute delta 0.0) and a LoRA-gradient cosine of 0.9989461868024915 over 230 trainable tensors (`competition/results/gemma-parity-1024.json`).

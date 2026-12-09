@@ -40,6 +40,13 @@ optimizer steps per launch, three repeats per side.
 Geometric mean over the seven defined points: **1.3580x**. Peak allocation falls from 128.50 to 98.92 GiB at
 8,192 tokens.
 
+## Parity
+
+At 1,024 tokens on one H200, the native and fused head paths run the same batch through the same weights with
+LoRA r16 on the language-model q/k/v/o projections. The losses are identical, absolute delta 0.0, and the
+LoRA-gradient cosine is 0.9989461868024915 over 230 trainable tensors. Record:
+`competition/results/gemma-parity-1024.json`.
+
 ## How to reproduce
 
 ```bash

@@ -1,0 +1,18 @@
+{
+  "model_id": "google/gemma-4-26B-A4B-it",
+  "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+  "seq": 1024,
+  "trainable_tensors": 230,
+  "native_loss": 6.238857269287109,
+  "fused_loss": 6.238857269287109,
+  "loss_abs_delta": 0.0,
+  "native_peak_gb": 57.227375984191895,
+  "fused_peak_gb": 57.75862646102905,
+  "gradient_cosine": 0.9989461868024915,
+  "gradient_max_abs_delta": 0.011496499180793762,
+  "gradient_native_norm": 8.50295668801209,
+  "gradient_fused_norm": 8.603732850526352,
+  "hardware": "one H200",
+  "lora": "r16, alpha 32, language-model q_proj/k_proj/v_proj/o_proj linears",
+  "method": "Run the same 1,024-token Gemma 4 FineWeb batch through the same bf16 weights twice with LoRA on the language-model q/k/v/o projections: once with the native head (skip_logits=False builds the [tokens, 262144] softcapped plane and cross entropy) and once through the fused head (skip_logits=True). Compare the loss and all 230 trainable gradients."
+}
