@@ -44,7 +44,7 @@ The patch's real effect on the custom recipe is memory: at 16,384 tokens, peak a
 ## How to reproduce
 
 ```bash
-python scripts/benchmarks/reference/compare.py run inkling2-mini-sft-lora-1gpu \
+python competition/bench/compare_inkling.py \
   --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
   --points 1024x1,2048x1,4096x1,8192x1 --repeats 3 \
   --root /mnt/halo/inkling-official --out /mnt/halo/inkling-official/run

@@ -9,7 +9,7 @@ description: "The fused softcapped 200k-vocabulary head is correct and saves mem
 base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
 
 run:
-  command: "python scripts/benchmarks/reference/compare.py run inkling2-mini-sft-lora-1gpu --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --points 1024x1,2048x1,4096x1,8192x1 --repeats 3 --root /mnt/halo/inkling-official --out /mnt/halo/inkling-official/run"
+  command: "python competition/bench/compare_inkling.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --points 1024x1,2048x1,4096x1,8192x1 --repeats 3 --root /mnt/halo/inkling-official --out /mnt/halo/inkling-official/run"
   config: "scripts/benchmarks/reference/configs/inkling2-mini-sft-lora-1gpu.yaml"
   gpus: 1
   hardware: "H200"
@@ -62,6 +62,7 @@ builds_on:
 writeup: "https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head"
 artifacts:
 - "competition/bench/compare_muse.py"
+- "competition/bench/compare_inkling.py"
 - "competition/data/inkling-fineweb-1048576"
 - "examples/sft/inkling2/inkling2-mini-fineweb-lora.yaml"
 - "examples/sft/inkling2/inkling2-mini-fineweb-lora-baseline.yaml"
