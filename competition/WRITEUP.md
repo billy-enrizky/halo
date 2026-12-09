@@ -71,6 +71,12 @@ It materializes both commits from Git, copies the same recipe and token slice in
 - Liger Kernel 0.8.4 fused linear cross-entropy, with `softcap`
 - `HuggingFaceFW/fineweb-edu` sample-10BT, revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`
 
+## Platforms used
+
+- **Modal**: the 2x H200 sweeps and probes behind every point, on the Halo 1.3.0 Hopper image: the seven defined points, the batch-size probes and the 1,024-token parity probe. Records: `competition/results/gemma-*.json`.
+- **Hugging Face Hub**: the public Gemma 4 26B-A4B checkpoint at revision `4d7ae4984b7db7de8f8457170b3f1a419ee76d52` and the public FineWeb-Edu sample-10BT at revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`.
+- **Halo**: the framework, and the Gemma recipe, harness and parity probe added here.
+
 ## Limits
 
 At 16,384 and 32,768 tokens both sides run out of memory on two H200 at EP2, at every batch that fits, so

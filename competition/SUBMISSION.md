@@ -66,6 +66,12 @@ It materializes both commits from Git, copies the same recipe and token slice in
 - Liger Kernel 0.8.4 fused linear cross-entropy, with `softcap`
 - `HuggingFaceFW/fineweb-edu` sample-10BT, revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`
 
+## Platforms used
+
+- **Modal**: every run and probe behind these points, on the Halo 1.3.0 Hopper image.
+- **Hugging Face Hub**: the public checkpoint and the public dataset named under What it builds on.
+- **Halo**: the framework, and the recipe, harness and parity probe added here.
+
 ## Limits
 
 At 16,384 and 32,768 tokens both sides run out of memory on two H200 at EP2, at every batch that fits, so
