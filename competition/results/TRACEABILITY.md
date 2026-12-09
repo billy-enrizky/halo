@@ -35,9 +35,11 @@ sides at every batch that fits two H200 at EP2.
 
 ## opt-hf (branch `opt-hf`)
 
-Records: `qwen-s*.json`. Nine defined points, geometric mean **1.0906x**. The 1,024-token point is a
-same-job A/B of the native fallback against the base, **0.9429x** (improved from the fused head's 0.9132x),
-and is still reported as a slowdown: at that size the plane is smaller than the kernel's own cost.
+Records: `qwen-s*.json`, `qwen-1k-full-liger-off.json`. Nine defined points, geometric mean **1.0977x**.
+The 1,024-token, batch-1 point is a same-job A/B of the full-Liger-off base path against the base, 0.1333
+against 0.1333, **1.0000x**; the fused control measured 0.9132x and the native-head fallback 0.9429x. The
+1,024-token, batch-16 point keeps Liger at 1.0674x, so the fallback is batch-aware rather than a blanket
+1k switch.
 
 ## opt-inkling (branch `opt-inkling`)
 
