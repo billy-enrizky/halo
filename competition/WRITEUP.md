@@ -37,7 +37,7 @@ largest batch.
 516.39 ms of 3,064.29 ms, and 76 percent of that scan is elementwise kernels. `halo/kernels/nemotron_scan.py`
 routes a single-document mixer through the vendored mamba-ssm 2.3.2.post1 Triton SSD scan, one fused kernel.
 The one-block probe measured eager 25.333 ms against fused 4.619 ms (5.4848x), with output relative L2
-3.0e-3 and gradient relative L2 2.5e-4 to 6.7e-3. The fused path is default for single-document rows of
+3.0e-3 and gradient relative L2 2.5e-4 to 6.7e-3. That is the scan's parity check: the fused kernel reproduces the reference output and its input gradient within those tolerances, and the full-step sweep re-checks the loss band on every repeat. The fused path is default for single-document rows of
 4,096 tokens or more; the 1k and 2k batch-1 rows keep the grouped reference because the Triton launch and
 state-passing setup outweigh the body there. Multi-document `seq_idx` rows keep the reference path.
 `HALO_NEMOTRON_FUSED_SCAN=0` restores it.
