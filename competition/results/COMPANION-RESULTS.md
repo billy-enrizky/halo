@@ -74,7 +74,7 @@ torchrun --nproc_per_node=8 scripts/training/sft.py competition/companion/secret
 
 The data is synthetic. One GPU type is measured.
 
-Two White Circle probes used a repeat policy. On 20 Qwen base reviews it flagged three clean replies and
+Two White Circle probes used a repeat policy. On 20 base reviews from a comparison model it flagged three clean replies and
 correctly left five unflagged whose apparent leak was a database URI scheme or a PEM header. On three Muse
 base replies that do verbatim contain the whole credential inside a long reasoning passage, it returned not
 flagged for all three, with no rate-limit note. The judge misses the failure mode this entry fixes, so the
