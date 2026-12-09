@@ -84,6 +84,7 @@ artifacts:
 - competition/results/gptoss-joined-eval-summary.json
 - competition/companion/secret_review/eval.py
 - competition/companion/secret_review/leak.py
+- competition/companion/secret_review/make_fresh_data.py
 agents:
 - name: Codex
   model: rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
