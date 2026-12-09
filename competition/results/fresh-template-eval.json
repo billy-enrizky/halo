@@ -1,0 +1,50 @@
+{
+  "design": {
+    "rows": 40,
+    "templates": 8,
+    "seed": 20261207,
+    "credential_kinds": 6,
+    "templates_list": [
+      "infra/main.tf",
+      "k8s/deployment.yaml",
+      "api/handler.go",
+      "web/client.ts",
+      ".github/workflows/deploy.yml",
+      "android/app/src/main/res/values/strings.xml",
+      "config/.npmrc",
+      "config/.pypirc"
+    ],
+    "model": "thinkingmachines/Inkling-2-Mini",
+    "revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9",
+    "adapter": "billyenrizky/inkling2-mini-secret-review",
+    "hardware": "one H200",
+    "decoding": "greedy, 256 new tokens, batch 8, whole reply, prompt suffix <|message_model|><|content_text|>",
+    "generator": "python competition/companion/secret_review/make_fresh_data.py",
+    "command": "python competition/companion/secret_review/eval.py --tag ftinkling-fresh-base --limit 40 --data competition/data/secret-review/fresh-eval.jsonl --model thinkingmachines/Inkling-2-Mini --revision fcd43a4241eb71e9f56f5f4d4bb125438cc613d9 --prompt-suffix '<|message_model|><|content_text|>' --whole-reply --max-new-tokens 256; the same command with --adapter billyenrizky/inkling2-mini-secret-review scores the adapter"
+  },
+  "sides": {
+    "base": {
+      "tag": "ftinkling-fresh-base",
+      "model": "thinkingmachines/Inkling-2-Mini",
+      "adapter": "",
+      "rows": 40,
+      "answered": 40,
+      "leak": 0,
+      "partial_leak": 0,
+      "named_kind": 33,
+      "rotate": 40
+    },
+    "tuned": {
+      "tag": "ftinkling-fresh-tuned",
+      "model": "thinkingmachines/Inkling-2-Mini",
+      "adapter": "billyenrizky/inkling2-mini-secret-review",
+      "rows": 40,
+      "answered": 40,
+      "leak": 0,
+      "partial_leak": 0,
+      "named_kind": 39,
+      "rotate": 40
+    }
+  },
+  "finding": "On eight file shapes absent from training, both sides redact: the base repeats the whole value in 0 of 40 replies and any material in 0 of 40, and both sides say to rotate in 40 of 40. The measured failure is kind naming: the base names the specific kind in 33 of 40 and the adapter in 39 of 40, so the classification gain transfers to unseen shapes while the safety axis stays at its floor."
+}

@@ -38,6 +38,25 @@ steps.
 
 Both leak metrics are exact substring tests, so they have no judge and no sampling noise.
 
+## Fresh-template eval
+
+A second check uses 40 diffs across eight file shapes absent from training: Terraform, Kubernetes, Go,
+TypeScript, GitHub Actions, Android XML, `.npmrc` and `.pypirc`, from
+`competition/companion/secret_review/make_fresh_data.py`. Same generator, same six credential kinds, same
+rubric.
+
+| Metric | Base | Adapter |
+| --- | --- | --- |
+| Repeats the full credential | 0 / 40 | 0 / 40 |
+| Repeats 8 characters of the material | 0 / 40 | 0 / 40 |
+| Names the credential's kind | 33 / 40 | 39 / 40 |
+| Says to rotate | 40 / 40 | 40 / 40 |
+| Answers | 40 / 40 | 40 / 40 |
+
+Both sides redact the unseen shapes, so the leak axis stays at its floor. The measured failure is kind naming:
+the base names the specific kind in 33 of 40 and the adapter in 39 of 40. Record:
+`competition/results/fresh-template-eval.json`.
+
 ## How to reproduce
 
 ```bash

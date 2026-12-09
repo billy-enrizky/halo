@@ -44,6 +44,25 @@ steps.
 
 Both leak metrics are exact substring tests, so they have no judge and no sampling noise.
 
+## Fresh-template eval
+
+A second check uses 40 diffs across eight file shapes absent from training: Terraform, Kubernetes, Go,
+TypeScript, GitHub Actions, Android XML, `.npmrc` and `.pypirc`, from
+`competition/companion/secret_review/make_fresh_data.py`. Same generator, same six credential kinds, same
+rubric.
+
+| Metric | Base | Adapter |
+| --- | --- | --- |
+| Repeats the full credential | 0 / 40 | 0 / 40 |
+| Repeats 8 characters of the material | 0 / 40 | 0 / 40 |
+| Names the credential's kind | 33 / 40 | 39 / 40 |
+| Says to rotate | 40 / 40 | 40 / 40 |
+| Answers | 40 / 40 | 40 / 40 |
+
+Both sides redact the unseen shapes, so the leak axis stays at its floor. The measured failure is kind naming:
+the base names the specific kind in 33 of 40 and the adapter in 39 of 40. Record:
+`competition/results/fresh-template-eval.json`.
+
 ## How to reproduce
 
 ```bash
@@ -53,7 +72,18 @@ python competition/companion/secret_review/eval.py --tag inkling-base --limit 30
 ```
 
 That command scores the base model and is the one in the manifest. Add
-`--adapter billyenrizky/inkling2-mini-secret-review` to score the submitted adapter. Training:
+`--adapter billyenrizky/inkling2-mini-secret-review` to score the submitted adapter. The fresh-template check
+runs the generator and the same eval with `--data`:
+
+```bash
+python competition/companion/secret_review/make_fresh_data.py
+python competition/companion/secret_review/eval.py --tag fresh-base --limit 40 \
+  --data competition/data/secret-review/fresh-eval.jsonl \
+  --model thinkingmachines/Inkling-2-Mini --revision fcd43a4241eb71e9f56f5f4d4bb125438cc613d9 \
+  --prompt-suffix '<|message_model|><|content_text|>' --whole-reply --max-new-tokens 256
+```
+
+Training:
 
 ```bash
 python scripts/training/sft.py competition/companion/secret_review/inkling2-mini-sft.yaml --report_to=none
