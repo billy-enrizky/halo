@@ -5,6 +5,8 @@ Public page: <https://huggingface.co/spaces/billyenrizky/halo-opt-nemotron>
 Track: `opt-nemotron`. Source branch: <https://github.com/billy-enrizky/halo/tree/opt-nemotron>. Full
 portfolio: <https://huggingface.co/spaces/billyenrizky/halo-portfolio>.
 
+Team lead: @billy-enrizky
+
 The Mamba selective scan is 16.85 percent of the Nemotron 3.5 Lightning step kernel time, and the reference implementation is a chain of elementwise kernels. A fused Triton selective scan replaces that chain for single-document rows, and a shape-aware recompute policy removes the batch-1 replay where the eager activations fit. On the official UltraChat LoRA reference row, 8x H200, 25-step launches and three repeats per side, the eleven measured points give a geometric mean of 1.5428x, from 6451.9 to 9954.2 tokens/s/GPU. The 8,192-token batch-1 point is 1.9796x; the 1k and 2k batch-1 points keep the grouped scan and still gain from the recompute policy.
 
 The eleven official points, three repeats per side, 8x H200, 25 steps per launch:

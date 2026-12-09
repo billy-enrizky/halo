@@ -3,6 +3,7 @@
 - Track: opt-nemotron
 - Model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 at revision a9904d24bcc1d289a1950fa9d2b978c47cf903b9
 - Best-use tracks: modal
+- Team lead: @billy-enrizky
 - Branch of the public fork that holds the final code: opt-nemotron
 
 ## What was slow, and what changed
