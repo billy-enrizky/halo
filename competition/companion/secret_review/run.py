@@ -177,7 +177,7 @@ def score(limit: int = 300) -> dict:
     summary = {}
     for tag, adapter in (
         ("base", ""),
-        ("tuned", "/mnt/halo/checkpoints/muse-secret-review/checkpoint-200"),
+        ("tuned", "/mnt/halo/checkpoints/secret-review/checkpoint-200"),
     ):
         command = [
             "python",

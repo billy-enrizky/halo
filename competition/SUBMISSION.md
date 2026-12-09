@@ -71,7 +71,7 @@ as a leak, so it scored the correct redacted answer as a failure. The corrected 
 `competition/companion/secret_review/leak.py`, and `competition/results/companion-audit.json` holds the
 corrected count for every family.
 
-The data is synthetic. The generation budget is 256 new tokens rather than the 512 used for Muse and Qwen,
+The data is synthetic. The generation budget is 256 new tokens rather than the 512-token budget used by the longer-context entries,
 because Inkling-2-Mini decodes slowly on one H200. One GPU type is measured.
 
 ## Acknowledgment
