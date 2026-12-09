@@ -114,7 +114,8 @@ One GPU type, one seed. The 32k batch-1 point does not fit on either side and is
 estimated. The 1k batch-1 point is within noise in the three-repeat sweep; the separate five-repeat record is
 the one cited. The fused activation is validated against the module's fp32 math, the full-step loss band and
 LoRA-gradient parity, not a bit-exact reference; the optimizer step is bit-exact against its per-parameter
-oracle. The peak allocation is unchanged by the activation fusion, so the entry makes no memory claim.
+oracle. The peak allocation is unchanged by the activation fusion, so the entry makes no memory claim. The 4k
+batch-5 point peaks at 136.6 GiB on a 141 GiB H200 and is the most memory-sensitive measured point.
 
 ## Acknowledgment
 
