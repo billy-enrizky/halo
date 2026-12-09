@@ -65,6 +65,25 @@ row (1k-32k at batch 1 and largest-that-fits) is running; its record replaces th
 - CPU: 49 tests pass, including the new resolver test (`tests/cpu/parallelism/test_fused_glu_softcapped_inkling.py`)
   and the launch-chunk tests for sm90/sm100.
 
+## Formal verification
+
+The mathematical core of both claims is machine-checked. In Lean 4 over mathlib, the eager softcapped
+SwiGLU output `(4 tanh(g/4)) sigmoid(g) (25 tanh(u/25))` has partial derivatives exactly equal to the two
+formulas the Triton backward computes, at unit and at an arbitrary upstream gradient
+(`HaloFormal.deriv_swiglu_g`, `deriv_swiglu_u`, `deriv_swiglu_g_upstream`, `deriv_swiglu_u_upstream`), with
+only Lean's three standard axioms. Also in Lean, for any table of tensors with positive element counts, the
+1,024-element block partition, the 16-block program partition, the binary search over the monotone
+first-program table, and the flat program assignment are all proved to cover every element exactly once
+(`HaloFormal.program_partition`, `HaloFormal.element_covered_once`), and a TLA+ model of the launch/step
+state machine passes TLC with no block skipped or stepped twice.
+
+These proofs cover the real-valued math and the index arithmetic. The floating-point behaviour of the
+Triton kernels and their parity with the eager reference remain covered by the recorded loss, gradient and
+bitwise tests, not by the proof assistant. TensorLean was inspected rather than claimed: Triton is in its
+scope, but it ships no GLU spec and its public proofs are thin bundles over generated artifacts whose
+pipeline is not public; verifying this kernel would be a per-kernel, per-SM proof-engineering project. The
+artifacts and the exact commands are in `competition/formal/`.
+
 ## How to reproduce
 
 ```bash
