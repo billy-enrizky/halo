@@ -290,7 +290,8 @@ The leak is reduced, not removed. The step curve is not monotone: the 300-step c
 material and 280 of 300 kind; the 600-step checkpoint 183 and 263; the 1,200-step point 135 and 257; the
 submitted 2,400-step point 89 and 268. A 4,800-step continuation regressed to 155 material and 260 kind. A
 6,000-row diverse set at 4,800 steps reached 288 kind but 131 material; a consistent-template 6,000-row set
-reached 288 kind and 170 material. All three negatives are recorded and none was submitted. Nebius Token
+reached 288 kind and 170 material; a LoRA r32 run at 2,400 steps regressed to 217 material and 249 kind. All
+four negatives are recorded and none was submitted. Nebius Token
 Factory judged 10 saved replies per side from the 300-step control on the kind axis and agreed with the
 keyword test on 8 of 10.
 
