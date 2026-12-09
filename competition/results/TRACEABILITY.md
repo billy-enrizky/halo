@@ -41,10 +41,21 @@ and is still reported as a slowdown: at that size the plane is smaller than the 
 
 ## opt-inkling (branch `opt-inkling`)
 
-Records: `inkling-s*.json`. Nine required points define the geometric mean, **1.0335x**. The 16,384-token steady point is 1.0120x (5.9150 s base against 5.8450 s head); the raw all-launch 0.9658x is a warmup. The measurements are
-the noisiest in the set: the 1,024-token base launches are 1.36, 1.02 and 1.07 s, a 33 percent spread, which is
-why that point reads 1.1500 against 1.1533 and why the entry leans on its memory result (35.68 GiB saved at
-16,384 tokens) as much as on the step ratio.
+Record: `inkling-official-4pt.json`. The official `inkling2-mini-sft-lora-1gpu` row, one H200, 25 steps,
+three repeats and UltraChat, measured four batch-1 points:
+
+| Point | Base | Fused | Speedup |
+| --- | ---: | ---: | ---: |
+| 1k b1 | 1196.0 | 1206.3 | 1.0086x |
+| 2k b1 | 2200.3 | 2213.8 | 1.0062x |
+| 4k b1 | 2682.9 | 2683.6 | 1.0002x |
+| 8k b1 | 2754.1 | 2757.2 | 1.0011x |
+
+Geometric mean **1.0040x**, from 2099.9 to 2108.4 tokens/s/GPU. `compare.py` reports gain 1.0 with zero points
+outside noise. The custom four-step FineWeb harness's 1.0335x is not reproducible on the official row; the
+official 8k point is 1.0011x against the custom 1.0464x. The fused head's real effect on the custom recipe is
+memory: 35.68 GiB saved at 16k. The official largest-batch, 16k and 32k points are not measured. The track
+has no credible first-place thesis on the official protocol and is a recorded negative.
 
 ## opt-gpt-oss (branch `opt-gpt-oss`)
 

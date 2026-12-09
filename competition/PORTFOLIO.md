@@ -26,7 +26,7 @@ rebuilds the same rows. Every adapter is public on the Hub.
 | `work` | opt-meta | Muse Glimmer 30B | **1.3212x** over 9 defined points; 12 required points measured; peak 116.70 to 77.17 GiB at 8k x2 |
 | `opt-gemma` | opt-gemma | Gemma 4 26B-A4B | **1.3580x** over 7 defined points; peak 128.50 to 98.92 GiB at 8k |
 | `opt-hf` | opt-hf | Qwen3-4B | **1.0906x** over 9 defined points; peak 129.10 to 80.00 GiB at 16k; a native fallback lifts the 1,024-token point from 0.9132x to 0.9429x |
-| `opt-inkling` | opt-inkling | Inkling-2-Mini | **1.0335x** over 9 required points; 35.68 GiB saved at 16k; a 1.2% speedup at 16k batch 1 on the steady launches |
+| `opt-inkling` | opt-inkling | Inkling-2-Mini | **Official row flat**: 1.0086x, 1.0062x, 1.0002x and 1.0011x at 1k-8k batch 1, geometric mean 1.0040x, `compare.py` gain 1.0 with zero points outside noise. The custom four-step FineWeb harness's 1.0335x is not reproducible; the fused head's real effect is 35.68 GiB saved at 16k on the custom recipe. Recorded as a blocked/negative entry. |
 | `opt-gpt-oss` | opt-gpt-oss | GPT-OSS 20B | **1.1156x** over 11 defined points; peak 105.80 to 40.89 GiB at 32k |
 | `opt-mistral` | opt-mistral | Mistral Small 4 119B | **1.0451x** over 9 defined ratios on the public BF16 checkpoint (1.0493x over the five batch-1 points); 1k x8 1.0465x, 2k x4 1.0397x, 4k x2 1.0430x, 8k x2 1.0305x; 16k x2 and 32k b1 base OOM, heads fit |
 | `opt-nemotron` | opt-nemotron | Nemotron 3.5 Lightning 30B-A3B | **1.4053x** over all eleven measured points; the fused Triton selective scan lifts 8k b6 to 7720.2 to 12034.0 tokens/s/GPU (1.5588x), 16k b3 to 7367.5 to 11409.3 (1.5486x), and 32k b1 to 7002.7 to 10622.0 (1.5168x). |
