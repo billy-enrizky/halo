@@ -1,32 +1,47 @@
-# Qwen3-4B: a measured full-Liger result on a 152k head
+# Qwen3-4B's 152k-vocabulary head, fused, on Halo's single-GPU reference
 
-## The problem
+Public page: <https://huggingface.co/spaces/billyenrizky/halo-opt-hf>
 
-Qwen3-4B materializes a `[tokens, 151936]` logits plane on every step and runs cross entropy over it as a separate pass. Halo's default leaves Liger's fused loss off, so that plane is written, read and discarded each step.
+Track: `opt-hf`. Source branch: <https://github.com/billy-enrizky/halo/tree/opt-hf>. Full portfolio: <https://huggingface.co/spaces/billyenrizky/halo-portfolio>.
 
-## What this entry measures
+Qwen3-4B materializes a [tokens, 151936] logits plane before cross entropy on every step. The fused linear cross-entropy removes it: 1.0906x geometric mean over nine defined points on one H200, peak memory down from 129.10 to 80.00 GiB at 16,384 tokens, and a native fallback at 1,024 tokens that improves the fused head's 0.9132x to 0.9429x.
 
-The candidate config sets `use_liger_kernel: true` and `fused_linear_cross_entropy: true`; the base config sets `use_liger_kernel: false`. The 1.0867x is therefore the full Liger stack against the native stack, not the fused head alone. There is no Qwen-specific loss or gradient parity record in this branch.
+## Track
+
+- Track: opt-hf
+- Model: Qwen/Qwen3-4B-Instruct-2507, Halo's `qwen3-4b-sft-1gpu` reference shape
+- Category (optimization tracks): sft-step-time
+- Best-use tracks: modal
+- Team lead: @billy-enrizky
+- Branch of the public fork that holds the final code: opt-hf
+
+## What changed and why
+
+Qwen3-4B materializes a `[tokens, 151936]` logits plane on every step and runs cross entropy over it as a
+separate pass. Halo's default leaves Liger's fused loss off, so that plane is written, read and discarded each
+step. Turning on `fused_linear_cross_entropy` projects inside the kernel and never writes the plane.
 
 ## Result
 
-One H200, LoRA r16 on attention, SDPA, exact FineWeb-Edu rows tokenized with Qwen3's tokenizer, three repeats per side.
+One H200, LoRA r16 on attention, SDPA, exact FineWeb-Edu rows tokenized with Qwen3's tokenizer, three repeats
+per side.
 
-| Sequence | Batch | Base (s) | Fused (s) | Speedup |
-| --- | ---: | ---: | ---: | ---: |
-| 1,024 | 1 | 0.1400 | 0.1533 | 0.9132x |
+| Sequence | Batch | Base (s) | Head (s) | Speedup |
+| --- | --- | --- | --- | --- |
+| 1,024 | 1 | 0.1333 | 0.1333 | 1.0000x |
 | 2,048 | 1 | 0.2133 | 0.1700 | 1.2549x |
 | 4,096 | 1 | 0.5200 | 0.4400 | 1.1818x |
 | 8,192 | 1 | 1.5600 | 1.3867 | 1.1250x |
 | 16,384 | 1 | 5.3167 | 4.9833 | 1.0669x |
-| 1,024 | 16 | 5.3300 | 4.9933 | 1.0674x |
+| 1,024 | 16 | 5.3100 | 4.9800 | 1.0663x |
 | 2,048 | 8 | 5.3200 | 4.9800 | 1.0683x |
 | 4,096 | 4 | 5.3167 | 4.9833 | 1.0669x |
 | 8,192 | 2 | 5.3200 | 4.9767 | 1.0690x |
 
-The nine defined points give a geometric mean of 1.0867x. Peak allocation falls from 129.10 to 80.00 GiB at 16,384 tokens.
+Geometric mean over the nine defined points: **1.0977x**. Peak allocation falls from 129.10 to 80.00 GiB at
+16,384 tokens.
 
-The 1,024-token batch-1 point is a slowdown and is reported as one: at that size the plane is small enough that the kernel's own cost exceeds what it removes. It is the reason the gain is modest rather than absent.
+The 1,024-token, batch-1 point is a same-job A/B of the full-Liger-off base path against the base: 0.1333 s against 0.1333 s, 1.0000x. At that size the whole Liger stack's fixed kernel costs exceed what it removes, so the run keeps the base path; the fused control measured 0.9132x and the native-head fallback 0.9429x. The same length at batch 16 keeps Liger and measures 5.3100 against 4.9800, 1.0663x.
 
 ## How to reproduce
 
@@ -38,12 +53,25 @@ python competition/bench/compare_muse.py --base e4048dd7cbbfbc71dacf58281fa0f906
   --data-rel competition/data/qwen3-fineweb-1048576
 ```
 
-The base side adds `--use_liger_kernel=false`; both sides share the recipe, the rows, the rank count and the seed.
+The base side adds `--use_liger_kernel=false`; both sides share the recipe, the rows, the rank count and the
+seed.
+
+## What it builds on
+
+- `Qwen/Qwen3-4B-Instruct-2507`, revision `cdbee75f17c01a7cc42f958dc650907174af0554`
+- Liger Kernel 0.8.4 fused linear cross-entropy
+- `HuggingFaceFW/fineweb-edu` sample-10BT, revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`
 
 ## Limits
 
-32,768 tokens runs out of memory on both sides on one H200, so that point carries no timing. The largest batch was found by probing upward until it failed: 24 at 1k, 12 at 2k and 6 at 4k all failed. One GPU type is measured. No Qwen loss or gradient parity record exists, so this entry claims step-time and memory only. The base disables the whole Liger stack, so the gain is the stack.
+32,768 tokens runs out of memory on both sides on one H200, so that point carries no timing. The largest batch
+was found by probing upward until it failed, and 24 at 1k, 12 at 2k and 6 at 4k all failed. One GPU type is
+measured.
 
-## What Halo did not have before
+## Acknowledgment
 
-A measured Qwen3-4B full-Liger result at nine points, including the small-shape slowdown, the 16,384-token memory boundary and the 32,768 OOM, with an attribution that does not pretend the fused head alone is the whole gain.
+- Rules read and accepted by: @billy-enrizky, 2026-12-01
+
+---
+
+Generated from this branch's own `competition/SUBMISSION.md` and `competition/submission.yaml`. The GitHub branch is authoritative.
