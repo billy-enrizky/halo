@@ -45,8 +45,8 @@ result:
     baseline: null
     value: null
   - label: seq 1k, batch 16 (largest that fits)
-    baseline: 5.33
-    value: 4.9933
+    baseline: 5.31
+    value: 4.98
   - label: seq 2k, batch 8 (largest that fits)
     baseline: 5.32
     value: 4.98
@@ -103,7 +103,7 @@ agents:
   model: rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
 notes: 'Every number quoted in competition/SUBMISSION.md is held here. Nine defined points give a geometric mean of 1.0977x:
   1.0000x at 1,024, batch 1 (the full-Liger-off base path; the fused control measured 0.9132x and the native-head fallback
-  0.9429x), 1.2549x, 1.1818x, 1.1250x and 1.0669x at batch 1, 1.0674x, 1.0683x, 1.0669x and 1.0690x at the largest batch.
+  0.9429x), 1.2549x, 1.1818x, 1.1250x and 1.0669x at batch 1, 1.0663x, 1.0683x, 1.0669x and 1.0690x at the largest batch.
   The 1,024 batch-1 point is a same-job A/B of the base path
   against the base; the other points are the original sweep launches. Peak allocation falls 129.10 to 80.00 GiB at 16,384.
   The base side adds --use_liger_kernel=false; both sides share the recipe, rows, ranks and seed. Agent trajectories are submitted:
