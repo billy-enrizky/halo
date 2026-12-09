@@ -6,11 +6,14 @@ Track: `ft-gpt-oss`. Source branch: <https://github.com/billy-enrizky/halo/tree/
 
 Halo's completion spans could not train gpt-oss's analysis channel: the bounded policy cut the span at the final-channel opener, so every earlier SFT trained the answer alone and the model wrote its own analysis at test time, where it copied the credential. A joined completion span runs from the analysis opener through the final channel to `<|return|>`, training both channels on a target whose reasoning names the kind and states the rule. On 300 held-out diffs the material leak falls from 0.7267 to 0.2967 and specific-kind naming rises from 0.7333 to 0.8933; the leak is reduced, not removed.
 
+<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
+update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+
 ## Track
 
 - Track: ft-gpt-oss
 - Model: unsloth/gpt-oss-20b-BF16, a 20B Mixture-of-Experts text model with a harmony reasoning channel
-- Best-use tracks: modal, nebius
+- Best-use tracks: modal
 - Team lead: @billy-enrizky
 - Branch of the public fork that holds the final code: ft-gpt-oss
 
@@ -68,11 +71,6 @@ negative is recorded in `competition/results/gptoss-r32-2400-summary.json`.
 
 The public X post records the submitted 2,400-step point (218 to 89 material). The public writeup linked from the manifest is the Space.
 
-Nebius Token Factory judged 10 saved replies per side from the 300-step control run on the kind axis with no GPU in the loop. It found the
-kind named on all 10 of each side and agreed with the keyword test on 8 of 10, so it confirms the tuned replies
-name a kind but is more lenient than the 300-row keyword test. Its verdicts are in
-`competition/results/nebius-judge-gptoss.json`.
-
 ## How to reproduce
 
 ```bash
@@ -109,6 +107,13 @@ same 300 rows measured 207/300 material, 180/300 whole and 217/300 kind; the can
 original 218/190/220 record, and the difference is within the Wilson interval. By kind, the 2,400-step
 adapter repeats material on AWS access key ID 34/58, GitHub personal access token 16/44, Slack bot token 8/51, Stripe secret key 16/62, database password 10/43, private key 5/42. The base already answers and rotates on every row, so this is not a task the base cannot do
 at all. The data is synthetic, one GPU pair is measured, and the eval is greedy and single-run.
+
+## Platforms used
+
+- **Modal**: the training run and every base and adapter evaluation behind this `ft-gpt-oss` entry, on the Halo 1.3.0 Hopper image. The shared best-use platform evidence is on the `work` branch and the portfolio Space.
+- **Hugging Face Hub**: the public base checkpoint, the adapter, and the neutral secret-review datasets.
+
+
 
 ---
 
