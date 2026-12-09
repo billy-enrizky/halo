@@ -21,8 +21,8 @@ result:
   conditions: reference row nemotron-3.5-lightning-sft-lora-ep8 (scripts/benchmarks/reference/rows.yaml), 25 steps, one discarded warm-up launch per side per point, 3 interleaved repeats per side, base e4048dd7cbbfbc71dacf58281fa0f9063675af9f. The four shape-policy points (1k, 2k, 4k and 8k batch 1) are same-job A/Bs on code commit 4c245ee1; the other seven points are from the 2ec4a1e1 fused-scan sweep, where the shape policy is inactive. The head fuses the Mamba scan for single-document rows and skips reentrant recompute up to 8,192 tokens per block call. The remaining seven points keep the memory-bounded checkpointed path. All eleven points are measured; the geometric mean is computed from the composite record. Every launch passed the seven kit checks.
   points:
   - label: seq 1k, batch 1
-    baseline: 2593.5296732391994
-    value: 3350.1014016559016
+    baseline: 2593.5
+    value: 3350.1
     speedup: 1.2917
     base_peak_gib: 13.41
     head_peak_gib: 24.98
@@ -33,8 +33,8 @@ result:
     base_peak_gib: 54.75
     head_peak_gib: 52.56
   - label: seq 2k, batch 1
-    baseline: 4408.488742336296
-    value: 5667.752641190033
+    baseline: 4408.5
+    value: 5667.8
     speedup: 1.2856
     base_peak_gib: 14.75
     head_peak_gib: 37.63
@@ -45,8 +45,8 @@ result:
     base_peak_gib: 65.45
     head_peak_gib: 62.76
   - label: seq 4k, batch 1
-    baseline: 6727.106556438054
-    value: 11576.731928024508
+    baseline: 6727.1
+    value: 11576.7
     speedup: 1.7209
     base_peak_gib: 17.41
     head_peak_gib: 44.44
@@ -57,8 +57,8 @@ result:
     base_peak_gib: 70.81
     head_peak_gib: 67.95
   - label: seq 8k, batch 1
-    baseline: 7293.301832918564
-    value: 14438.128003139176
+    baseline: 7293.3
+    value: 14438.1
     speedup: 1.9796
     base_peak_gib: 22.76
     head_peak_gib: 76.56

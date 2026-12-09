@@ -297,8 +297,8 @@ and the measured code commit is `4c245ee1`.
             "points": [
                 {
                     "label": point["label"],
-                    "baseline": point["baseline"],
-                    "value": point["value"],
+                    "baseline": round(point["baseline"], 1),
+                    "value": round(point["value"], 1),
                     "speedup": round(point["speedup"], 4),
                     "base_peak_gib": round(point["base_peak_gib"], 2),
                     "head_peak_gib": round(point["head_peak_gib"], 2),
