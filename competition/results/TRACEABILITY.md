@@ -41,21 +41,30 @@ and is still reported as a slowdown: at that size the plane is smaller than the 
 
 ## opt-inkling (branch `opt-inkling`)
 
-Records: `inkling-glu-1k-5rep.json`, `inkling-glu-2pt.json`. The official
-`inkling2-mini-sft-lora-1gpu` row, one H200, 25 steps and UltraChat:
+Records: `inkling-glu-full.json`, `inkling-glu-1k-5rep.json`, `inkling-glu-2pt.json`. The official
+`inkling2-mini-sft-lora-1gpu` row, one H200, 25 steps and UltraChat, nine of ten points defined:
 
 | Point | Base | Head | Speedup |
 | --- | ---: | ---: | ---: |
-| 1k b1, five repeats | 1,103.1 | 1,126.1 | 1.0209x |
-| 8k b1, three repeats | 2,754.9 | 3,057.9 | 1.1100x |
+| 1k b1 | 1,198.1 | 1,236.4 | 1.0000 (within noise) |
+| 1k b16 | 2,698.7 | 2,985.8 | 1.1064 |
+| 2k b1 | 2,156.0 | 2,314.3 | 1.0734 |
+| 2k b8 | 2,859.9 | 3,192.8 | 1.1164 |
+| 4k b1 | 2,665.8 | 2,957.1 | 1.1093 |
+| 4k b5 | 2,894.0 | 3,228.1 | 1.1155 |
+| 8k b1 | 2,736.4 | 3,041.0 | 1.1113 |
+| 8k b2 | 2,808.3 | 3,127.7 | 1.1137 |
+| 16k b1 | 2,605.9 | 2,875.3 | 1.1034 |
+| 32k b1 | - | - | does not fit |
 
-Both points are outside noise; the judged speedups compose to **1.0645x**. The lever is a training-side
-fused softcapped SwiGLU (8.1x forward, 5.1x backward at 8,192 tokens' assignment count, 5.6 ms per layer)
-plus Halo's multi-tensor AdamW launch enabled on H200 (240 adapters, 23.4 to 2.5 ms, bitwise equal). The
-earlier fused-head patch was flat on this row (1.0040x over four batch-1 points) and the custom four-step
-FineWeb 1.0335x was a harness artifact; both are kept as records. Lean 4 and TLA+ proofs of the gradient
-formulas and the multi-tensor partition are under `competition/formal/` on the branch. The full 1k-32k
-official sweep is running.
+`compare.py` reports **gain 1.0938 (+9.4%), 8 of 9 points outside noise, pass true**. The 1k b1 point is
+within noise in the 3-repeat sweep; a separate five-repeat run is 1,103.1 to 1,126.1, 1.0209, outside noise.
+The lever is a training-side fused softcapped SwiGLU (8.1x forward, 5.1x backward at 8,192 tokens'
+assignment count, 5.6 ms per layer) plus Halo's multi-tensor AdamW launch enabled on H200 (240 adapters,
+23.4 to 2.5 ms, bitwise equal). The earlier fused-head patch was flat on this row (1.0040x over four batch-1
+points) and the custom four-step FineWeb 1.0335x was a harness artifact; both are kept as records. Lean 4 and
+TLA+ proofs of the gradient formulas and the multi-tensor partition are under `competition/formal/` on the
+branch.
 
 ## opt-gpt-oss (branch `opt-gpt-oss`)
 

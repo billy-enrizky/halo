@@ -99,9 +99,9 @@ Qwen's base from 30.67 to 3.00 percent, Inkling's from 11.00 to 1.67, and Gemma'
 intercepts, explains only 53 percent of the variance across 52 measured points. Per-family log-BT fits are not
 usable as predictors: Muse's slope is dominated by the 3.03x allocator point at 1,024 by 20, Mistral's speedup
 falls at the largest batch, Gemma's fitted crossing sits below its measured range, and Qwen's is flat. The losses
-are shape-specific: Qwen 0.9130x at 1,024, while every Inkling point of the submitted SITU plus AdamW patch wins
-(1.0209 at 1k and 1.1100 at 8k); the earlier head-only Inkling patch was 0.9971x at 1,024 and 0.9658x at 16,384
-batch 1 and is superseded.
+are shape-specific: Qwen 0.9130x at 1,024, while the submitted Inkling SITU plus AdamW patch is 1.0938 over its
+full nine-point official sweep with 8 points outside noise, and 1.0209 at 1k over five repeats; the earlier head-only
+Inkling patch was 0.9971x at 1,024 and 0.9658x at 16,384 batch 1 and is superseded.
 
 **The measurement.** 52 deduped points across Muse, Gemma, Qwen, GPT-OSS, Mistral and Inkling, from the per-launch
 records in `competition/results`. `competition/results/fusion-crossover.json` holds the points, the pooled fit and
