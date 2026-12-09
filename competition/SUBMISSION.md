@@ -35,6 +35,16 @@ Peak allocation at 8,192 x2 falls from 116.70 to 77.17 GiB. The 3.0342x point is
 
 Modal ran the optimization jobs behind this entry at 8x H200: the base and candidate SFT A/B, the fused-only head isolation at 4,096 tokens, and the parity probes in `competition/results/`. The public checkpoint and data are on the Hugging Face Hub.
 
+## Combined portfolio
+
+This branch also carries the combined portfolio for the AWS Best Overall award: seven optimization entries
+(opt-meta, opt-gemma, opt-hf, opt-inkling, opt-gpt-oss, opt-mistral, opt-nemotron), seven post-training entries
+(ft-meta, ft-hf, ft-inkling, ft-gemma, ft-nemotron, ft-mistral, ft-gpt-oss), and the seven best-use rows
+(Modal, Baseten, Nebius, OpenRouter, Firecrawl, Lovable, White Circle), plus Daytona as a verification platform.
+The public surfaces are the Space and the Secret Review Arena on Lovable. The Inkling entry adds Lean 4 and
+TLA+ proofs of its activation gradient and multi-tensor partition under `competition/formal/`. Per-track
+records are in `competition/PORTFOLIO.md` and `competition/results/TRACEABILITY.md`.
+
 ## How to reproduce
 
 ```bash
