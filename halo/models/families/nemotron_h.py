@@ -33,6 +33,14 @@ _MAX_PADDED_AREA = 1.25
 # recurrence grows with the chunk count. The policy therefore applies only in the 8,192-to-16,383 window.
 # The vendored mamba-ssm Triton chunk scan is the submitted path; HALO_NEMOTRON_FUSED_SCAN=0 keeps the reference.
 _FUSED_SCAN = os.environ.get("HALO_NEMOTRON_FUSED_SCAN", "1").strip().lower() not in {"0", "false", "no", "off"}
+# Below this many tokens in a row the Triton scan's launch and state-passing setup outweigh the
+# grouped body's, so batch-1 short rows keep the reference path. The official 1k and 2k batch-1
+# points measure slightly below 1.0x with the fused scan; 4k batch 1 already gains 1.41x.
+_FUSED_SCAN_MIN_TOKENS = 4096
+# Up to this many tokens in a block call, the eager activations fit and recompute only repeats work.
+# The official batch-1 points at 1k-8k are 1.30x to 1.41x faster with recompute off per block; the
+# largest-batch points stay above this and keep the memory-bounded checkpointed path.
+_GC_MAX_TOKENS = int(os.environ.get("HALO_NEMOTRON_GC_MAX_TOKENS", "8192") or 0)
 
 _LONG_SCAN_CHUNK = 64
 _LONG_SCAN_FROM = 8192
@@ -71,6 +79,11 @@ def _resolve_row_layout(seq_idx: torch.Tensor) -> _RowLayout:
         tuple(tuple(lengths) for lengths in per_row),
         _padded_batches([length for lengths in per_row for length in lengths]),
     )
+
+
+def _fused_scan_selected(layout: _RowLayout | None, tokens: int) -> bool:
+    """The fused Triton scan owns single-document rows from the shape where it first beats the reference."""
+    return _FUSED_SCAN and layout is None and tokens >= _FUSED_SCAN_MIN_TOKENS
 
 
 # Every Mamba layer of a forward and its recompute read one host copy of the row's boundaries.
@@ -224,7 +237,7 @@ def _document_chunk_scan(
                 )
             return _scan_documents(layout, hidden_states, dt, A, B, C, initial_states=None, **scan_arguments)
         with torch.profiler.record_function("nemotron.scan"):
-            if _FUSED_SCAN and layout is None:
+            if _fused_scan_selected(layout, hidden_states.shape[0] * hidden_states.shape[1]):
                 from halo.kernels.nemotron_scan import fused_chunk_scan
 
                 output, final_state = fused_chunk_scan(
@@ -367,6 +380,7 @@ def apply_nemotron_h_patches() -> None:
     verify_upstream_parameters(peft_mamba_check, ("peft_config", "model", "target_name"), patch)
     nemotron_modeling.mamba2_chunk_scan = _document_chunk_scan
     nemotron_modeling.mamba2_split_conv1d_scan_combined = _no_fused_scan
+    nemotron_modeling.NemotronHBlock._halo_gc_max_tokens = _GC_MAX_TOKENS
     _patch_mamba_mixer()
     _patch_radio_layer_scale()
     _patch_peft_mamba_target_check(peft_mamba_check)

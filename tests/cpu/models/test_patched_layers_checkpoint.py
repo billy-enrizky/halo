@@ -91,6 +91,31 @@ def test_a_plain_class_takes_the_replacement_as_is():
     assert owner.forward is replacement
 
 
+@pytest.mark.parametrize(
+    ("shape", "checkpointed"),
+    [((2, 2, 3), False), ((3, 2, 3), True)],
+    ids=["at_limit", "above_limit"],
+)
+def test_a_family_token_limit_skips_recompute_only_below_its_bound(shape, checkpointed):
+    """Nemotron's small rows keep the same block and math while dropping the replay pass."""
+    calls = []
+
+    class Layer(GradientCheckpointingLayer):
+        _halo_gc_max_tokens = 4
+
+        def forward(self, hidden_states):
+            return hidden_states * 2
+
+    layer = Layer().train()
+    layer.gradient_checkpointing = True
+    layer._gradient_checkpointing_func = lambda function, *args: calls.append(function) or function(*args)
+    hidden = torch.ones(shape, requires_grad=True)
+
+    assert torch.equal(layer(hidden), hidden * 2)
+    assert bool(calls) is checkpointed
+    assert layer.gradient_checkpointing is True
+
+
 def test_the_hyper_connection_marker_reads_through_the_checkpoint_wrapper():
     """``_install`` reads the marker off the class's forward to install once."""
     apply_hyper_connection_patches(tiny_family_model(TINY_MOE_FAMILIES["deepseek_v4"]).config)

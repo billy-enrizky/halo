@@ -230,6 +230,23 @@ def test_a_row_of_one_document_takes_no_layout(monkeypatch):
 
 
 @pytest.mark.parametrize(
+    ("tokens", "layout", "expected"),
+    [
+        (1024, None, False),
+        (2048, None, False),
+        (4095, None, False),
+        (4096, None, True),
+        (32768, None, True),
+        (32768, "documents", False),
+    ],
+    ids=["1k", "2k", "below_4k", "4k", "32k", "multi_document"],
+)
+def test_the_fused_scan_policy_keeps_short_single_document_rows_on_the_reference(tokens, layout, expected):
+    """The official 1k and 2k batch-1 points are below 1.0x on the Triton scan; 4k batch 1 is 1.41x."""
+    assert nemotron_h._fused_scan_selected(layout, tokens) is expected
+
+
+@pytest.mark.parametrize(
     ("lengths", "batches"),
     [
         ([128] * 64, 1),

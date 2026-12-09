@@ -253,9 +253,30 @@ def _with_gradient_carrying_input(layer: GradientCheckpointingLayer, args: tuple
 _stock_layer_call = GradientCheckpointingLayer.__call__
 
 
+def _layer_tokens(args: tuple, kwargs: dict) -> int | None:
+    """The hidden-state token count of a checkpointed layer call, or None when it has no 2-D tensor input."""
+    hidden = kwargs.get("hidden_states")
+    if hidden is None and args:
+        hidden = args[0]
+    if isinstance(hidden, torch.Tensor) and hidden.dim() >= 2:
+        return hidden.shape[0] * hidden.shape[1]
+    return None
+
+
 @functools.wraps(_stock_layer_call)
 def _call_with_gradient_carrying_input(self, *args, **kwargs):
     if self.gradient_checkpointing and self.training and torch.is_grad_enabled():
+        # A family may keep reentrant recompute for its memory-bound rows and skip it where the eager
+        # activations fit: the same block, weights and math, with no second forward. The limit is a
+        # class attribute so every other model keeps its configured checkpointing unchanged.
+        token_limit = getattr(self, "_halo_gc_max_tokens", 0)
+        tokens = _layer_tokens(args, kwargs) if token_limit else None
+        if tokens is not None and tokens <= token_limit:
+            self.gradient_checkpointing = False
+            try:
+                return _stock_layer_call(self, *args, **kwargs)
+            finally:
+                self.gradient_checkpointing = True
         args, kwargs = _with_gradient_carrying_input(self, args, kwargs)
     return _stock_layer_call(self, *args, **kwargs)
 
