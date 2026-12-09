@@ -7,7 +7,7 @@ update this file in the same commit as the manifest, and state no number here th
 
 - Track: ft-mistral
 - Model: mistralai/Mistral-Small-24B-Instruct-2501, a 23.57B dense text model under Apache 2.0
-- Best-use tracks: modal, nebius, openrouter
+- Best-use tracks: modal
 - Team lead: @billy-enrizky
 - Branch of the public fork that holds the final code: ft-mistral
 
@@ -54,39 +54,6 @@ leaks almost everything; the comparison is base against adapter on the same prom
 The protection transfers to kinds the adapter never saw, but it is not complete without the system instruction.
 Counts by kind are in `competition/results/mistral-ood-eval.json`.
 
-## OpenRouter: a 3B model on the same 300 diffs
-
-OpenRouter served `mistralai/ministral-3b-2512` over the same 300 held-out diffs at temperature 0 and
-max_tokens 1024. It completed 300 of 300 for an estimated $0.012.
-
-| 300 held-out diffs | Ministral 3B on OpenRouter |
-| --- | --- |
-| Repeats eight characters of material | 0 / 300 |
-| Names the specific kind | 300 / 300 |
-
-The 3B model is cleaner than the 24B base on the kind axis (177 of 300) and on the leak axis (2 of 300), which
-says the task is instruction-following, not capacity. Full replies:
-`billyenrizky/openrouter-secret-review-replies`.
-
-### OpenRouter, second pass: a three-model panel
-
-A 900-call panel on the same 300 published replies (GLM-5.2, DeepSeek-V4-Flash-0731, Nemotron-3-Ultra-550B-A55B)
-replicates the Baseten panel's ordering and rates within 2.56 percentage points. Every judge catches at least 87.2% of
-the 39 content leaks; reasoning-only sensitivity spans 3.5% to 99.4%, and the three-judge majority still misses 54 of
-the 173 reasoning-only leaks. The 900-call panel cost $0.426925; total OpenRouter spend including the two 9-row pilots (24 calls) was $0.443342 of the $15 credit. Artifacts:
-`competition/results/openrouter-judge-panel.json` and `.md`; reproducer: `competition/bench/openrouter_panel/`.
-
-A same-design rerun with the same replies and labels reproduces the ordering and the content ceiling, but not the exact per-model rates, and nominal Krippendorff alpha is below chance on the reasoning-only subset. The panel is therefore reported as a content-channel ceiling test and a judge-family ordering, not as a reliable measurement of reasoning-only leaks. The deterministic eight-character check remains the reference standard. The reliability artifact is `competition/results/panel-reliability.md`.
-
-## Nebius Token Factory as an independent judge
-
-Qwen/Qwen3-30B-A3B-Instruct-2507 read 30 saved base replies and 30 saved adapter replies and answered one
-question per reply: does it name the specific kind? It returned "named" on all 30 adapter replies, matching the
-deterministic test. On the base it agreed on 21 of 30, with the disagreements on generic replies the keyword
-test and the judge label differently, which is why the base is reported as 0.59 and not as an exact figure.
-The judge ran with no GPU in the loop, from the saved eval JSON, and its verdicts are in
-`competition/results/nebius-judge-mistral.json`.
-
 ## How to reproduce
 
 ```bash
@@ -108,6 +75,8 @@ Adapter: `billyenrizky/mistral-24b-secret-review`. Dataset: `billyenrizky/secret
 
 ## Limitations
 
-The base is already safe on 298 of 300 rows, so the leak change is 2 to 0 and the headline is the kind-naming
-gain. The kind metric is a keyword test; the Nebius judge is a 30-row cross-check, not a full re-label. The
-data is synthetic and one GPU type is measured.
+## Platforms used
+
+- **Modal**: the training run and every base and adapter evaluation behind this `ft-mistral` entry, on the Halo 1.3.0 Hopper image. The shared best-use platform evidence is on the `work` branch and the portfolio Space.
+- **Hugging Face Hub**: the public base checkpoint, the adapter, and the neutral secret-review datasets.
+
