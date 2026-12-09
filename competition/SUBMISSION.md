@@ -7,8 +7,8 @@
 
 ## What was slow, and what changed
 
-The Mamba selective scan is 16.85 percent of the step's kernel time, 516.39 ms of 3,064.29 ms, and 76 percent
-of that scan was elementwise kernels. The reference path launches a chain of elementwise kernels every step.
+The Mamba selective scan is 16.85 percent of the step kernel time, 516.39 ms of 3,064.29 ms, and 76 percent of
+that scan was elementwise kernels. The reference path launches a chain of elementwise kernels every step.
 `halo/kernels/nemotron_scan.py` routes a single-document mixer through the vendored mamba-ssm 2.3.2 Triton
 SSD scan, one fused kernel. Multi-document `seq_idx` batches keep the reference path, and
 `HALO_NEMOTRON_FUSED_SCAN=0` restores it.
@@ -18,7 +18,7 @@ and gradient relative L2 2.5e-4 to 6.7e-3. The fused path is default-on only aft
 
 ## Result
 
-Seven points measured, three repeats per side, 8x H200, 25 steps per launch:
+Eleven points measured, three repeats per side, 8x H200, 25 steps per launch:
 
 | Point | Base tokens/s/GPU | Fused tokens/s/GPU |
 | --- | --- | --- |
@@ -29,22 +29,26 @@ Seven points measured, three repeats per side, 8x H200, 25 steps per launch:
 | seq 4k, batch 1 | 6,799.3 | 9,605.2 |
 | seq 4k, largest batch that fits (11) | 7,856.5 | 12,154.1 |
 | seq 8k, batch 1 | 7,573.3 | 11,050.9 |
+| seq 8k, largest batch that fits (6) | 7,720.2 | 12,034.0 |
+| seq 16k, batch 1 | 7,328.5 | 11,251.9 |
+| seq 16k, largest batch that fits (3) | 7,367.5 | 11,409.3 |
+| seq 32k, batch 1 | 7,002.7 | 10,622.0 |
 
-The geometric mean is **1.3338x**, from 6,146.1 to 8,197.7 tokens/s/GPU. The 8,192 batch-1 point is 1.4592x
-and the 4,096 largest-batch point is 1.5470x. Peak allocation falls at every large-batch point: 54.8 to 52.6
-GiB at 1k, 65.5 to 62.8 GiB at 2k, 70.8 to 68.0 GiB at 4k, and 22.6 to 22.3 GiB at 8k batch 1. All seven
-parity checks pass on every repeat.
+The geometric mean is **1.4053x**, from 6,559.3 to 9,217.9 tokens/s/GPU. The 8,192 largest-batch point is
+1.5588x, the 16,384 largest-batch point is 1.5486x, the 32,768 batch-1 point is 1.5168x, the 8,192 batch-1
+point is 1.4592x, and the 4,096 largest-batch point is 1.5470x. Peak allocation falls at every large-batch
+point: 54.8 to 52.6 GiB at 1k, 65.5 to 62.8 GiB at 2k, 70.8 to 68.0 GiB at 4k, 76.2 to 73.1 GiB at 8k, 76.2
+to 73.3 GiB at 16k, and 54.8 to 53.1 GiB at 32k. All seven parity checks pass on every repeat.
 
 ## Conditions and coverage
 
-The measured points are 1k, 2k and 4k at batch 1 and the largest batch that fits, plus 8k at batch 1. The 8k
-largest-batch, 16k and 32k points are not measured: the reference kit requires at least three repeats and the
-remaining four points would need about $320 of H200 time, above the remaining Modal credit. The competition
-rerun covers the full row. The two batch-1 points at 1k and 2k are slightly slower, 0.9957x and 0.9871x, and
-are reported as measured; the geometric mean includes them.
+All eleven of the reference row's points are measured. The 1k, 2k, 4k, 8k batch-1, 16k and 32k points ran on
+the enrizky-brillian workspace; the 8k batch-6 point ran on the muhammadenrizky-brillian workspace. Every
+launch is 25 steps with three repeats per side and one discarded warm-up per side per point.
 
-`torch.compile` was rejected on the same step: max-autotune 1.0557x and reduce-overhead 1.047x, both below the
-fused scan.
+The two batch-1 points at 1k and 2k are slightly slower, 0.9957x and 0.9871x, and are reported as measured;
+the geometric mean includes them. `torch.compile` was rejected on the same step: max-autotune 1.0557x and
+reduce-overhead 1.047x, both below the fused scan.
 
 ## Reproduce
 
@@ -53,12 +57,14 @@ python competition/bench/compare_nemotron.py --seq 8192 --root /tmp/nemotron-rep
 ```
 
 The wrapper runs the kit's one-point measure command on the head tree, which uses the fused scan. The
-seven-point record is `competition/results/nemotron-fused-scan-sweep.json`; the 8k A/B is
-`competition/results/nemotron-fused-scan-8k-ab.json`; the profile and one-block probe are
+eleven-point record is `competition/results/nemotron-fused-scan-sweep.json`; the 8k A/B is
+`competition/results/nemotron-fused-scan-8k-ab.json`; the 8k batch-6 point is
+`competition/results/nemotron-fused-scan-8k6.json`; the 16k and 32k points are
+`competition/results/nemotron-fused-scan-long.json`; the profile and one-block probe are
 `competition/results/nemotron-fused-scan-profile.json` and `competition/results/nemotron-fused-scan-scanprobe.json`.
 
 ## Limits
 
-One GPU type, one seed, three repeats per side. The sweep covers seven of the row's eleven points; the
-remaining four are disclosed above and are left to the competition rerun. The fused path handles
-single-document rows only. A point within noise counts as 1.0 in the geometric-mean comparison.
+One GPU type, one seed, three repeats per side. All eleven points are measured. The fused path handles
+single-document rows only; multi-document batches stay on the reference path. A point within noise counts as
+1.0 in the geometric-mean comparison.

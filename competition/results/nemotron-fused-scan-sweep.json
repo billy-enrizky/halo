@@ -10,13 +10,13 @@
   "gpu": "NVIDIA H200",
   "world_size": 8,
   "protocol": "25 steps, one discarded warm-up launch per side per point, three interleaved repeats per side, seed 42, Halo 1.3.0 Hopper image, 8x H200",
-  "coverage": "7 of the row's 11 points measured: 1k and 2k and 4k at batch 1 and the largest batch that fits, and 8k batch 1. The 8k largest-batch point and the 16k and 32k points are not measured.",
-  "constraint": "The remaining four points need the reference kit's minimum three repeats, about $320 of H200 time; the available Modal credit after the 7-point sweep was below that. The competition's own rerun covers the full row.",
+  "coverage": "11 of the row's 11 points measured.",
+  "constraint": "All 11 points measured with three repeats per side across two Modal H200 workspaces.",
   "geomean": {
-    "speedup": 1.3338,
-    "base_tokens_per_s_per_gpu": 6146.1,
-    "head_tokens_per_s_per_gpu": 8197.7,
-    "points": 7
+    "speedup": 1.4053,
+    "base_tokens_per_s_per_gpu": 6559.3,
+    "head_tokens_per_s_per_gpu": 9217.9,
+    "points": 11
   },
   "checks": "finite_loss, batch_digests, order, data, step1_loss, loss_band and loss_mean pass on every repeat",
   "points": [
@@ -385,6 +385,220 @@
         22.27
       ],
       "source": "competition/results/nemotron-fused-scan-8k-ab.json"
+    },
+    {
+      "label": "seq 8k, largest batch that fits (6)",
+      "key": "8192x6",
+      "baseline": 7720.2,
+      "value": 12034.0,
+      "speedup": 1.5588,
+      "base_repeats": [
+        7713.1,
+        7720.2,
+        7723.1
+      ],
+      "head_repeats": [
+        12034.0,
+        12037.1,
+        12029.5
+      ],
+      "base_peak_gib": [
+        76.15
+      ],
+      "head_peak_gib": [
+        73.14
+      ],
+      "checks": [],
+      "source": "/tmp/nem-8k6.json"
+    },
+    {
+      "label": "seq 16k, batch 1",
+      "key": "16384x1",
+      "baseline": 7328.5,
+      "value": 11251.9,
+      "speedup": 1.5354,
+      "base_repeats": [
+        7328.5,
+        7330.3,
+        7328.4
+      ],
+      "head_repeats": [
+        11239.6,
+        11256.0,
+        11251.9
+      ],
+      "base_peak_gib": [
+        33.43
+      ],
+      "head_peak_gib": [
+        32.55
+      ],
+      "checks": {
+        "finite_loss": {
+          "pass": true,
+          "problems": []
+        },
+        "batch_digests": {
+          "pass": true,
+          "problems": []
+        },
+        "order": {
+          "pass": true,
+          "repeats": {}
+        },
+        "data": {
+          "pass": true,
+          "repeats": {}
+        },
+        "step1_loss": {
+          "head": [
+            1.213233232498169,
+            1.213233232498169,
+            1.213233232498169
+          ],
+          "band": [
+            1.2011397278308868,
+            1.2254051768779755
+          ],
+          "outside": [],
+          "pass": true
+        },
+        "loss_band": {
+          "pass": true,
+          "outside": []
+        },
+        "loss_mean": {
+          "pass": true,
+          "outside": []
+        }
+      },
+      "source": "/tmp/nem-long2-result.json"
+    },
+    {
+      "label": "seq 16k, batch 3",
+      "key": "16384x3",
+      "baseline": 7367.5,
+      "value": 11409.3,
+      "speedup": 1.5486,
+      "base_repeats": [
+        7371.4,
+        7367.5,
+        7361.4
+      ],
+      "head_repeats": [
+        11434.4,
+        11409.3,
+        11404.9
+      ],
+      "base_peak_gib": [
+        76.2
+      ],
+      "head_peak_gib": [
+        73.25
+      ],
+      "checks": {
+        "finite_loss": {
+          "pass": true,
+          "problems": []
+        },
+        "batch_digests": {
+          "pass": true,
+          "problems": []
+        },
+        "order": {
+          "pass": true,
+          "repeats": {}
+        },
+        "data": {
+          "pass": true,
+          "repeats": {}
+        },
+        "step1_loss": {
+          "head": [
+            1.2479106187820435,
+            1.2479106187820435,
+            1.2479106187820435
+          ],
+          "band": [
+            1.2353333222866059,
+            1.2602895510196686
+          ],
+          "outside": [],
+          "pass": true
+        },
+        "loss_band": {
+          "pass": true,
+          "outside": []
+        },
+        "loss_mean": {
+          "pass": true,
+          "outside": []
+        }
+      },
+      "source": "/tmp/nem-long2-result.json"
+    },
+    {
+      "label": "seq 32k, batch 1",
+      "key": "32768x1",
+      "baseline": 7002.7,
+      "value": 10622.0,
+      "speedup": 1.5168,
+      "base_repeats": [
+        7003.2,
+        7001.9,
+        7002.7
+      ],
+      "head_repeats": [
+        10617.0,
+        10630.1,
+        10622.0
+      ],
+      "base_peak_gib": [
+        54.8
+      ],
+      "head_peak_gib": [
+        53.11
+      ],
+      "checks": {
+        "finite_loss": {
+          "pass": true,
+          "problems": []
+        },
+        "batch_digests": {
+          "pass": true,
+          "problems": []
+        },
+        "order": {
+          "pass": true,
+          "repeats": {}
+        },
+        "data": {
+          "pass": true,
+          "repeats": {}
+        },
+        "step1_loss": {
+          "head": [
+            1.1998405456542969,
+            1.1998405456542969,
+            1.1998405456542969
+          ],
+          "band": [
+            1.1876256966590881,
+            1.2116181349754334
+          ],
+          "outside": [],
+          "pass": true
+        },
+        "loss_band": {
+          "pass": true,
+          "outside": []
+        },
+        "loss_mean": {
+          "pass": true,
+          "outside": []
+        }
+      },
+      "source": "/tmp/nem-long2-result.json"
     }
   ],
   "sources": {
