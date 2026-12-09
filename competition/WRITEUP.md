@@ -6,6 +6,9 @@ Track: `ft-nemotron`. Source branch: <https://github.com/billy-enrizky/halo/tree
 
 The secret-review task on Nemotron 3.5 Lightning at EP1 with FSDP2-sharded experts. Trained on reviews alone the model gets worse than its base, because at inference it writes its own reasoning and quotes the credential there. Training on targets that open with a short, safe reasoning block takes the held-out leak from 263 of 300 to 6 of 300 on secret material, and from 242 of 300 to 5 of 300 on the whole value.
 
+<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
+update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+
 ## Track
 
 - Track: ft-nemotron
@@ -56,6 +59,11 @@ torchrun --nproc_per_node=8 scripts/training/sft.py competition/companion/secret
 
 The recipe sets `expert_parallel_size: 1` and `fsdp_shard_ep1_experts: true`; the `ep8` in Halo's reference config name is not this run's expert-parallel setting. The training runs on eight H200 ranks with FSDP2 sharding the experts.
 
+## Platforms used
+
+- **Modal**: the training run and every base and adapter evaluation behind this `ft-nemotron` entry, on the Halo 1.3.0 Hopper image. The shared best-use platform evidence is on the `work` branch and the portfolio Space.
+- **Hugging Face Hub**: the public base checkpoint, the adapter, and the neutral secret-review datasets.
+
 ## What it builds on
 
 - `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16`, revision `a9904d24bcc1d289a1950fa9d2b978c47cf903b9`
@@ -71,6 +79,7 @@ cannot load, and PEFT refuses `out_proj` on a Mamba model. The data is synthetic
 ## Acknowledgment
 
 - Rules read and accepted by: @billy-enrizky, 2026-12-01
+
 
 ---
 

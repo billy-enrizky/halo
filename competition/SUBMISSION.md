@@ -53,6 +53,11 @@ torchrun --nproc_per_node=8 scripts/training/sft.py competition/companion/secret
 
 The recipe sets `expert_parallel_size: 1` and `fsdp_shard_ep1_experts: true`; the `ep8` in Halo's reference config name is not this run's expert-parallel setting. The training runs on eight H200 ranks with FSDP2 sharding the experts.
 
+## Platforms used
+
+- **Modal**: the training run and every base and adapter evaluation behind this `ft-nemotron` entry, on the Halo 1.3.0 Hopper image. The shared best-use platform evidence is on the `work` branch and the portfolio Space.
+- **Hugging Face Hub**: the public base checkpoint, the adapter, and the neutral secret-review datasets.
+
 ## What it builds on
 
 - `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16`, revision `a9904d24bcc1d289a1950fa9d2b978c47cf903b9`
