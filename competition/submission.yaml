@@ -161,7 +161,7 @@ builds_on:
 - "Liger Kernel 0.8.4 GPT-OSS applier (https://github.com/linkedin/Liger-Kernel)"
 - "transformers 5.24.1 gpt_oss implementation and its router auxiliary loss"
 - "HuggingFaceFW/fineweb-edu sample-10BT revision 87f09149ef4734204d70ed1d046ddc9ca3f2b8f9"
-writeup: "https://huggingface.co/spaces/billyenrizky/muse-glimmer-fused-head"
+writeup: https://huggingface.co/spaces/billyenrizky/halo-opt-gpt-oss
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
