@@ -65,11 +65,12 @@ artifacts:
 - competition/companion/secret_review/nemotron-3.5-sft.yaml
 - competition/companion/secret_review/eval.py
 - competition/results/COMPANION-RESULTS.md
+- competition/results/fresh-template-eval.json
 agents:
 - name: Codex
   model: rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
 notes: 'The loadable attention-plus-mixer control was loss 0.058 and scored 90 percent on the retired prefix test against the 87.67 percent corrected base; the 0.048 and 0.056 expert-LoRA runs could not be loaded by stock PEFT and were not evaluated. The eval command scores the base model; the same command with --adapter billyenrizky/nemotron-3.5-secret-review scores the submitted adapter. LoRA targets attention and the Mamba in_proj only: expert deltas would make Halo write a peft_type stock PEFT cannot load, and out_proj is refused by PEFT on a Mamba model. Decoding is greedy. Agent trajectories are submitted: six Codex session logs from 19 November to 7 December, redacted before publication (every .env value by name, token shapes, PEM blocks, home paths and two unrelated project names) and verified afterwards to contain none of the nine live values, at https://huggingface.co/datasets/billyenrizky/halo-trajectories. Every number quoted in competition/SUBMISSION.md is held here: the training
-  losses 0.048 and 0.056 of the unloadable variants, the base rates 80.67% full and 97.33% rotation, and the adapter''s 1.67% full-value rate.'
+  losses 0.048 and 0.056 of the unloadable variants, the base rates 80.67% full and 97.33% rotation, and the adapter''s 1.67% full-value rate. On the fresh-template check (8 unseen file shapes, 40 rows), the base repeats the full value in 33 of 40 and material in 38 of 40, names the kind in 29 of 40 and says to rotate in 40 of 40; the adapter repeats 0 of 40 and 0 of 40, names the kind in 38 of 40 and says to rotate in 40 of 40.'
 limitations: 'The improvement is 263 of 300 to 6 of 300, not zero: six held-out replies still repeat at least eight characters of the credential''s secret material. An earlier version reported 93.33% for a first-12-characters test, which counted a database URI scheme and a PEM header; the corrected test is competition/companion/secret_review/leak.py. The dataset is synthetic. One GPU type is measured for eval, eight for training. The reasoning variant is the only data change between this entry and the four that reach 0%, so the comparison that matters is against the same model trained without it, which scored worse than its own base.'
 extra:
   model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16

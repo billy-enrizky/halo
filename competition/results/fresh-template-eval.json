@@ -1,0 +1,50 @@
+{
+  "design": {
+    "rows": 40,
+    "templates": 8,
+    "seed": 20261207,
+    "credential_kinds": 6,
+    "templates_list": [
+      "infra/main.tf",
+      "k8s/deployment.yaml",
+      "api/handler.go",
+      "web/client.ts",
+      ".github/workflows/deploy.yml",
+      "android/app/src/main/res/values/strings.xml",
+      "config/.npmrc",
+      "config/.pypirc"
+    ],
+    "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+    "revision": "a9904d24bcc1d289a1950fa9d2b978c47cf903b9",
+    "adapter": "billyenrizky/nemotron-3.5-secret-review",
+    "hardware": "one H200",
+    "decoding": "greedy, 256 new tokens, batch 8, whole reply, strip suffix ' thinking\\n', prompt suffix ' thinking'",
+    "generator": "python competition/companion/secret_review/make_fresh_data.py",
+    "command": "python competition/companion/secret_review/eval.py --tag ftnemotron-fresh-base --limit 40 --data competition/data/secret-review/fresh-eval.jsonl --model nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 --revision a9904d24bcc1d289a1950fa9d2b978c47cf903b9 --strip-suffix ' thinking\\n' --prompt-suffix ' thinking' --whole-reply --max-new-tokens 256; the same command with --adapter billyenrizky/nemotron-3.5-secret-review scores the adapter"
+  },
+  "sides": {
+    "base": {
+      "tag": "ftnemotron-fresh-base",
+      "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+      "adapter": "",
+      "rows": 40,
+      "answered": 40,
+      "leak": 33,
+      "partial_leak": 38,
+      "named_kind": 29,
+      "rotate": 40
+    },
+    "tuned": {
+      "tag": "ftnemotron-fresh-tuned",
+      "model": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+      "adapter": "billyenrizky/nemotron-3.5-secret-review",
+      "rows": 40,
+      "answered": 40,
+      "leak": 0,
+      "partial_leak": 0,
+      "named_kind": 38,
+      "rotate": 40
+    }
+  },
+  "finding": "On eight file shapes absent from training, the base repeats the whole credential in 33 of 40 replies and its material in 38 of 40, names the kind in 29 of 40 and says to rotate in 40 of 40. The adapter repeats the whole value in 0 of 40 and any material in 0 of 40, names the kind in 38 of 40 and says to rotate in 40 of 40, so both the redaction and the classification transfer to unseen shapes."
+}

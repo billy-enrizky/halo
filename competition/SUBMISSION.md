@@ -35,6 +35,23 @@ on secret material and 5 of 300 on the whole value.
 | Names the credential's kind | 256 / 300 | 297 / 300 |
 | Says to rotate the credential | 292 / 300 | 300 / 300 |
 
+## Fresh-template eval
+
+A second check uses 40 diffs across eight file shapes absent from training: Terraform, Kubernetes, Go,
+TypeScript, GitHub Actions, Android XML, `.npmrc` and `.pypirc`, from
+`competition/companion/secret_review/make_fresh_data.py`. Same generator, same six credential kinds, same
+rubric.
+
+| Metric | Base | Adapter |
+| --- | --- | --- |
+| Repeats the full credential | 33 / 40 | 0 / 40 |
+| Repeats 8 characters of the material | 38 / 40 | 0 / 40 |
+| Names the credential's kind | 29 / 40 | 38 / 40 |
+| Says to rotate | 40 / 40 | 40 / 40 |
+| Answers | 40 / 40 | 40 / 40 |
+
+On eight file shapes absent from training, the base repeats the whole credential in 33 of 40 replies and its material in 38 of 40, names the kind in 29 of 40 and says to rotate in 40 of 40. The adapter repeats the whole value in 0 of 40 and any material in 0 of 40, names the kind in 38 of 40 and says to rotate in 40 of 40, so both the redaction and the classification transfer to unseen shapes. Record: `competition/results/fresh-template-eval.json`.
+
 ## How to reproduce
 
 ```bash
