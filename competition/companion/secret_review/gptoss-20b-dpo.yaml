@@ -15,6 +15,7 @@ chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
 force_chat_template: true
 
 dataset: billyenrizky/secret-review-pref
+dataset_num_proc: 1
 test_size: 0.01
 
 beta: 0.1
