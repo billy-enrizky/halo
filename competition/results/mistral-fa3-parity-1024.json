@@ -1,0 +1,18 @@
+{
+ "model_id": "mistralai/Mistral-Small-3.1-24B-Instruct-2503",
+ "revision": "6422280d08bb8453a133c022ef110d6fdef41559",
+ "seq": 1024,
+ "attention": "flash_attention_3",
+ "trainable_tensors": 320,
+ "native_loss": 1.8644882440567017,
+ "fused_loss": 1.8644882440567017,
+ "loss_abs_delta": 0.0,
+ "native_peak_gb": 55.387574195861816,
+ "fused_peak_gb": 55.668824672698975,
+ "gradient_cosine": 0.9999590010572368,
+ "gradient_max_abs_delta": 0.0024836608208715916,
+ "gradient_native_norm": 9.29974251387216,
+ "gradient_fused_norm": 9.271201503029548,
+ "hardware": "one H200",
+ "lora": "r16, alpha 32, target q_proj/k_proj/v_proj/o_proj"
+}

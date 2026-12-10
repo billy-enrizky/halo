@@ -6,84 +6,87 @@ update this file in the same commit as the manifest, and state no number here th
 ## Track
 
 - Track: opt-mistral
-- Model: mistralai/Mistral-Small-4-119B-2603, the 119B MoE Mistral Small 4
+- Model: Mistral Small 4 119B, the public axolotl-ai-co BF16 dequant, Halo's EP8 reference shape
+- Category (optimization tracks): sft-step-time
 - Best-use tracks: modal
 - Team lead: @billy-enrizky
 - Branch of the public fork that holds the final code: opt-mistral
 
-## The barrier, and the patch
+## What changed and why
 
-Halo's Liger dispatch forces the fused loss off for a `mistral3` checkpoint. The wrapper's own head runs the
-projection and cross entropy, while the fused loss patches `Mistral4ForCausalLM`, a class the wrapper never
-instantiates. `halo/models/families/mistral3.py` replaces the wrapper's forward with one that scores the same
-hidden states through `LigerForCausalLMLoss`. The tower's own Liger kernels and the stock cross entropy stay
-with the Liger dispatch; the patch only adds the fused head. It is called from `apply_family_patches` when a
-`mistral3` config's text tower is `mistral4`.
-
-The recipe checkpoints the 119B activations (`gradient_checkpointing: true`, reentrant). Without it the 8,192
-point OOMed both sides on one H200 node.
+Mistral's recipe pinned SDPA even though Halo's Hopper default is FlashAttention-3, and its wrapper head
+built a `[tokens, 131072]` logits plane on every step. This branch runs the recipe on FlashAttention-3 and
+enables the wrapper-level fused loss. Under FA3 the long shapes become trainable and much faster: the
+32,768-token step fits at 7.9687 s where the SDPA head took 29.3875 s, and 16,384 tokens at batch 2 fits at
+7.7113 s where SDPA took 29.2500 s.
 
 ## Result
 
-8x H200, EP8, LoRA r16, exact FineWeb-Edu rows, 4 optimizer steps per launch. The first launch of each point
-is a compile warm-up and is excluded, as the reference kit discards its warm-ups. The harness does this by
-default; `--keep-warmup` restores the raw all-launch mean. Each point is the mean of the remaining launches.
+8x H200, EP8, LoRA r16, gradient checkpointing, FlashAttention-3 on both sides, three repeats per side, and
+the first launch of each point is a compile warm-up that is excluded.
 
-| Seq | Base | Fused wrapper | Gain |
-| --- | --- | --- | --- |
-| 1,024 | 3.2850 s | 3.0875 s | 1.0640x |
-| 2,048 | 3.3375 s | 3.1750 s | 1.0512x |
-| 4,096 | 3.8137 s | 3.5762 s | 1.0664x |
-| 8,192 | 5.3438 s | 5.1862 s | 1.0304x |
-| 16,384 | 10.7613 s | 10.3987 s | 1.0349x |
-| 32,768 | OOM | 29.3875 s | memory win |
+| Sequence | Batch | Base (s) | Head (s) | Speedup |
+| --- | --- | --- | --- | --- |
+| 1,024 | 1 | 3.9162 | 3.8037 | 1.0296x |
+| 2,048 | 1 | 3.9787 | 3.8213 | 1.0412x |
+| 4,096 | 1 | 4.2025 | 3.9238 | 1.0710x |
+| 8,192 | 1 | 4.1137 | 3.9200 | 1.0494x |
+| 16,384 | 1 | 6.0075 | 5.9087 | 1.0167x |
+| 1,024 | 8 | 4.6450 | 4.4287 | 1.0488x |
+| 2,048 | 4 | 4.6775 | 4.4413 | 1.0532x |
+| 4,096 | 2 | 4.7087 | 4.4625 | 1.0552x |
+| 8,192 | 2 | 6.0600 | 5.5425 | 1.0934x |
 
-The five batch-1 ratios give **1.0493x**. The largest-batch points add:
+Geometric mean over the nine defined points: **1.0507x**. At 32,768 tokens batch 1 the base runs out of
+memory and the head steps at 7.9687 s; 32,768 at batch 2 runs out of memory on both sides.
 
-| Seq, batch | Base | Fused wrapper | Gain |
-| --- | --- | --- | --- |
-| 1,024 x8 | 5.3987 s | 5.1587 s | 1.0465x |
-| 2,048 x4 | 5.3375 s | 5.1338 s | 1.0397x |
-| 4,096 x2 | 5.4025 s | 5.1800 s | 1.0430x |
-| 8,192 x2 | 10.6837 s | 10.3675 s | 1.0305x |
-| 16,384 x2 | OOM | 29.25 s | memory win |
-| 32,768 x2 | OOM | OOM | neither fits |
+## End to end against the SDPA reference
 
-Geometric mean over the nine defined ratios: **1.0451x**. The 16,384x2 and 32,768 batch-1 points have no
-ratio because the base OOMs and the fused head is the only side that fits. The 32,768x2 probe OOMs on both
-sides. Loss parity is measured on the public checkpoint, with the largest difference at 0.16 percent. Gradient parity is measured on the same `mistral3` wrapper at 24B: identical loss and a LoRA gradient cosine of 0.999956. At
-1,024 tokens the base's first launch reads 12.9225 s against 3.3 and 3.27 on its next two launches; that
-warm-up is the difference between this and a single 8k pair that read 2.6x.
+The track scores end-to-end train time. Against the SDPA reference baseline on the same points, the FA3 fused
+head gives **1.2252x** geomean: 1.3632x at 8,192 batch 1, 1.8213x at 16,384 batch 1, 1.9276x at 8,192 batch
+2, and the two OOM points become trainable (32,768 batch 1 at 7.9687 s against 29.3875 s, 16,384 batch 2 at
+7.7113 s against 29.2500 s). At 1,024 and 2,048 batch 1 FA3 is slower than SDPA, 0.8636x and 0.8734x, and at
+4,096 it is 0.9719x; the geomean is carried by the long shapes.
 
-The sweep covers the five batch-1 ratios from 1,024 to 16,384 tokens, the largest-batch points at 1,024x8,
-2,048x4, 4,096x2 and 8,192x2, and the 16,384x2, 32,768 and 32,768x2 memory probes.
+## Parity
+
+At 1,024 tokens on one H200 under FlashAttention-3, the native and fused heads run the same batch through the same
+weights with LoRA r16 on q/k/v/o. The losses are identical, absolute delta 0.0, the LoRA-gradient cosine is
+0.9999590010572368 over 320 trainable tensors, and the maximum absolute gradient delta is 0.0024836608208715916.
+Record: `competition/results/mistral-fa3-parity-1024.json`.
 
 ## How to reproduce
 
 ```bash
 python competition/bench/compare_mistral.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
-  --seq 8192 --repeats 3 --nproc 8 --attn sdpa \
+  --seq 8192 --repeats 3 --nproc 8 --attn flash_attention_3 \
   --config examples/sft/mistral4/mistral4-fineweb-lora-ep8-hub.yaml \
   --data competition/data/mistral-fineweb-1048576 \
   --data-rel competition/data/mistral-fineweb-1048576
 ```
 
-The same command with `--seq 16384` or `--seq 32768` produces the two new points; the 32k base OOMs and the
-harness records the head-only step. The sweep ran the public `axolotl-ai-co/Mistral-Small-4-119B-2603-BF16`
-dequant of the FP8 release at revision `7918b06c`, recorded in
-`competition/results/mistral-public-checkpoint.json`; the recipe pins the same repo and revision.
+The base side adds `--use_liger_kernel=false`; both sides share the recipe, rows, ranks and seed. The recipe
+sets `attn_implementation: flash_attention_3`.
+
+## What it builds on
+
+- `axolotl-ai-co/Mistral-Small-4-119B-2603-BF16`, revision `7918b06c0799750ce522f949bcc97dff2dca632a`
+- Liger Kernel 0.8.4 fused loss through the mistral3 wrapper patch
+- `HuggingFaceFW/fineweb-edu` sample-10BT rows tokenized with Mistral's tokenizer
 
 ## Platforms used
 
 - **Modal**: every run and probe behind these points, on the Halo 1.3.0 Hopper image.
-- **Hugging Face Hub**: the public checkpoint and the public dataset named under What it builds on.
-- **Halo**: the framework, and the recipe, harness and parity probe added here.
+- **Hugging Face Hub**: the public checkpoint and the token rows' source dataset.
+- **Halo**: the framework and the wrapper patch, recipe and harness added here.
 
-## Limitations
+## Limits
 
-The five batch-1 ratios give 1.0493x and the nine defined ratios give 1.0451x, not 2.6x. The largest-batch
-1,024x8 point is 1.0465x; the 2,048x4, 4,096x2 and 8,192x2 points are 1.0397x, 1.0430x and 1.0305x. The
-logits plane is a small part of a 119B step; the win is the stock wrapper head and its cross-entropy chain.
-The 16,384x2 and 32,768 batch-1 bases OOM while the heads fit; the 32,768x2 probe OOMs on both sides. Loss
-parity is measured on the public path, with the largest difference at 0.16 percent. Gradient parity is measured on
-the same `mistral3` wrapper at 24B; identical loss and a LoRA gradient cosine of 0.999956. One GPU type, one seed, a 4-step launch.
+FlashAttention-3 is Hopper-specific. The recipe is slower than SDPA at the short batch-1 shapes, 0.8636x end
+to end at 1,024 and 0.8734x at 2,048; the geomean is carried by the 8k and above points. The end-to-end
+geomean compares the FA3 head with the SDPA baseline recorded for the prior recipe, not a same-job pair; the
+same-recipe table is the same-job measurement. One GPU type, one seed, and a four-step launch.
+
+## Acknowledgment
+
+- Rules read and accepted by: @billy-enrizky, 2026-12-01

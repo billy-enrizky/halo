@@ -1,0 +1,88 @@
+{
+ "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+ "head_commit": "a57aff7c615257422886d709e5b0e22c334d3f66",
+ "seq": 4096,
+ "batch": 2,
+ "steps": 4,
+ "attention": "flash_attention_3",
+ "results": [
+  {
+   "seq": 4096,
+   "batch": 2,
+   "side": "base",
+   "repeat": 1,
+   "returncode": 0,
+   "wall_seconds": 131.99,
+   "step_time_seconds": 4.7025,
+   "peak_allocated_gb": null,
+   "loss": 1.98,
+   "log": "/__modal/volumes/vo-VEC8M1bgBPfVCXoVPvuyKy/bench/mistral-fa3-s4096-b2/logs/base-s4096-r1.log",
+   "status": "ok"
+  },
+  {
+   "seq": 4096,
+   "batch": 2,
+   "side": "head",
+   "repeat": 1,
+   "returncode": 0,
+   "wall_seconds": 97.51,
+   "step_time_seconds": 4.4925,
+   "peak_allocated_gb": null,
+   "loss": 1.979,
+   "log": "/__modal/volumes/vo-VEC8M1bgBPfVCXoVPvuyKy/bench/mistral-fa3-s4096-b2/logs/head-s4096-r1.log",
+   "status": "ok"
+  },
+  {
+   "seq": 4096,
+   "batch": 2,
+   "side": "head",
+   "repeat": 2,
+   "returncode": 0,
+   "wall_seconds": 97.24,
+   "step_time_seconds": 4.46,
+   "peak_allocated_gb": null,
+   "loss": 1.979,
+   "log": "/__modal/volumes/vo-VEC8M1bgBPfVCXoVPvuyKy/bench/mistral-fa3-s4096-b2/logs/head-s4096-r2.log",
+   "status": "ok"
+  },
+  {
+   "seq": 4096,
+   "batch": 2,
+   "side": "base",
+   "repeat": 2,
+   "returncode": 0,
+   "wall_seconds": 95.45,
+   "step_time_seconds": 4.705,
+   "peak_allocated_gb": null,
+   "loss": 1.981,
+   "log": "/__modal/volumes/vo-VEC8M1bgBPfVCXoVPvuyKy/bench/mistral-fa3-s4096-b2/logs/base-s4096-r2.log",
+   "status": "ok"
+  },
+  {
+   "seq": 4096,
+   "batch": 2,
+   "side": "base",
+   "repeat": 3,
+   "returncode": 0,
+   "wall_seconds": 99.14,
+   "step_time_seconds": 4.7125,
+   "peak_allocated_gb": null,
+   "loss": 1.98,
+   "log": "/__modal/volumes/vo-VEC8M1bgBPfVCXoVPvuyKy/bench/mistral-fa3-s4096-b2/logs/base-s4096-r3.log",
+   "status": "ok"
+  },
+  {
+   "seq": 4096,
+   "batch": 2,
+   "side": "head",
+   "repeat": 3,
+   "returncode": 0,
+   "wall_seconds": 93.19,
+   "step_time_seconds": 4.465,
+   "peak_allocated_gb": null,
+   "loss": 1.98,
+   "log": "/__modal/volumes/vo-VEC8M1bgBPfVCXoVPvuyKy/bench/mistral-fa3-s4096-b2/logs/head-s4096-r3.log",
+   "status": "ok"
+  }
+ ]
+}
