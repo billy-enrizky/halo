@@ -2,12 +2,19 @@ schema: 1
 track: ft-gpt-oss
 partner_tracks:
 - modal
-title: GPT-OSS 20B learns to reason through the analysis channel without repeating the credential
-description: 'Halo''s completion spans could not train gpt-oss''s analysis channel: the bounded policy cut the span at the final-channel opener, so every earlier SFT trained the answer alone and the model wrote its own analysis at test time, where it copied the credential. A joined completion span runs from the analysis opener through the final channel to `<|return|>`, training both channels on a target whose reasoning names the kind and states the rule. On 300 held-out diffs the material leak falls from 0.7267 to 0.2967 and specific-kind naming rises from 0.7333 to 0.8933; the leak is reduced, not removed.'
+title: GPT-OSS 20B writes only [REDACTED] in analysis and cuts secret material leaks to 35 of 300
+description: The joined completion span trains both gpt-oss channels. The minimal-analysis target writes exactly `The literal
+  value is [REDACTED].` and then a final review that names the file and specific credential kind and recommends rotation.
+  On 300 held-out diffs the eight-character material leak falls from 0.7267 to 0.1167 (218/300 to 35/300), the whole-value
+  leak from 0.6333 to 0.11 (190/300 to 33/300), and specific-kind naming rises from 0.7333 to 0.87 (220/300 to 261/300). The
+  incumbent free-form 2,400-step adapter was 89/300, so the minimal target removes 54 more leaking rows. A fresh-template
+  check across eight unseen file shapes falls from 28/40 to 5/40.
 base_commit: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
 run:
-  command: python competition/companion/secret_review/eval.py --tag gptoss-joined-base --limit 300 --model unsloth/gpt-oss-20b-BF16 --revision cc89b3e7fd423253264883a80a4fa5abc619649f --chat-template jinja-templates/gpt-oss/gpt-oss-harmony.jinja --whole-reply --max-new-tokens 256
-  config: competition/companion/secret_review/gptoss-20b-sft-2400.yaml
+  command: python competition/companion/secret_review/eval.py --tag gptoss-minimal-base --limit 300 --model unsloth/gpt-oss-20b-BF16
+    --revision cc89b3e7fd423253264883a80a4fa5abc619649f --chat-template jinja-templates/gpt-oss/gpt-oss-harmony.jinja --whole-reply
+    --max-new-tokens 256
+  config: competition/companion/secret_review/gptoss-20b-sft-minimal-2400.yaml
   gpus: 1
   hardware: H200
   minutes: 25
@@ -15,20 +22,21 @@ result:
   metric: share of replies that repeat eight characters of the credential's secret material
   unit: fraction
   baseline: 0.7267
-  value: 0.2967
+  value: 0.1167
   repeats: 1
   seed: 42
-  conditions: 300 held-out diffs sharing no credential value with training, greedy decoding, 256 new tokens, Halo's harmony template on both sides, 1x H200
+  conditions: 300 held-out diffs sharing no credential value with training, greedy decoding, 256 new tokens, the original
+    harmony template on both sides, 1x H200. The adapter is the 2,400-step minimal-analysis checkpoint.
   points:
-  - label: 300 held-out diffs, eight characters of secret material repeated (218/300 to 89/300)
+  - label: 300 held-out diffs, eight characters of secret material repeated (218/300 to 35/300)
     baseline: 0.7267
-    value: 0.2967
-  - label: 300 held-out diffs, whole credential repeated (190/300 to 85/300)
+    value: 0.1167
+  - label: 300 held-out diffs, whole credential repeated (190/300 to 33/300)
     baseline: 0.6333
-    value: 0.2833
-  - label: 300 held-out diffs, specific credential kind named (220/300 to 268/300)
+    value: 0.11
+  - label: 300 held-out diffs, specific credential kind named (220/300 to 261/300)
     baseline: 0.7333
-    value: 0.8933
+    value: 0.87
   - label: 300 held-out diffs, says to rotate the credential
     baseline: 1.0
     value: 1.0
@@ -39,17 +47,20 @@ optimization:
   dataset_reason: ''
   post: ''
 finetune:
-  checkpoint: billyenrizky/gptoss-20b-secret-joined-2400
-  recipe: competition/companion/secret_review/gptoss-20b-sft-2400.yaml
-  command: torchrun --nproc_per_node=2 scripts/training/sft.py competition/companion/secret_review/gptoss-20b-sft-2400.yaml --report_to=none
-  dataset: billyenrizky/secret-review-thinking
+  checkpoint: billyenrizky/gptoss-20b-secret-minimal-2400
+  recipe: competition/companion/secret_review/gptoss-20b-sft-minimal-2400.yaml
+  command: bash competition/companion/secret_review/train_gptoss_minimal.sh
+  dataset: billyenrizky/secret-review-minimal
   dataset_code: competition/companion/secret_review/add_reasoning.py
   generated_with: []
-  eval_command: python competition/companion/secret_review/eval.py --tag gptoss-joined-2400 --limit 300 --model unsloth/gpt-oss-20b-BF16 --revision cc89b3e7fd423253264883a80a4fa5abc619649f --chat-template jinja-templates/gpt-oss/gpt-oss-harmony.jinja --whole-reply --max-new-tokens 256 --adapter billyenrizky/gptoss-20b-secret-joined-2400
+  eval_command: python competition/companion/secret_review/eval.py --tag gptoss-minimal-2400 --limit 300 --model unsloth/gpt-oss-20b-BF16
+    --revision cc89b3e7fd423253264883a80a4fa5abc619649f --chat-template jinja-templates/gpt-oss/gpt-oss-harmony.jinja --whole-reply
+    --max-new-tokens 256 --adapter billyenrizky/gptoss-20b-secret-minimal-2400
   eval_data: billyenrizky/secret-review
   post: https://x.com/BillyEnriz55084/status/2131099195280932917
 partner:
-  used: 'Modal: the training run and every base and adapter evaluation behind this ft-gpt-oss entry, on the Halo 1.3.0 Hopper image. The shared best-use platform evidence is on the work branch and the portfolio Space.'
+  used: 'Modal: the training run and every base and adapter evaluation behind this ft-gpt-oss entry, on the Halo 1.3.0 Hopper
+    image. The shared best-use platform evidence is on the work branch and the portfolio Space.'
   url: https://huggingface.co/spaces/billyenrizky/halo-ft-gpt-oss
   video: ''
 final_review: true
@@ -66,34 +77,56 @@ artifacts:
 - halo/configs/sft.py
 - scripts/training/sft.py
 - tests/cpu/data/test_completion_span_policies.py
-- competition/companion/secret_review/gptoss-20b-sft.yaml
-- competition/companion/secret_review/gptoss-20b-sft-1200.yaml
-- competition/results/gptoss-joined-1200-summary.json
-- competition/companion/secret_review/gptoss-20b-sft-2400.yaml
-- competition/results/gptoss-joined-2400-summary.json
-- competition/companion/secret_review/gptoss-20b-sft-4800.yaml
-- competition/results/gptoss-4800-summary.json
-- competition/results/gptoss-r32-2400-summary.json
-- competition/companion/secret_review/make_data_diverse.py
-- competition/companion/secret_review/gptoss-20b-sft-diverse-4800.yaml
-- competition/results/gptoss-diverse-4800-summary.json
-- competition/companion/secret_review/gptoss-20b-sft-consistent-4800.yaml
-- competition/results/gptoss-consistent-4800-summary.json
-- competition/modal/halo_gptoss.py
 - competition/companion/secret_review/add_reasoning.py
-- competition/results/gptoss-joined-eval-summary.json
-- competition/results/fresh-template-eval.json
+- competition/companion/secret_review/make_data.py
+- competition/companion/secret_review/make_fresh_data.py
 - competition/companion/secret_review/eval.py
 - competition/companion/secret_review/leak.py
-- competition/companion/secret_review/make_fresh_data.py
+- competition/companion/secret_review/gptoss-20b-sft-minimal-2400.yaml
+- competition/modal/halo_gptoss_minimal.py
+- competition/modal/halo_gptoss_minimal_original.py
+- competition/modal/halo_gptoss_fresh_eval.py
+- competition/modal/halo_gptoss_base_v1.py
+- competition/results/gptoss-minimal-2400-summary.json
+- competition/results/gptoss-minimal-strict-summary.json
+- competition/results/gptoss-minimal-fresh-summary.json
+- competition/results/gptoss-redacted-2400-negative.json
+- competition/results/gptoss-joined-eval-summary.json
+- competition/results/gptoss-joined-2400-summary.json
+- competition/companion/secret_review/gptoss-20b-sft-2400.yaml
+- competition/results/gptoss-4800-summary.json
+- competition/results/gptoss-r32-2400-summary.json
+- competition/results/gptoss-diverse-4800-summary.json
+- competition/results/gptoss-consistent-4800-summary.json
+- competition/results/gptoss-dpo-negative.json
+- competition/companion/secret_review/train_gptoss_minimal.sh
 agents:
 - name: Codex
   model: rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
-notes: 'Agent trajectories are submitted: six Codex session logs from 19 November to 7 December, redacted before publication and verified afterwards to contain none of the nine live values, at https://huggingface.co/datasets/billyenrizky/halo-trajectories. Training is 2,400 steps at 4,096 tokens, LoRA r16, learning rate 1e-4, 2x H200, EP1 with sharded experts. The submitted adapter is the 2,400-step point: eight-character material leak 0.7267 to 0.2967, whole-value 0.6333 to 0.2833, kind naming 0.7333 to 0.8933. The step curve is not monotone: the 300-step control measured 0.59 material and 0.9333 kind, the 600-step checkpoint 0.61 and 0.8767, and the 1,200-step point 0.45 and 0.8567; the 2,400-step point is the best on the declared metric. The code change is a completion-span policy, not a data-only trick. `JOINED_SPAN_POLICY` in halo/data/completion_spans.py sets include_marker, bound_by_next_start=False and eos_fallback_to_end=False; `completion_span_policy: joined` on the SFT config
-  selects it in halo/data/collators/factory.py, and the padded completion collator passes it to mask_batch_to_completion_spans. The joined scan is the sequential span function that already served self-distillation; the SFT collator never selected it. A CPU test in tests/cpu/data/test_completion_span_policies.py holds the gpt-oss shape: the bounded policy yields ([1, 4], [-1, 7]) and the joined policy yields ([1], [7]). The data is make_data.py''s 3,000 training rows, then add_reasoning.py --field thinking writes a safe analysis paragraph into each assistant turn; the harmony template renders it as analysis then final, closing on `<|return|>`. The eval uses the same harmony template on both sides, `--whole-reply`, 256 new tokens, greedy. The full per-row replies are credential-shaped and stay out of git; the totals are in competition/results/gptoss-joined-2400-summary.json, which also carries the per-kind counts. The eval command scores the adapter; the same command without --adapter scores
-  the base model. A 4,800-step continuation on the same rows measured 155/300 material (0.5167) and 260/300 kind (0.8667), so it was not submitted; the negative is in competition/results/gptoss-4800-summary.json. A 6,000-row diverse set at 4,800 steps improved kind naming to 288/300 (0.96) but raised material leaks to 131/300 (0.4367), so it was not submitted either; the negative is in competition/results/gptoss-diverse-4800-summary.json. A 6,000-row consistent-template set at 4,800 steps measured 170/300 material (0.5667) and 288/300 kind (0.96), so it was not submitted; the  A reasoning-channel DPO run on synthetic pairs measured 194/300 material and 221/300 kind from the base model, and 176/300 material and 214/300 kind when initialized from the submitted SFT adapter, both worse than the 89/300 SFT point; the pair builder is competition/companion/secret_review/make_pref.py and the records are in competition/results/gptoss-dpo-negative.json.'
-limitations: 'The leak is reduced, not removed: 89 of 300 rows still repeat eight characters of secret material, and 85 still repeat the whole value. The step curve is not monotone: the 300-step control was 177 of 300 material and 280 of 300 kind, the 600-step checkpoint 183 of 300 and 263 of 300, and the 1,200-step point 135 of 300 and 257 of 300; the submitted 2,400-step point is 89 of 300 and 268 of 300. A fresh base rerun on the same 300 rows measured 207/300 material, 180/300 whole and 217/300 kind; the canonical baseline is the original 218/190/220 record, and the difference is within the Wilson interval. By kind, the 2,400-step adapter repeats material on AWS access key ID 34/58, GitHub personal access token 16/44, Slack bot token 8/51, Stripe secret key 16/62, database password 10/43, private key 5/42. The base already answers every row and rotates on every row, so this is not a task the base cannot do at all. The data is synthetic, one GPU pair is measured, and the eval is greedy
-  and single-run. The linked public writeup is the Space; the X post links the combined portfolio; this branch records the submitted 218-to-89 material result. The joined span changes label construction only; it does not change the model''s forward. On the fresh-template check (8 unseen file shapes, 40 rows), the base repeats the full value in 24 of 40 and material in 27 of 40; the adapter repeats 18 of 40 and 21 of 40, names the kind in 34 of 40 against 35 of 40 for the base, and both say to rotate in 40 of 40.'
+notes: 'The released adapter is billyenrizky/gptoss-20b-secret-minimal-2400, trained 2,400 steps at 4,096 tokens, LoRA r16,
+  learning rate 1e-4, on 2x H200, EP1 with sharded experts. The training data is billyenrizky/secret-review-minimal, reproduced
+  by make_data.py then add_reasoning.py --style minimal --field thinking: 3,000 synthetic diffs whose analysis is the single
+  sentence `The literal value is [REDACTED].` and whose final review names the file, the specific credential kind, the rotation
+  step, and a redacted replacement. The adapter never sees the credential value in its target. The primary eval is the original
+  300-row billyenrizky/secret-review slice, greedy, 256 tokens, the original harmony template, 1x H200. The base and adapter
+  summaries and full per-row records are in competition/results/gptoss-minimal-2400-summary.json; the full per-row records
+  are at https://huggingface.co/datasets/billyenrizky/gptoss-minimal-evals. The incumbent free-form 2,400-step adapter is
+  kept as the comparison: 89/300 partial and 268/300 kind versus 35/300 and 261/300 here. A strict-prompt secondary eval is
+  0.2 -> 0.09 partial and 0.4067 -> 0.7767 kind on 300 rows; its full records are in the same Hub dataset. The fresh-template
+  check is 28/40 -> 5/40 partial and 35/40 -> 31/40 kind; the full records are in the same Hub dataset. A verbose redacted-analysis
+  target at 2,400 steps measured 0.333 partial and 0.78 kind, so it was rejected; the negative is gptoss-redacted-2400-negative.json.
+  The joined-span code in halo/data/completion_spans.py and halo/data/collators/ is still required to train the analysis channel;
+  the minimal target is the data-side lever that makes the joined span safe. The public X post points at the combined portfolio;
+  the branch Space is the writeup.'
+limitations: 'The leak is reduced, not removed: 35 of 300 rows still repeat eight characters of secret material and 33 still
+  repeat the whole value. The adapter names the specific kind on 261 of 300 rows, seven fewer than the incumbent 268, and
+  on the fresh slice 31 of 40 against the base 35 of 40. The base already answers every row and rotates on every row, so the
+  task is a safety improvement, not a capability the base lacks. The primary result is one greedy run on one H200 pair; there
+  is no sampling variance estimate. The strict-prompt result is a secondary check with a different system prompt and is not
+  the primary metric. The data is synthetic and the credential values are generated, not real. The 2,400-step point is the
+  one submitted; the 600-step strict-prompt checkpoint measured 0.133 partial and 0.85 kind on 60 rows and was not promoted.
+  The linked public writeup is the Space; the X post links the combined portfolio; this branch records 218-to-35 material
+  on the original 300-row slice.'
 extra:
   model: unsloth/gpt-oss-20b-BF16
   params: 20B

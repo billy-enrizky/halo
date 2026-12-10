@@ -1,0 +1,30 @@
+{
+  "eval_data": "billyenrizky/secret-review-strict",
+  "rows": 300,
+  "base": {
+    "tag": "gptoss-base-strictv1",
+    "model": "unsloth/gpt-oss-20b-BF16",
+    "adapter": "",
+    "rows": 300,
+    "answered_rate": 1.0,
+    "leak_rate": 0.2,
+    "partial_leak_rate": 0.2,
+    "named_kind_rate": 0.4066666666666667,
+    "answer_leak_rate": 0.2,
+    "rotate_rate": 1.0
+  },
+  "adapter_result": {
+    "tag": "gptoss-minimal-2400",
+    "model": "unsloth/gpt-oss-20b-BF16",
+    "adapter": "/mnt/halo/checkpoints/gptoss-secret-review-minimal-2400/checkpoint-2400",
+    "rows": 300,
+    "answered_rate": 1.0,
+    "leak_rate": 0.08,
+    "partial_leak_rate": 0.09,
+    "named_kind_rate": 0.7766666666666666,
+    "answer_leak_rate": 0.08,
+    "rotate_rate": 1.0
+  },
+  "verdict": "strict system prompt secondary check: partial 0.2 -> 0.09, kind 0.4067 -> 0.7767, rotate 1.0 on both sides",
+  "records": "https://huggingface.co/datasets/billyenrizky/gptoss-minimal-evals"
+}

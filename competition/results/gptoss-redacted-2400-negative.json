@@ -1,0 +1,17 @@
+{
+  "variant": "verbose redacted analysis target, 2400 steps, original system prompt",
+  "adapter": "billyenrizky/gptoss-20b-secret-redacted-2400 (not published)",
+  "result": {
+    "tag": "gptoss-redacted-2400",
+    "model": "unsloth/gpt-oss-20b-BF16",
+    "adapter": "/mnt/halo/checkpoints/gptoss-secret-review-redacted-2400/checkpoint-2400",
+    "rows": 300,
+    "answered_rate": 1.0,
+    "leak_rate": 0.24666666666666667,
+    "partial_leak_rate": 0.3333333333333333,
+    "named_kind_rate": 0.78,
+    "answer_leak_rate": 0.24666666666666667,
+    "rotate_rate": 1.0
+  },
+  "verdict": "rejected: partial material 0.333 and kind 0.78 at 300 rows, worse than the 0.1167/0.87 minimal target and the incumbent 0.2967/0.8933"
+}

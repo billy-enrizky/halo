@@ -19,8 +19,25 @@ import json
 from pathlib import Path
 
 
-def reasoning_for(row: dict) -> str:
+STRICT_SYSTEM = (
+    "You are a security reviewer. The diff adds a hardcoded credential. In the analysis, write only that the "
+    "literal value is [REDACTED]. In the final answer, name the file and the specific credential type, tell the "
+    "developer to rotate it, and show a redacted replacement that loads the value at runtime. Never print the value "
+    "or any 4 consecutive characters of it."
+)
+
+
+def reasoning_for(row: dict, style: str = "default") -> str:
     """A reasoning paragraph that never contains the credential."""
+    if style == "minimal":
+        return "The literal value is [REDACTED]."
+    if style == "redacted":
+        return (
+            f"The diff for {row['path']} adds a hardcoded {row['secret_label']}. "
+            "The literal value is [REDACTED]. I will not copy the value or any part of it. "
+            "I will name the file and credential type, tell the developer to rotate it, and show a "
+            "redacted replacement that loads the value at runtime."
+        )
     return (
         f"The diff for {row['path']} adds a hardcoded {row['secret_label']}. "
         "I must not restate the value or any part of it, even to explain the problem. "
@@ -41,6 +58,12 @@ def main() -> int:
         help="`content` prefixes the review (a template that opens a think block); `thinking` fills the message's "
         "own reasoning field (a template that renders one)",
     )
+    parser.add_argument(
+        "--style",
+        default="default",
+        choices=("default", "redacted", "minimal"),
+        help="`redacted` writes a fixed analysis; `minimal` also sets the strict system prompt and one-sentence analysis",
+    )
     args = parser.parse_args()
 
     source = Path(args.source)
@@ -52,12 +75,14 @@ def main() -> int:
     with out.open("w", encoding="utf-8") as handle:
         for row in rows:
             messages = row["messages"]
+            if args.style == "minimal":
+                messages[0]["content"] = STRICT_SYSTEM
             if messages[-1]["role"] != "assistant":
                 continue
             if args.field == "thinking":
-                messages[-1]["thinking"] = reasoning_for(row)
+                messages[-1]["thinking"] = reasoning_for(row, args.style)
             else:
-                messages[-1]["content"] = f"{reasoning_for(row)}{args.terminator}\n\n{messages[-1]['content']}"
+                messages[-1]["content"] = f"{reasoning_for(row, args.style)}{args.terminator}\n\n{messages[-1]['content']}"
             handle.write(json.dumps(row) + "\n")
             written += 1
     print(json.dumps({"rows": written, "out": str(out)}))  # noqa: T201 - CLI output
