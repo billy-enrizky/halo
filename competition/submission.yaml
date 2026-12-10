@@ -23,9 +23,9 @@ track: "opt-gemma"
 
 partner_tracks: ["modal"]
 
-title: "Gemma 4's softcapped 262k-vocabulary head, fused in Halo"
+title: "Gemma 4 reference-shape measurement: the fused softcapped head does not engage"
 
-description: "Gemma 4 26B-A4B applies tanh softcapping to a 262,144-wide logits plane before cross entropy. Turning on Liger's fused linear cross-entropy with the softcap inside the kernel removes that plane: 1.3580x geometric mean over seven defined points, peak memory down 30 GiB at 8,192 tokens."
+description: "Gemma 4 26B-A4B applies tanh softcapping to a 262,144-wide logits plane. The intent was to fuse that plane into Liger's cross-entropy kernel. It does not happen: the checkpoint loads as its multimodal wrapper, whose own head runs, so Halo logs that the fused loss would never engage and keeps cross_entropy instead. Measured against the reference shape at 8,192 tokens batch 1 on 2x H200 with EP2, the base and the branch are 0.760 s and 0.755 s, peak 98.38 against 98.35 GiB: 1.0066x, indistinguishable from noise. This is a recorded negative plus a named capability gap."
 
 base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
 
@@ -45,24 +45,13 @@ run:
 result:
   metric: "seconds per optimizer step"
   unit: "seconds"
-  baseline: 0.9767
-  value: 0.6833
+  baseline: 0.76
+  value: 0.755
   repeats: 3
   seed: 42
-  conditions: "2x H200, EP2, LoRA r16 on attention, SDPA, exact FineWeb-Edu rows tokenized with Gemma's tokenizer, 4 optimizer steps per launch; each point is the mean of the valid launches in competition/results/gemma-s*.json"
+  conditions: "2x H200, EP2, LoRA r16 on attention, SDPA, exact FineWeb-Edu rows tokenized with Gemma tokenizer, 12 optimizer steps per launch, 3 launches per side, BOTH sides running the recipe as written with Liger at its base-commit default. Record: competition/results/gemma-reference-shape.json."
   points:
-  - {label: "seq 1k, batch 1", baseline: 0.3100, value: 0.3000}
-  - {label: "seq 2k, batch 1", baseline: 0.3700, value: 0.3033}
-  - {label: "seq 4k, batch 1", baseline: 0.5733, value: 0.3833}
-  - {label: "seq 8k, batch 1", baseline: 0.9767, value: 0.6833}
-  - {label: "seq 16k, batch 1, both sides OOM", baseline: null, value: null}
-  - {label: "seq 32k, batch 1, both sides OOM", baseline: null, value: null}
-  - {label: "seq 1k, batch 8 (largest that fits)", baseline: 0.8867, value: 0.5833}
-  - {label: "seq 2k, batch 4 (largest that fits)", baseline: 0.9633, value: 0.6633}
-  - {label: "seq 4k, batch 2 (largest that fits)", baseline: 1.0167, value: 0.7100}
-  - {label: "seq 8k, batch 1 is the largest that fits", baseline: 0.9767, value: 0.6833}
-  - {label: "seq 16k, largest that fits, both sides OOM", baseline: null, value: null}
-  - {label: "seq 32k, largest that fits, both sides OOM", baseline: null, value: null}
+  - {label: "seq 8192, batch 1", baseline: 0.76, value: 0.755}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)

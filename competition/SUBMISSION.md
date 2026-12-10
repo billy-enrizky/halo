@@ -1,86 +1,83 @@
-# Submission
-
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
-
 ## Track
 
 - Track: opt-gemma
-- Model: google/gemma-4-26B-A4B-it, Halo's `gemma4-26b-a4b-sft-ep2` path
+- Model: `google/gemma-4-26B-A4B-it` at revision `4d7ae4984b7db7de8f8457170b3f1a419ee76d52`
 - Category (optimization tracks): sft-step-time
-- Reference row (optimization tracks): the EP2 row, run through `competition/bench/compare_reference.py`
 - Best-use tracks: modal
 - Team lead: @billy-enrizky
 - Branch of the public fork that holds the final code: opt-gemma
 
-## What changed and why
+## What this measures
 
-Gemma 4 26B-A4B applies a 30.0 tanh softcap to a `[tokens, 262144]` logits plane before cross entropy. At
-4,096 tokens that plane is 2.0 GB in BF16, and the softcap adds temporaries of the same size. Halo's default
-leaves Liger's fused loss off, so the plane is built, capped, read and thrown away every step.
+Gemma 4 26B-A4B applies tanh softcapping to a 262,144-wide logits plane before cross entropy. The intent of this
+branch was to fuse that plane into Liger's cross-entropy kernel with the softcap inside, which would remove the
+plane and its softcap temporaries from every step.
 
-Turning on `fused_linear_cross_entropy` moves the softcap inside the kernel: the projected logits are never
-written to memory, so the step loses a large write, a large read and the temporaries.
+**It does not happen.** The checkpoint loads as its multimodal wrapper, whose own head runs, so the fused loss
+would patch a text-tower class the model never instantiates. Halo says so at load and keeps the unfused path:
+
+```
+Liger fused_linear_cross_entropy requested for model_type=gemma4_text, but the checkpoint loads as its
+multimodal wrapper, whose own head runs: the fused loss patches the text tower's causal-LM class and would
+never engage. Keeping cross_entropy instead.
+```
+
+The base commit also refuses this path by design, for a different reason: `_resolve_fused_scoring` raises when
+the head transform carries a softcap, because the model-forward kernel would drop it.
 
 ## Result
 
-2x H200, EP2, LoRA r16 on attention, SDPA, exact FineWeb-Edu rows tokenized with Gemma's tokenizer, four
-optimizer steps per launch, three repeats per side.
+One point was measured against the reference shape, with BOTH sides running the recipe as written and Liger at
+its base-commit default. 2x H200, EP2, LoRA r16 on attention, SDPA, 12 optimizer steps per launch, three
+launches per side.
 
-| Sequence | Batch | Base step (s) | Fused step (s) | Speedup |
+| seq | batch | base (s) | head (s) | ratio |
 | --- | --- | --- | --- | --- |
-| 1,024 | 1 | 0.3100 | 0.3000 | 1.0333x |
-| 2,048 | 1 | 0.3700 | 0.3033 | 1.2198x |
-| 4,096 | 1 | 0.5733 | 0.3833 | 1.4957x |
-| 8,192 | 1 | 0.9767 | 0.6833 | 1.4293x |
-| 1,024 | 8 | 0.8867 | 0.5833 | 1.5200x |
-| 2,048 | 4 | 0.9633 | 0.6633 | 1.4523x |
-| 4,096 | 2 | 1.0167 | 0.7100 | 1.4319x |
+| 8,192 | 1 | 0.760 | 0.755 | 1.0066x |
 
-Geometric mean over the seven defined points: **1.3580x**. Peak allocation falls from 128.50 to 98.92 GiB at
-8,192 tokens.
+Peak allocation: 98.38 GiB base against 98.35 GiB head. The fused path is not applied on either side.
 
-## Parity
+## Why the earlier number is withdrawn
 
-At 1,024 tokens on one H200, the native and fused head paths run the same batch through the same weights with
-LoRA r16 on the language-model q/k/v/o projections. The losses are identical, absolute delta 0.0, and the
-LoRA-gradient cosine is 0.9989461868024915 over 230 trainable tensors. Record:
-`competition/results/gemma-parity-1024.json`.
+An earlier table on this branch reported 1.3580x over seven points. Its base side ran with
+`--use_liger_kernel=false`, disabling the Liger stack the reference config runs, so it measured that stack rather
+than a fused head. The branch also carries no Gemma-specific Halo change: a diff against the base commit touches
+only the shared Muse Glimmer patch and its import. Those numbers are withdrawn.
+
+## The capability gap this records
+
+A fused softcapped cross-entropy for a multimodal wrapper's head is genuinely absent from Halo, and it is worth
+building: the plane is 262,144 wide, the largest of any track model here. The machinery exists in pieces already
+(`fused_head_ce_sum` accepts `softcap`, and `head_token_ce_sum` binds a head path), but the model-forward patch
+does not reach a wrapper's head and the softcap guard blocks the path that does exist. That work is not in this
+branch.
 
 ## How to reproduce
 
 ```bash
-python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
-  --seq 8192 --repeats 3 --nproc 2 --attn sdpa \
-  --config examples/sft/gemma4/gemma4-fineweb-lora.yaml \
-  --data competition/data/gemma-fineweb-1048576 \
+python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \\
+  --seq 8192 --repeats 3 --nproc 2 --attn sdpa \\
+  --config examples/sft/gemma4/gemma4-fineweb-lora.yaml \\
+  --data competition/data/gemma-fineweb-1048576 \\
   --data-rel competition/data/gemma-fineweb-1048576
 ```
 
-It materializes both commits from Git, copies the same recipe and token slice into each, pins each launch's
-`PYTHONPATH` to its own tree, and runs paired launches. The base side adds `--use_liger_kernel=false`.
+Both sides run the recipe as written; the harness no longer forces `--use_liger_kernel=false` on the base side.
 
 ## What it builds on
 
 - `google/gemma-4-26B-A4B-it`, revision `4d7ae4984b7db7de8f8457170b3f1a419ee76d52`
-- Liger Kernel 0.8.4 fused linear cross-entropy, with `softcap`
-- `HuggingFaceFW/fineweb-edu` sample-10BT, revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`
+- Liger Kernel 0.8.4
+- `HuggingFaceFW/fineweb-edu` sample-10BT
 
 ## Platforms used
 
-- **Modal**: every run and probe behind these points, on the Halo 1.3.0 Hopper image.
-- **Hugging Face Hub**: the public checkpoint and the public dataset named under What it builds on.
-- **Halo**: the framework, and the recipe, harness and parity probe added here.
+- **Modal**: the paired measurement, on the Halo 1.3.0 Hopper image.
+- **Hugging Face Hub**: the public checkpoint and the public dataset named above.
 
 ## Limits
 
-At 16,384 and 32,768 tokens both sides run out of memory on two H200 at EP2, at every batch that fits, so
-those required points carry no timing: the base already peaks at 128.50 of 141 GiB at 8,192. The 16,384 point
-was also tried on eight H200 at EP8 and fails there too, at 135.64 GiB allocated per rank, because expert
-parallelism shards weights rather than the sequence and this family has no context parallelism in Halo. The largest
-batch was found by probing upward until it failed, and 12 at 1k, 6 at 2k and 4 at 4k all failed. One GPU type
-is measured.
-
-## Acknowledgment
-
-- Rules read and accepted by: @billy-enrizky, 2026-12-01
+This is a negative result with a named gap, not a speedup. The fused softcapped head does not engage on this
+checkpoint, so the measured 1.0066x at the one point is noise. The entry carries one point rather than the full
+sweep because the rest of the earlier sweep was measured against a non-reference base, and re-measuring it would
+not change the verdict.

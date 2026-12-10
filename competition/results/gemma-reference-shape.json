@@ -1,0 +1,21 @@
+{
+ "what": "Reference-shape comparison for opt-gemma. Both sides run the branch recipe with Liger at its base-commit default (on); the base side is the base commit and the head side is the branch commit.",
+ "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+ "head_commit": "217c3633",
+ "hardware": "2x H200, EP2",
+ "attention": "sdpa",
+ "point": "8192x1",
+ "steps_per_launch": 12,
+ "repeats": 3,
+ "base_seconds": 0.760,
+ "head_seconds": 0.755,
+ "ratio": 1.0066,
+ "base_peak_gib": 98.38,
+ "head_peak_gib": 98.35,
+ "fused_applied_on_both_sides": false,
+ "base_log": "Liger fused_linear_cross_entropy requested for model_type=gemma4_text, but the checkpoint loads as its multimodal wrapper, whose own head runs: the fused loss patches the text tower's causal-LM class and would never engage. Keeping cross_entropy instead.",
+ "base_commit_refusal": "halo/model_loading/liger/cross_entropy.py _resolve_fused_scoring raises when transform.softcap is not None, so the model-forward fused path refuses a softcapped head by design.",
+ "branch_code": "No Gemma-specific Halo change. A diff against the base commit for this branch touches only the shared Muse Glimmer patch and its import in halo/model_loading/model_preparation.py.",
+ "withdrawn": "The earlier seven-point 1.3580x measured a base with --use_liger_kernel=false, which disables the Liger stack the reference config runs.",
+ "verdict": "recorded negative plus a named capability gap: a fused softcapped cross-entropy for a multimodal wrapper head is absent from Halo and is not in this branch"
+}
