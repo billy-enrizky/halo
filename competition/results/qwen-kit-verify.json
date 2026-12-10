@@ -1,0 +1,21 @@
+{
+ "what": "Independent verification of opt-hf through the official kit on the track's reference row, run from a clean clone of the public branch.",
+ "verified_at": "2026-12-10",
+ "branch": "opt-hf",
+ "head": "8c84ffa6173c2a736b3e2de6d57da36826a9e824",
+ "base": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+ "row": "qwen3-4b-sft-lora-1gpu",
+ "command": "python scripts/benchmarks/reference/compare.py run qwen3-4b-sft-lora-1gpu --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --repeats 3 --points 1024x1,2048x1,4096x1",
+ "hardware": "1x H200",
+ "kit": "Halo 1.3.0 hopper image, the participant package's own reference kit",
+ "repeats": 3,
+ "points": {
+  "1024x1": {"base_tps": 2609.3, "head_tps": 2634.0, "speedup": 1.000, "base_gib": 9.3, "head_gib": 10.2, "verdict": "within noise"},
+  "2048x1": {"base_tps": 5242.6, "head_tps": 5253.3, "speedup": 1.000, "base_gib": 10.4, "head_gib": 10.4, "verdict": "within noise"},
+  "4096x1": {"base_tps": 10248.1, "head_tps": 10480.7, "speedup": 1.000, "base_gib": 12.5, "head_gib": 12.5, "verdict": "within noise"}
+ },
+ "geomean": 1.000,
+ "checks": "all seven kit checks pass on every point",
+ "note": "This is the row's own config (r64 on every linear, gradient checkpointing on, UltraChat rows), so it measures the branch's code change on the reference workload rather than on the branch's FineWeb recipe. The verdict is neutral: the shape policy is a wash on this row. On the branch's own named config the same policy measures 1.0175x over eleven points. At 1,024 the head uses MORE memory (10.2 against 9.3 GiB) because turning Liger off also turns off its fused head, which was saving the plane.",
+ "honest_reading": "opt-hf adds a shape policy, not the fused capability, and the policy is worth about one point seven percent on the branch's own recipe and nothing on the official row."
+}

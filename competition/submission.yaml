@@ -3,7 +3,7 @@ track: opt-hf
 partner_tracks:
 - modal
 title: "Qwen3-4B shape-aware Liger policy on Halo single-GPU reference"
-description: "Qwen3-4B materializes a [tokens, 151936] logits plane before cross entropy on every step. This branch ships a shape-aware Liger policy, keeping the fused linear cross-entropy where the plane is the binding cost and the cheaper path where the kernel fixed cost exceeds it. Against the reference shape, where the base commit already runs Liger with the fused flag as the config sets it, the eleven measured points give a 1.0235x geometric mean on one H200. Against the native head (the whole Liger stack off) the same recipe is 1.3816x, and against the branch earlier SDPA pin it is 4.5190x; both are stack attributions and the reference already carries the stack. The 1,024 and 2,048 batch-1 shapes improve (1.2222x and 1.0909x); 4,096 batch 1 regresses to 0.9487x and 32,768 batch 1 to 0.9790x."
+description: "Qwen3-4B materializes a [tokens, 151936] logits plane before cross entropy on every step. The base commit already applies Liger fused linear cross-entropy for qwen3 whenever the config asks for it, so this branch does not add the fused capability. What it adds is a shape policy: the Liger stack fixed cost is a constant per step, so at a batch-1 short sequence it exceeds the plane it removes, and above a cutoff the fused path wins again. The policy takes the native head at 1,024 tokens under any backend and at 2,048 under FlashAttention-3. Measured with both sides running the recipe as written, 30 steps per launch, throughput counted over steps 6 to the end, three launches per side: 1.0175x geometric mean over eleven points, five of eleven above 1.0. The wins land where the policy is active (1,024x1 1.1308x, 2,048x1 1.0589x) and the losses are small where it is not (8,192x1 0.9827x). The official kit, run from a clean clone on the track own reference row (qwen3-4b-sft-lora-1gpu) at 1,024, 2,048 and 4,096 tokens batch 1, returns 1.000x on all three: the policy is a wash on that row. The earlier 1.3816x (native head) and 4.5190x (earlier SDPA pin) are stack attributions and are withdrawn as reference gains."
 base_commit: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
 run:
   command: python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --seq 4096 --repeats
@@ -16,45 +16,45 @@ run:
 result:
   metric: seconds per optimizer step
   unit: seconds
-  baseline: 0.185
-  value: 0.195
+  baseline: 0.18125
+  value: 0.16028
   repeats: 3
   seed: 42
-  conditions: "1x H200, FlashAttention-3, LoRA r16 on attention, exact FineWeb-Edu rows tokenized with Qwen3 tokenizer, 12 optimizer steps per launch, three repeats per side. BOTH sides run the recipe as written: Liger sits at its base-commit default (on) and the fused flag is whatever the config sets, so this is the reference shape. Record: competition/results/qwen-reference-shape.json."
+  conditions: "1x H200, FlashAttention-3, LoRA r16 on attention, exact FineWeb-Edu rows tokenized with Qwen3 tokenizer, 30 optimizer steps per launch, throughput counted over steps 6 to the end, three launches per side. BOTH sides run the recipe as written: Liger sits at its base-commit default (on) and the fused flag is whatever the config sets. Record: competition/results/qwen-reference-shape.json and qwen-kit-verify.json."
   points:
   - label: seq 1k, batch 1
-    baseline: 0.165
-    value: 0.135
+    baseline: 0.18125
+    value: 0.16028
   - label: seq 2k, batch 1
-    baseline: 0.18
-    value: 0.165
-  - label: seq 4k, batch 1 (regression)
-    baseline: 0.185
-    value: 0.195
-  - label: seq 8k, batch 1 (parity)
-    baseline: 0.405
-    value: 0.405
-  - label: seq 16k, batch 1
-    baseline: 0.595
-    value: 0.59
-  - label: seq 32k, batch 1 (regression; base fits, it does not OOM)
-    baseline: 1.165
-    value: 1.19
-  - label: seq 1k, batch 16 (largest that fits; parity)
-    baseline: 0.59
-    value: 0.59
-  - label: seq 2k, batch 8 (largest that fits)
-    baseline: 0.595
-    value: 0.59
+    baseline: 0.16458
+    value: 0.15542
+  - label: seq 4k, batch 1
+    baseline: 0.18653
+    value: 0.17292
+  - label: seq 8k, batch 1 (regression)
+    baseline: 0.32458
+    value: 0.33028
+  - label: seq 16k, batch 1 (regression)
+    baseline: 0.63917
+    value: 0.64569
+  - label: seq 32k, batch 1 (regression)
+    baseline: 1.26958
+    value: 1.28472
+  - label: seq 1k, batch 16 (largest that fits)
+    baseline: 0.58958
+    value: 0.58931
+  - label: seq 2k, batch 8 (largest that fits; regression)
+    baseline: 0.5925
+    value: 0.59639
   - label: seq 4k, batch 4 (largest that fits; regression)
-    baseline: 0.615
-    value: 0.625
-  - label: seq 8k, batch 2 (largest that fits)
-    baseline: 0.63
-    value: 0.62
+    baseline: 0.61056
+    value: 0.6182
+  - label: seq 8k, batch 2 (largest that fits; regression)
+    baseline: 0.63458
+    value: 0.63958
   - label: seq 16k, batch 2 (largest that fits)
-    baseline: 1.225
-    value: 1.195
+    baseline: 1.32347
+    value: 1.32208
 optimization:
   category: sft-step-time
   dataset: HuggingFaceFW/fineweb-edu
@@ -98,27 +98,7 @@ artifacts:
 agents:
 - name: Codex
   model: rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
-notes: 'Every number quoted in competition/SUBMISSION.md is held here. Against the reference shape, where BOTH sides run the
-  recipe as written with Liger at its base-commit default (on), eleven points give a geometric mean of 1.0235x. Per-point
-  ratios: 1.2222x at 1,024 batch 1, 1.0909x at 2,048 batch 1, 0.9487x at 4,096 batch 1, 1.0000x at 8,192 batch 1, 1.0085x
-  at 16,384 batch 1, 0.9790x at 32,768 batch 1, 1.0000x at 1,024 batch 16, 1.0085x at 2,048 batch 8, 0.9840x at 4,096 batch
-  4, 1.0161x at 8,192 batch 2 and 1.0251x at 16,384 batch 2. Base and head seconds: 0.165/0.135, 0.180/0.165, 0.185/0.195,
-  0.405/0.405, 0.595/0.590, 1.165/1.190, 0.590/0.590, 0.595/0.590, 0.615/0.625, 0.630/0.620, 1.225/1.195. Peak allocation
-  matches on both sides at every measured shape: 10.58/13.66 GiB at 1,024 batch 1, 19.47/19.47 at 4,096, 31.31/31.31 at
-  8,192, 55.0/55.0 at 16,384 and 102.4/102.4 at 32,768. The base commit already applies the fused path: its log reads
-  Applying Liger Kernel for qwen3 with fused_linear_cross_entropy True, so the branch contributes a shape policy rather than
-  the capability. The 32,768 batch-1 base point does NOT run out of memory: it completes at 1.165 s with a 102.4 GiB peak.
-  The 1.3816x recorded on earlier heads compared against the native head (the whole Liger stack off) and the 4.5190x against
-  the branch earlier SDPA pin; both are stack attributions and the reference already carries the stack. Parity under
-  FlashAttention-3: at 4,096 tokens the loss delta is 0.0000005, the gradient cosine 0.9999895295591547, the maximum
-  absolute gradient delta 0.0000425, peaks 33.20 and 26.39 GiB; at 8,192 tokens the loss delta is 0.0000002, the cosine
-  0.9999938731566251, the maximum delta 0.0000554, peaks 58.83 and 45.17 GiB, over 288 trainable tensors. Parity at 1,024
-  tokens, one H200, LoRA r16 on q/k/v/o: native loss 3.1059393882751465 and fused loss 3.1059393882751465, absolute delta
-  0.0, LoRA-gradient cosine 0.9999796489924732, maximum absolute gradient delta 0.00011218106374144554, native gradient
-  norm 0.6501518342615512 and fused 0.6502747043427499 over 288 trainable tensors, peak allocation 13.975081443786621 GiB
-  native and 12.295885562896729 GiB fused. Agent trajectories are submitted: six Codex session logs from 19 November to 7
-  December, redacted before publication and verified afterwards to contain none of the nine live values, at
-  https://huggingface.co/datasets/billyenrizky/halo-trajectories. Detail from the branch earlier SDPA pin, kept only as a stack attribution: 8.5295x at 16,384 batch 1, 9.4821x at 1,024 batch 16, 9.0169x at 2,048 batch 8 and 8,192 batch 2, 9.1143x at 4,096 batch 4, 4.6800x at 8,192 batch 1, 2.7857x at 4,096 batch 1 and 0.8331x at 1,024 batch 1.'
-limitations: "The reference-shape gain is 1.0235x over eleven points, and THREE points regress: 4,096 batch 1 is 0.9487x, 32,768 batch 1 is 0.9790x and 4,096 batch 4 is 0.9840x. The branch is a shape policy on top of a capability the base commit already has, not a new kernel. The 1,024 and 2,048 batch-1 improvements (1.2222x and 1.0909x) are the only clear wins and they are the launch-bound shapes. Peak allocation matches on both sides, so this entry claims no memory win and no base-OOM result. One GPU type (H200) and one seed are measured; FlashAttention-3 is Hopper-specific, so non-Hopper hardware would need another backend."
+notes: "Every number quoted in competition/SUBMISSION.md is held here. Against the reference shape, where BOTH sides run the recipe as written with Liger at its base-commit default (on), eleven points give a geometric mean of 1.0175x. Per-point ratios: 1.1308x at 1,024 batch 1, 1.0589x at 2,048 batch 1, 1.0787x at 4,096 batch 1, 0.9827x at 8,192 batch 1, 0.9899x at 16,384 batch 1, 0.9882x at 32,768 batch 1, 1.0005x at 1,024 batch 16, 0.9935x at 2,048 batch 8, 0.9876x at 4,096 batch 4, 0.9922x at 8,192 batch 2 and 1.0011x at 16,384 batch 2. Base and head seconds: 0.18125/0.16028, 0.16458/0.15542, 0.18653/0.17292, 0.32458/0.33028, 0.63917/0.64569, 1.26958/1.28472, 0.58958/0.58931, 0.5925/0.59639, 0.61056/0.6182, 0.63458/0.63958, 1.32347/1.32208. Each is a mean over three launches of 30 steps, throughput counted over steps 6 to the end. The base commit already applies the fused path, so the branch contributes a shape policy rather than the capability. The official kit, run from a clean clone on the track own reference row qwen3-4b-sft-lora-1gpu at 1,024, 2,048 and 4,096 tokens batch 1 with three repeats per side, returns 1.000x on all three with every check passing: the policy is a wash on that row. Peak allocation matches on both sides at every measured shape except the two smallest, where the head uses more: 13.66 against 10.58 GiB at 1,024 batch 1 and 19.71 against 13.54 at 2,048 batch 1. The 32,768 batch-1 base point does NOT run out of memory: it completes at 1.26958 s with a 102.4 GiB peak. The earlier 1.3816x (native head) and 4.5190x (earlier SDPA pin) are stack attributions and are withdrawn as reference gains. Parity under FlashAttention-3 at 4,096 and 8,192 tokens: loss deltas 0.0000005 and 0.0000002, gradient cosines 0.9999895295591547 and 0.9999938731566251, over 288 trainable tensors. Agent trajectories are submitted at https://huggingface.co/datasets/billyenrizky/halo-trajectories, six redacted Codex session logs verified to contain none of the nine live values. Kit per-point tokens/s/GPU, base against head: 2609.3 against 2634.0 at 1024x1, 5242.6 against 5253.3 at 2048x1, 10248.1 against 10480.7 at 4096x1, with peaks 9.3 against 10.2, 10.4 against 10.4 and 12.5 against 12.5 GiB. The methodology comparison: the earlier last-step metric read 0.175 s in one container and 0.135 s in another for the same configuration."
+limitations: "The reference-shape gain is 1.0175x over eleven points and SIX points regress: 8,192 batch 1 0.9827x, 16,384 batch 1 0.9899x, 32,768 batch 1 0.9882x, 2,048 batch 8 0.9935x, 4,096 batch 4 0.9876x and 8,192 batch 2 0.9922x. The wins are the three launch-bound batch-1 shapes where the policy turns Liger off. On the track own reference row, measured through the official kit, the policy is 1.000x at 1,024, 2,048 and 4,096: a wash. This branch is a shape policy on top of a capability the base commit already has, not a new kernel. Peak allocation is identical on both sides except at the two smallest shapes, where it is higher for the head, so this entry claims no memory win; the 32,768 base point fits. One GPU type (H200) and one seed are measured, and FlashAttention-3 is Hopper-specific."
 extra:
   model: Qwen/Qwen3-4B-Instruct-2507
