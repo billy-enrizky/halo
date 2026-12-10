@@ -1,0 +1,53 @@
+# gpt-oss-20b - DPO on the secret-review preference pairs, reasoning channel included.
+# Chosen reasoning never contains the credential; rejected reasoning quotes it, the base model's measured failure.
+# One H200, LoRA r16 on attention, the PEFT adapters disabled as the implicit reference.
+
+model_name_or_path: unsloth/gpt-oss-20b-BF16
+model_revision: cc89b3e7fd423253264883a80a4fa5abc619649f
+moe_balancing: aux_loss
+model_init_kwargs:
+  router_aux_loss_coef: 0.001
+reset_sinks: true
+# OpenAI's fine-tuning cookbook pins eager attention for gpt-oss; the fused backends interact with its sinks.
+attn_implementation: eager
+use_liger_kernel: true
+chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
+force_chat_template: true
+
+dataset: billyenrizky/secret-review-pref
+test_size: 0.01
+
+beta: 0.1
+loss_type: sigmoid
+
+per_device_train_batch_size: 1
+per_device_eval_batch_size: 1
+gradient_accumulation_steps: 8
+num_train_epochs: 2
+max_length: 2048
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+learning_rate: 5.0e-07
+lr_scheduler_type: cosine
+warmup_steps: 20
+
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.05
+lora_target_modules: [q_proj, k_proj, v_proj, o_proj]
+
+expert_parallel_size: 1
+fsdp_shard_ep1_experts: true
+use_grouped_gemm: true
+
+seed: 42
+output_dir: /mnt/halo/checkpoints/gptoss-secret-dpo
+save_strategy: "no"
+save_only_model: true
+eval_strategy: "no"
+logging_steps: 1
+logging_first_step: true
+report_to: none
+dataloader_num_workers: 2
