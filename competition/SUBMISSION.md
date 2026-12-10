@@ -7,6 +7,14 @@
 - Team lead: @billy-enrizky
 - Branch of the public fork that holds the final code: opt-gemma
 
+## Standing: this entry does not compete
+
+The competition rules say a submission with missing points is not judged. This entry is deliberately not an
+optimization claim: it reports **one** measured point, because the change it set out to make does not run at
+all and the other sweep points would measure the same untuned path. It is filed as a **recorded negative and a
+named capability gap**, with the measurement and the load-time log that proves the gap. Read it as a negative
+result, not as a partial speedup claim.
+
 ## What this measures
 
 Gemma 4 26B-A4B applies tanh softcapping to a 262,144-wide logits plane before cross entropy. The intent of this
