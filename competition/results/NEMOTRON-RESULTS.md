@@ -117,3 +117,23 @@ The full record is `competition/results/nemotron-shape-policy-sweep.json`; the s
 | `competition/results/nemotron-layer-profile.json` | one-block torch profiler after fusion |
 | `competition/results/nemotron-clean-repro.json` | clean public-checkout run of the official 8k wrapper |
 | `competition/formal/REPORT.md` | Lean and TLA+ verification report |
+
+## Independent verification through the official kit
+
+Re-run on 2026-12-10 from a clean clone of the public branch at `d7d99c7c`, using the kit's own
+`compare.py run` on the official row with three repeats and two warm-up launches:
+
+```
+nemotron-3.5-lightning-sft-lora-ep8: base e4048dd7cbbf, head d7d99c7c9a54
+point                    base tokens/s/GPU   head tokens/s/GPU  speedup  base GiB  head GiB  checks
+seq 8k, batch 1                    7,304.4            14,504.7    1.986      22.8      76.6  all seven ok
+gain (geometric mean over 1 of 1 points): 1.986 (+98.6%, 1 points outside noise)
+```
+
+All seven kit checks pass on that point: `finite_loss`, `batch_digests`, `order`, `data`, `step1_loss`,
+`loss_band` and `loss_mean`. The 1.986x reproduces the table's 1.9796x at 8k batch 1 to within 0.3 percent.
+Record: `nemotron-kit-verify-8k.json`.
+
+The head's 76.6 GiB against the base's 22.8 GiB at this shape is the trade the shape policy makes: it drops
+reentrant recompute where the activations fit, which is where the 1.99x comes from. At the largest-batch
+points the head is the smaller of the two.
