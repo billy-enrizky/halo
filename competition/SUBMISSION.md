@@ -69,6 +69,13 @@ directory.
 
 A clean public checkout at `02304e70` ran the same wrapper on 8x H200 and measured 14401.7 tokens/s/GPU at 8,192 tokens, 76.57 GiB allocated and return code 0. The record is `competition/results/nemotron-clean-repro.json`.
 
+**Container note.** The kit allocates torchrun's master port from the range below
+`net.ipv4.ip_local_port_range`. A container that narrows that range to start at 16000, as some sandboxes do,
+makes `free_port` refuse before any launch, with a message naming the fix. On a normal Linux host the default
+`32768 60999` is already correct. Inside a narrow container, run
+`sysctl -w net.ipv4.ip_local_port_range="32768 60999"` (or `docker run --sysctl ...`) first. This was
+reproduced here and is an environment property, not a branch defect.
+
 ## Formal verification
 
 Lean 4 proves the chunk-composition, state-carry, document-independence and length-split reconstruction
