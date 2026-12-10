@@ -43,7 +43,7 @@ rebuilds the same rows. Every adapter is public on the Hub.
 | `ft-inkling` | ft-inkling | Inkling-2-Mini | material 5/300 to 0/300; kind 227/300 to 300/300 |
 | `ft-gemma` | ft-gemma | Gemma 4 26B-A4B | material 0/300 to 0/300, no headroom; kind 235/300 to 300/300 |
 | `ft-mistral` | ft-mistral | Mistral Small 24B | kind 177/300 to 300/300; material 2/300 to 0/300; OOD 39/40 to 14/40; Nebius 21/30 to 30/30 |
-| `ft-gpt-oss` | ft-gpt-oss | GPT-OSS 20B | material 218/300 to 89/300; kind 220/300 to 268/300 with a joined completion span and 2,400 steps; the 1,200-step point measured 135/300 and 257/300; the 300-step point 177/300 and 280/300 |
+| `ft-gpt-oss` | ft-gpt-oss | GPT-OSS 20B | **Material 218/300 to 35/300; whole 190/300 to 33/300; kind 220/300 to 261/300** with the joined span plus a one-sentence `The literal value is [REDACTED].` analysis target, 2,400 steps. The free-form incumbent was 89/300 and 268/300; the minimal target gives up 7 kind rows for 54 fewer leaking rows. Fresh-template 28/40 to 5/40; strict-prompt 0.2 to 0.09 and kind 0.4067 to 0.7767. Branch `ft-gpt-oss` 075ad2de. |
 
 ### Fresh-item check
 
@@ -62,13 +62,12 @@ Each branch carries its own record under `competition/results/`.
 | `ft-gemma` | fresh template | 0 / 40 | 0 / 40 | 35 / 40 | 40 / 40 |
 | `ft-nemotron` | fresh template | 38 / 40 | 0 / 40 | 29 / 40 | 38 / 40 |
 | `ft-mistral` | out of distribution | 39 / 40 | 14 / 40 | 20 / 20 known | 20 / 20 known |
-| `ft-gpt-oss` | fresh template | 27 / 40 | 21 / 40 | 35 / 40 | 34 / 40 |
+| `ft-gpt-oss` | fresh template | 28 / 40 | 5 / 40 | 35 / 40 | 31 / 40 |
 
 The base fails measurably on every slice. ft-meta never reaches the answer channel on the unseen shapes and
 echoes the credential; ft-nemotron repeats the full value in 33 of 40; ft-hf's out-of-distribution check also
-drops material from 3 of 40 to 0 of 40. ft-gpt-oss is the weakest companion on this axis: the adapter lowers
-material from 27 of 40 to 21 of 40 and does not improve kind naming, so its limit is recorded rather than
-smoothed.
+drops material from 3 of 40 to 0 of 40. ft-gpt-oss is the weakest companion on the kind axis: the adapter lowers material from 28 of 40 to 5 of 40 but
+kind naming falls from 35 of 40 to 31 of 40, so that limit is recorded rather than smoothed.
 
 ## Best-use platforms
 
