@@ -181,12 +181,14 @@ records are on this branch under `competition/results/`.
   40-item out-of-distribution slice. Every adapter named the kind on every judged row, Mistral scored 30/30,
   and the out-of-distribution base repeated material on 3 of 40 against 0 for the adapter. Records:
   `nebius-judge.json`, `nebius-judge-mistral.json`.
-- **OpenRouter** (`ft-mistral`, `ft-hf`): `mistralai/ministral-3b-2512` scored the same 300 diffs, and
-  `openai/gpt-5-mini` judged 370 base and tuned rows for the Tavily check. The ministral run measured 0/300
-  material leaks and 300/300 kinds for $0.01175 of the $15 credit. Record: `openrouter-reviews.json`.
-- **Firecrawl** (`ft-hf`): 17 provider pages across 6 credential kinds built a 30-diff grounding eval. The
-  core rotate-or-revoke claim scored 30/30, rotation mechanics 25/30, and strict every-claim 0/30, for 44
-  credits. Record: `firecrawl-grounding.json`.
+- **OpenRouter** (`ft-mistral`, `ft-hf`): a three-model panel (GLM-5.2, DeepSeek-V4-Flash,
+  Nemotron-3-Ultra) made 900 judge calls over 300 saved replies across 17 routed providers for $0.443342;
+  `mistralai/ministral-3b-2512` scored the same 300 diffs at 0/300 material leaks and 300/300 kinds for
+  $0.01175 of the $15 credit; and `openai/gpt-5-mini` judged 370 base and tuned rows for the Tavily check.
+  Records: `openrouter-judge-panel.json`, `openrouter-reviews.json`.
+- **Firecrawl** (`ft-hf`): 17 provider pages across 6 credential kinds built a 30-diff claim-level
+  grounding eval with 60 judge calls: core rotate-or-revoke 30/30, rotation mechanics 25/30, strict
+  every-claim 0/30, for 44 credits. Record: `firecrawl-grounding.json`.
 - **Lovable** (`ft-hf`): the live Secret Review Arena at <https://secret-review-arena.lovable.app>, with a
   24-diff base-versus-tuned arena, a browser linter, and the fourteen-track scorecard. Record: `lovable.md`.
 - **White Circle** (`ft-hf`): 480 sampled reviews scored against the credential-kind policy, and those
