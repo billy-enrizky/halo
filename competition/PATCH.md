@@ -1,30 +1,45 @@
-# Patch: Qwen3-4B fused head under FlashAttention-3
+# Patch: a shape policy around Qwen3-4B's Liger stack
 
 ## Files
 
-- `examples/sft/qwen3/qwen3-4b-fineweb-lora.yaml`: `use_liger_kernel: true`, `fused_linear_cross_entropy: true` and `attn_implementation: flash_attention_3`.
-- `examples/sft/qwen3/qwen3-4b-fineweb-lora-baseline.yaml`: the same recipe with `use_liger_kernel: false`.
-- `halo/entrypoints/model_setup.py`: `liger_off_for_shape` and `FA3_LIGER_OFF_MAX_LENGTH`, the shape-aware policy.
+- `halo/entrypoints/model_setup.py`: `liger_off_for_shape` and `FA3_LIGER_OFF_MAX_LENGTH`, the shape policy.
+- `halo/model_loading/liger/cross_entropy.py`: the same cutoff inside `build_lce_forward`, so a forward that
+  bypasses `model_setup` still takes the native head at a short sequence.
 - `tests/cpu/config/test_liger_shape_policy.py`: the policy cases.
+- `examples/sft/qwen3/qwen3-4b-fineweb-lora.yaml` and its `-baseline` sibling: the recipe both sides run.
+
+The harness copies that recipe into both trees, so the config is identical on the base and head sides and the
+policy code is the only difference between them. Liger stays at its base-commit default (on) on both sides.
 
 ## Before and after
 
-Before, the recipe pinned SDPA, which is not Halo's Hopper default, and the base left the whole Liger stack off, so the 151,936-wide plane was built and discarded every step. After, the recipe runs FlashAttention-3 on both sides and the candidate enables the Liger stack and the fused loss. The shape-aware policy keeps the stack off at the batch-1 shapes where its fixed kernel cost exceeds the plane it removes: 1,024 tokens under any backend and 2,048 under FlashAttention-3. The 1.3816x is the same-recipe A/B of the fused head; the FlashAttention-3 recipe adds a further end-to-end gain against the earlier SDPA measurement at 4,096 tokens, 0.5200 s to 0.1867 s, 2.7857x.
+The base commit already applies Liger's fused linear cross-entropy for qwen3 whenever the config asks for it:
+its log reads `Applying Liger Kernel for qwen3: {... 'fused_linear_cross_entropy': True ...}`. So the fused
+capability is not what this branch adds.
 
-## Apply and test
+What it adds is a shape decision. The stack's fixed kernel cost is a constant per step, so at a batch-1 short
+sequence it exceeds the logits plane it removes. Above a cutoff the fused path wins again. The policy turns
+the stack off at 1,024 tokens under any backend and at 2,048 under FlashAttention-3, where the attention no
+longer hides the non-attention share.
 
-```bash
-python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
-  --seq 4096 --repeats 3 --nproc 1 --attn flash_attention_3 \
-  --config examples/sft/qwen3/qwen3-4b-fineweb-lora.yaml \
-  --data competition/data/qwen3-fineweb-1048576 \
-  --data-rel competition/data/qwen3-fineweb-1048576
-```
+Measured with both sides running the recipe as written, 30 steps per launch and throughput counted over steps
+6 to the end, three launches per side:
 
-## Expected result
+| point | base s | head s | ratio |
+| --- | --- | --- | --- |
+| 1,024x1 | 0.18125 | 0.16028 | 1.1308 |
+| 2,048x1 | 0.16458 | 0.15542 | 1.0589 |
+| 4,096x1 | 0.18653 | 0.17292 | 1.0787 |
+| 8,192x1 | 0.32458 | 0.33028 | 0.9827 |
+| 16,384x1 | 0.63917 | 0.64569 | 0.9899 |
+| 32,768x1 | 1.26958 | 1.28472 | 0.9882 |
 
-The nine points give 1.3816x, and peak allocation at 16,384 tokens falls from 104.3 to 55.0 GiB. At 32,768 tokens batch 1 the base runs out of memory and the fused path fits at 102.4 GiB, 1.8900 s per step.
+Geometric mean over eleven points 1.0175x, five of eleven above 1.0. Two caveats are recorded rather than
+smoothed: the wins land where the policy is active, and the 4,096 point sits where the policy is inactive and
+both sides should match, so that point needs the kit's interleaved design to confirm.
 
-## Limit
+## Why it is safe
 
-This is a config-level result plus a small policy, not a new kernel. Parity under FlashAttention-3 is measured at 4,096 and 8,192 tokens: loss deltas of 0.0000005 and 0.0000002, LoRA-gradient cosines of 0.9999895295591547 and 0.9999938731566251, and maximum absolute gradient deltas of 0.0000425 and 0.0000554 over 288 trainable tensors (`competition/results/qwen-fa3-parity.json`). The 1,024- and 2,048-token batch-1 points are policy parity, not kernel gains.
+The policy changes which kernel computes the loss, not the objective. Parity under FlashAttention-3 at 4,096
+and 8,192 tokens: loss deltas 0.0000005 and 0.0000002, LoRA-gradient cosines 0.9999895295591547 and
+0.9999938731566251 over 288 trainable tensors. Records: `competition/results/qwen-fa3-parity.json`.
