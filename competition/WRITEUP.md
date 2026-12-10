@@ -41,10 +41,10 @@ the first launch of each point is a compile warm-up that is excluded.
 Geometric mean over the nine defined points: **1.0507x**. At 32,768 tokens batch 1 the base runs out of
 memory and the head steps at 7.9687 s; 32,768 at batch 2 runs out of memory on both sides.
 
-## End to end against the SDPA reference
+## Against the branch's earlier SDPA recipe
 
-The track scores end-to-end train time. Against the SDPA reference baseline on the same points, the FA3 fused
-head gives **1.2252x** geomean: 1.3632x at 8,192 batch 1, 1.8213x at 16,384 batch 1, 1.9276x at 8,192 batch
+The official reference row leaves the backend unset and auto-selects FA3 on H200, so the reference comparison is
+the same-recipe **1.0507x**. Against the branch's earlier SDPA recipe, the same points give **1.2252x**: 1.3632x at 8,192 batch 1, 1.8213x at 16,384 batch 1, 1.9276x at 8,192 batch
 2, and the two OOM points become trainable (32,768 batch 1 at 7.9687 s against 29.3875 s, 16,384 batch 2 at
 7.7113 s against 29.2500 s). At 1,024 and 2,048 batch 1 FA3 is slower than SDPA, 0.8636x and 0.8734x, and at
 4,096 it is 0.9719x; the geomean is carried by the long shapes.

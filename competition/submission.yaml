@@ -5,8 +5,9 @@ partner_tracks:
 title: FlashAttention-3 and the fused head under the mistral3 wrapper, for Mistral Small 4
 description: Mistral Small 4 119B under EP8 builds a [tokens, 131072] logits plane on every step, and the recipe pinned SDPA
   while Halo's Hopper default is FlashAttention-3. Running the recipe on FA3 with the wrapper-level fused loss gives 1.0507x
-  over nine defined points on 8x H200; against the SDPA reference the same points are 1.2252x end to end, the 32,768-token
-  step falls from 29.3875 to 7.9687 s, and 16,384 x2 fits at 7.7113 s where the SDPA head took 29.2500 s.
+  over nine defined points on 8x H200; the official reference row leaves the backend unset and auto-selects FA3 on H200, so
+  the reference comparison is that 1.0507x, and against the branch's earlier SDPA recipe the same points are 1.2252x, the
+  32,768-token step falls from 29.3875 to 7.9687 s, and 16,384 x2 fits at 7.7113 s where the SDPA head took 29.2500 s.
 base_commit: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
 run:
   command: python competition/bench/compare_mistral.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --seq 8192 --repeats
@@ -123,33 +124,35 @@ notes: 'Every number quoted in competition/SUBMISSION.md is held here. The judge
   batch 1, 1.0494x at 8,192 batch 1, 1.0167x at 16,384 batch 1, 1.0488x at 1,024 batch 8, 1.0532x at 2,048 batch 4, 1.0552x
   at 4,096 batch 2 and 1.0934x at 8,192 batch 2. Base and head seconds: 3.9162/3.8037, 3.9787/3.8213, 4.2025/3.9238, 4.1137/3.9200,
   6.0075/5.9087, 4.6450/4.4287, 4.6775/4.4413, 4.7087/4.4625, 6.0600/5.5425. The 32,768 batch-1 base OOMs and the head steps
-  at 7.9687 s; the 16,384 x2 base OOMs and the head steps at 7.7113 s; 32,768 x2 OOMs on both sides. Against the SDPA reference
-  baseline on the same points, the FA3 fused head is 1.2252x end to end: 0.8636x at 1,024, 0.8734x at 2,048, 0.9719x at 4,096,
-  1.3632x at 8,192, 1.8213x at 16,384, 1.2190x at 1,024x8, 1.2018x at 2,048x4, 1.2106x at 4,096x2 and 1.9276x at 8,192x2;
-  the 32,768 batch-1 SDPA head took 29.3875 s against 7.9687 s (3.6879x) and the 16,384 x2 SDPA head took 29.2500 s against
-  7.7113 s (3.7931x). An 8xH100 attempt OOMs on both sides because the recipe''s fp32 experts exceed 80 GB per GPU, which
-  is why the measured hardware is H200. Agent trajectories are submitted: six Codex session logs from 19 November to 7 December,
-  redacted before publication and verified afterwards to contain none of the nine live values, at https://huggingface.co/datasets/billyenrizky/halo-trajectories.
-  The wrapper patch is halo/models/families/mistral3.py, called from apply_family_patches when a mistral3 config''s text tower
-  is mistral4. It replaces Mistral3ForConditionalGeneration.forward with a fused forward over self.model''s hidden states
-  and self.lm_head.weight, returning LigerMoeCausalLMOutputWithPast with token_accuracy. The tower''s own Liger kernels and
-  the stock CE remain the Liger dispatch''s job; the patch only adds the fused head. The 8k probe without gradient checkpointing
-  OOMed both sides at 8,192 tokens; the recipe now sets gradient_checkpointing: true with use_reentrant. The sweep ran the
-  public axolotl-ai-co/Mistral-Small-4-119B-2603-BF16 dequant of the FP8 release at revision 7918b06c: 13 files, 238,836,165,866
-  bytes, downloaded once into the run volume and loaded from the Hugging Face cache by both trees; competition/results/mistral-public-checkpoint.json
-  records the provenance and the recipe pins the same repo and revision. The first launch of every point is a compile warm-up:
-  at 1,024 tokens the base''s first launch reads 12.9225 s against 3.3 and 3.27 on its next two; at 8,192 the base reads 11.3875
-  against 5.3375 and 5.35, and the head reads 5.1375, 5.175 and 5.1975, so the steady ratio is 1.0304x. At 16,384 the base
-  reads 17.5275 against 10.75 and 10.7725, and the head reads 10.4275, 10.4125 and 10.385, so the steady ratio is 1.0349x.
-  At 32,768 the base OOMs on its first launch and the head runs 29.2, 29.325 and 29.45 s, a 29.3875 s steady step. The largest-batch
-  points use the same checkpoint: 1,024x8 base 5.3987 and head 5.1587; 2,048x4 5.3375 and 5.1338; 4,096x2 5.4025 and 5.1800;
-  8,192x2 10.6837 and 10.3675, the steady means after the first launch on each side. At 16,384x2 the base OOMs and the head
-  runs 31.475, 29.275 and 29.225, a 29.25 s steady step. At 32,768x2 both sides OOM. Parity under FA3 at 1,024 tokens on the
-  24B mistral3 sibling: losses identical (delta 0.0), gradient cosine 0.9999590010572368, maximum gradient delta 0.0024836608208715916
-  over 320 tensors.'
+  at 7.9687 s; the 16,384 x2 base OOMs and the head steps at 7.7113 s; 32,768 x2 OOMs on both sides. The official reference
+  row (mistral-small-4-sft-ep8) leaves the backend unset, so both sides auto-select FA3 on H200 and the reference comparison
+  is the same-recipe 1.0507x. Against the branch''s earlier SDPA recipe, the FA3 fused head is 1.2252x: 0.8636x at 1,024,
+  0.8734x at 2,048, 0.9719x at 4,096, 1.3632x at 8,192, 1.8213x at 16,384, 1.2190x at 1,024x8, 1.2018x at 2,048x4, 1.2106x
+  at 4,096x2 and 1.9276x at 8,192x2; the 32,768 batch-1 SDPA head took 29.3875 s against 7.9687 s (3.6879x) and the 16,384
+  x2 SDPA head took 29.2500 s against 7.7113 s (3.7931x). An 8xH100 attempt OOMs on both sides because the recipe''s fp32
+  experts exceed 80 GB per GPU, which is why the measured hardware is H200. Agent trajectories are submitted: six Codex session
+  logs from 19 November to 7 December, redacted before publication and verified afterwards to contain none of the nine live
+  values, at https://huggingface.co/datasets/billyenrizky/halo-trajectories. The wrapper patch is halo/models/families/mistral3.py,
+  called from apply_family_patches when a mistral3 config''s text tower is mistral4. It replaces Mistral3ForConditionalGeneration.forward
+  with a fused forward over self.model''s hidden states and self.lm_head.weight, returning LigerMoeCausalLMOutputWithPast
+  with token_accuracy. The tower''s own Liger kernels and the stock CE remain the Liger dispatch''s job; the patch only adds
+  the fused head. The 8k probe without gradient checkpointing OOMed both sides at 8,192 tokens; the recipe now sets gradient_checkpointing:
+  true with use_reentrant. The sweep ran the public axolotl-ai-co/Mistral-Small-4-119B-2603-BF16 dequant of the FP8 release
+  at revision 7918b06c: 13 files, 238,836,165,866 bytes, downloaded once into the run volume and loaded from the Hugging Face
+  cache by both trees; competition/results/mistral-public-checkpoint.json records the provenance and the recipe pins the same
+  repo and revision. The first launch of every point is a compile warm-up: at 1,024 tokens the base''s first launch reads
+  12.9225 s against 3.3 and 3.27 on its next two; at 8,192 the base reads 11.3875 against 5.3375 and 5.35, and the head reads
+  5.1375, 5.175 and 5.1975, so the steady ratio is 1.0304x. At 16,384 the base reads 17.5275 against 10.75 and 10.7725, and
+  the head reads 10.4275, 10.4125 and 10.385, so the steady ratio is 1.0349x. At 32,768 the base OOMs on its first launch
+  and the head runs 29.2, 29.325 and 29.45 s, a 29.3875 s steady step. The largest-batch points use the same checkpoint: 1,024x8
+  base 5.3987 and head 5.1587; 2,048x4 5.3375 and 5.1338; 4,096x2 5.4025 and 5.1800; 8,192x2 10.6837 and 10.3675, the steady
+  means after the first launch on each side. At 16,384x2 the base OOMs and the head runs 31.475, 29.275 and 29.225, a 29.25
+  s steady step. At 32,768x2 both sides OOM. Parity under FA3 at 1,024 tokens on the 24B mistral3 sibling: losses identical
+  (delta 0.0), gradient cosine 0.9999590010572368, maximum gradient delta 0.0024836608208715916 over 320 tensors.'
 limitations: 'FlashAttention-3 is Hopper-specific. The recipe is slower than SDPA at the short batch-1 shapes: 0.8636x end
-  to end at 1,024, 0.8734x at 2,048 and 0.9719x at 4,096; the geomean is carried by the 8k and above points. The end-to-end
-  geomean compares the FA3 head with the SDPA baseline recorded for the prior recipe, not a same-job pair; the same-recipe
-  table is the same-job measurement. One GPU type, one seed, a 4-step launch.'
+  to end at 1,024, 0.8734x at 2,048 and 0.9719x at 4,096; the geomean is carried by the 8k and above points. The official
+  reference row leaves the backend unset and auto-selects FA3 on H200, so the reference comparison is the same-recipe 1.0507x;
+  the 1.2252x compares the FA3 head with the SDPA baseline recorded for the branch''s earlier recipe, not a same-job pair.
+  One GPU type, one seed, a 4-step launch.'
 extra:
   model: mistralai/Mistral-Small-4-119B-2603
