@@ -7,6 +7,13 @@
 - Team lead: @billy-enrizky
 - Branch of the public fork that holds the final code: opt-gpt-oss
 
+## Standing: this entry does not compete
+
+The competition rules say a submission with missing points is not judged. This entry is deliberately not an
+optimization claim: it reports one measured point, because the base commit already runs the fused path and the
+branch carries no gpt-oss-specific code, so the remaining sweep points would measure the same code on both
+sides. It is filed as a recorded negative, with both sides log and the parity measurement attached.
+
 ## What changed and why
 
 Nothing, for GPT-OSS specifically. The base commit already routes GPT-OSS 20B through Liger's fused
