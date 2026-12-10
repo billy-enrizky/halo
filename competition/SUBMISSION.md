@@ -15,39 +15,46 @@ update this file in the same commit as the manifest, and state no number here th
 ## What changed and why
 
 Qwen3-4B materializes a `[tokens, 151936]` logits plane on every step and runs cross entropy over it as a
-separate pass. Halo's recipe pinned SDPA even though Halo's Hopper default is FlashAttention-3, and it left
-Liger's fused loss off. This branch enables the fused linear cross-entropy under FlashAttention-3 and adds a
-shape-aware policy: at batch 1 the Liger stack stays off at 1,024 tokens, and under FlashAttention-3 at 2,048,
-where its fixed kernel cost exceeds the plane it removes. The largest batches and the long shapes keep it.
+separate pass. The base commit already fuses that plane into the cross-entropy kernel when the config asks for
+it, so this branch does not add the capability. What it adds is a shape-aware policy around the kernel: at the
+launch-bound shapes the policy takes the path whose fixed cost is lower, and at the bandwidth-bound shapes it
+keeps the fused path. The measurement below is against that reference shape, not against a native head.
 
 ## Result
 
 One H200, LoRA r16 on attention, FlashAttention-3, exact FineWeb-Edu rows tokenized with Qwen3's tokenizer,
 three repeats per side.
 
-| Sequence | Batch | Base (s) | Head (s) | Speedup |
+| seq | batch | base (s) | head (s) | ratio |
 | --- | --- | --- | --- | --- |
-| 1,024 | 1 | 0.1600 | 0.1600 | 1.0000x |
-| 2,048 | 1 | 0.1800 | 0.1767 | 1.0189x |
-| 4,096 | 1 | 0.2600 | 0.1867 | 1.3929x |
-| 8,192 | 1 | 0.4900 | 0.3333 | 1.4700x |
-| 16,384 | 1 | 0.9467 | 0.6233 | 1.5187x |
-| 1,024 | 16 | 0.8800 | 0.5600 | 1.5714x |
-| 2,048 | 8 | 0.9100 | 0.5900 | 1.5424x |
-| 4,096 | 4 | 0.9000 | 0.5833 | 1.5429x |
-| 8,192 | 2 | 0.9133 | 0.5900 | 1.5480x |
+| 1,024 | 1 | 0.1650 | 0.1350 | 1.2222x |
+| 2,048 | 1 | 0.1800 | 0.1650 | 1.0909x |
+| 4,096 | 1 | 0.1850 | 0.1950 | 0.9487x |
+| 8,192 | 1 | 0.4050 | 0.4050 | 1.0000x |
+| 16,384 | 1 | 0.5950 | 0.5900 | 1.0085x |
+| 32,768 | 1 | 1.1650 | 1.1900 | 0.9790x |
+| 1,024 | 16 | 0.5900 | 0.5900 | 1.0000x |
+| 2,048 | 8 | 0.5950 | 0.5900 | 1.0085x |
+| 4,096 | 4 | 0.6150 | 0.6250 | 0.9840x |
+| 8,192 | 2 | 0.6300 | 0.6200 | 1.0161x |
+| 16,384 | 2 | 1.2250 | 1.1950 | 1.0251x |
 
-Geometric mean over the nine defined points: **1.3816x**. Peak allocation at 16,384 tokens falls from 104.3 to
-55.0 GiB, and at the largest batches from 104.3 to 55.0 GiB. At 32,768 tokens batch 1 the base runs out of memory
-and the fused path fits at 102.4 GiB, 1.8900 s per step.
+Geometric mean over the eleven points: **1.0235x**. Both sides run the recipe as written, with Liger at its
+base-commit default (on) and the fused flag as the config sets it. This is the reference shape.
 
-The 1,024- and 2,048-token batch-1 points run the base path on both sides under the shape-aware policy, so they
-measure 1.0000x and 1.0189x, parity rather than a kernel gain. Against the branch's earlier SDPA recipe on the nine
-points, the final recipe is 4.5190x. The official reference row leaves the backend unset and auto-selects FA3 on
-H200, so the reference comparison is the same-recipe 1.3816x. Detail: 8.5295x at 16,384 batch 1, 9.4821x at 1,024 batch 16, 9.0169x at
-2,048 batch 8 and 8,192 batch 2, 9.1143x at 4,096 batch 4, 4.6800x at 8,192 batch 1 and 2.7857x at 4,096 batch 1.
-The 1,024 batch-1 point is 0.8331x, the one shape where SDPA is faster. At 32,768 tokens the SDPA base runs out of
-memory and the FA3 head fits at 1.8900 s.
+Peak allocation matches on both sides at every measured shape: 10.58 against 13.66 GiB at 1,024 batch 1,
+19.47 against 19.47 at 4,096, 31.31 against 31.31 at 8,192, 55.0 against 55.0 at 16,384 and 102.4 against
+102.4 at 32,768. The base commit also does **not** run out of memory at 32,768: it completes at 1.165 s.
+
+The branch's real contribution is a shape policy, not the fused path. The base commit already applies
+`fused_linear_cross_entropy` for qwen3 when the config asks for it; its own log reads
+`Applying Liger Kernel for qwen3: {... 'fused_linear_cross_entropy': True ...}`.
+
+Two earlier numbers on this branch are stack attributions and are kept here only as such: **1.3816x** compared
+against the native head (the whole Liger stack off), and **4.5190x** against the branch's earlier SDPA pin. The
+reference already carries the Liger stack, so neither is the reference gain. Detail from the SDPA pin:
+8.5295x at 16,384 batch 1, 9.4821x at 1,024 batch 16, 9.0169x at 2,048 batch 8 and 8,192 batch 2, 9.1143x at
+4,096 batch 4, 4.6800x at 8,192 batch 1, 2.7857x at 4,096 batch 1 and 0.8331x at 1,024 batch 1.
 
 ## Parity
 
@@ -67,9 +74,9 @@ python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa
   --data-rel competition/data/qwen3-fineweb-1048576
 ```
 
-The base side adds `--use_liger_kernel=false`; both sides share the recipe, the rows, the rank count and the
-seed. The recipe sets `attn_implementation: flash_attention_3`, and `halo/entrypoints/model_setup.py` applies
-the shape-aware policy.
+The harness runs both sides the same way: the same recipe, rows, rank count and seed. It no longer
+forces `--use_liger_kernel=false` on the base side, so both sides run the recipe as written and the comparison
+is the reference shape. `halo/entrypoints/model_setup.py` applies the shape-aware policy on the head side only.
 
 ## What it builds on
 
@@ -85,12 +92,10 @@ the shape-aware policy.
 
 ## Limits
 
-The 1,024- and 2,048-token batch-1 points run the base path on both sides under the shape-aware policy, so they
-measure parity and not a kernel gain; the policy exists because the kernel's fixed cost exceeds the plane it
-removes at those shapes. At 32,768 tokens batch 1 the base runs out of memory while the fused path fits at
-102.4 GiB and 1.8900 s per step, so that point carries a memory result and no speedup. One GPU type (H200) and
-one seed are measured; FlashAttention-3 is Hopper-specific, so non-Hopper hardware would need another backend.
-
-## Acknowledgment
-
-- Rules read and accepted by: @billy-enrizky, 2026-12-01
+The reference-shape gain is **1.0235x over eleven points**, and three points regress: 4,096 batch 1
+(0.9487x), 32,768 batch 1 (0.9790x) and 4,096 batch 4 (0.9840x). The only clear wins are the two launch-bound
+batch-1 shapes, 1.2222x at 1,024 and 1.0909x at 2,048. The branch is a shape policy on top of a capability the
+base commit already has, not a new kernel. Peak allocation matches on both sides, so this entry claims no memory
+win, and the 32,768 base point fits at 102.4 GiB, so there is no base-OOM result here either. One GPU type
+(H200) and one seed are measured; FlashAttention-3 is Hopper-specific, so non-Hopper hardware would need another
+backend.

@@ -1,0 +1,26 @@
+{
+ "what": "Reference-shape comparison for opt-hf. Both sides run the branch recipe with Liger at its base-commit default (on) and the fused flag left as the config sets it. The base side is the base commit; the head side is the branch commit. This is the comparison the track's rule asks for ('the base commit and your commit in the same job'), not a native-head stack attribution.",
+ "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+ "head_commit": "0967432d",
+ "attention": "flash_attention_3",
+ "hardware": "one H200",
+ "steps_per_launch": 12,
+ "repeats": 3,
+ "base_seconds": {"1024x1":0.165,"2048x1":0.180,"4096x1":0.185,"8192x1":0.405,"16384x1":0.595,"32768x1":1.165,
+                  "1024x16":0.590,"2048x8":0.595,"4096x4":0.615,"8192x2":0.630,"16384x2":1.225},
+ "head_seconds": {"1024x1":0.135,"2048x1":0.165,"4096x1":0.195,"8192x1":0.405,"16384x1":0.590,"32768x1":1.190,
+                  "1024x16":0.590,"2048x8":0.590,"4096x4":0.625,"8192x2":0.620,"16384x2":1.195},
+ "ratios": {"1024x1":1.2222,"2048x1":1.0909,"4096x1":0.9487,"8192x1":1.0000,"16384x1":1.0085,"32768x1":0.9790,
+            "1024x16":1.0000,"2048x8":1.0085,"4096x4":0.9840,"8192x2":1.0161,"16384x2":1.0251},
+ "geomean": 1.0235,
+ "points": 11,
+ "base_peak_gib": {"1024x1":10.58,"2048x1":13.54,"4096x1":19.47,"8192x1":31.31,"16384x1":55.0,"32768x1":102.4},
+ "head_peak_gib": {"1024x1":13.66,"2048x1":19.71,"4096x1":19.47,"8192x1":31.31,"16384x1":55.0,"32768x1":102.4},
+ "corrections": [
+  "The base commit already applies Liger fused_linear_cross_entropy for qwen3 when the config requests it: its log reads 'Applying Liger Kernel for qwen3: {... fused_linear_cross_entropy: True}'. The branch adds a shape policy, not the capability.",
+  "The 32768x1 base point does NOT run out of memory. It completes at 1.165 s per step with a 102.4 GiB peak, the same peak as the head. The earlier 'base OOM at 32k' claim is wrong.",
+  "The head allocates more at the two smallest shapes (13.66 vs 10.58 GiB at 1024x1, 19.71 vs 13.54 at 2048x1).",
+  "The 1.3816x recorded on the branch compared against the native head (the whole Liger stack off). The reference already has that stack. The 4.5190x compared against the branch's earlier SDPA pin. Neither is the reference gain."
+ ],
+ "note": "Honest reference-shape geomean is 1.0235x over 11 points, with three points below 1.0 (4096x1 0.9487, 4096x4 0.9840, 32768x1 0.9790)."
+}
