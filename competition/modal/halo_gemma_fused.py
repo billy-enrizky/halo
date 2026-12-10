@@ -260,6 +260,48 @@ def _reference_driver(
     return response
 
 
+@app.function(image=image, gpu="H200:2", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def measure_ep2(
+    row: str = "gemma4-26b-a4b-sft-ep2",
+    point: str = "1024x1",
+    tag: str = "smoke",
+    timeout: float = 2400,
+) -> dict:
+    """One head-tree launch through the official kit, no base side: the trainer smoke test before the paid A/B."""
+    os.chdir("/workspace")
+    volume.reload()
+    out = Path("/mnt/halo/reference/measure") / f"{row}-{tag}"
+    command = [
+        sys.executable,
+        "scripts/benchmarks/reference/compare.py",
+        "measure",
+        row,
+        "--point",
+        point,
+        "--root",
+        "/mnt/halo/reference",
+        "--out",
+        str(out),
+        "--timeout",
+        str(timeout),
+    ]
+    print("RUN", " ".join(command), flush=True)  # noqa: T201 - Modal job log
+    result = _run(command)
+    volume.commit()
+    result_path = out / "measure.json"
+    payload = json.loads(result_path.read_text()) if result_path.is_file() else None
+    response = {
+        "command": command,
+        "returncode": result["returncode"],
+        "stdout": _tail(result["stdout"], 24000),
+        "stderr": _tail(result["stderr"], 8000),
+        "result_path": str(result_path),
+        "result": payload,
+    }
+    print(json.dumps(response, indent=2), flush=True)  # noqa: T201 - Modal job log
+    return response
+
+
 @app.function(image=image, gpu="H200:2", volumes={"/mnt/halo": volume}, timeout=12 * 3600)
 def reference_run_ep2(
     row: str = "gemma4-26b-a4b-sft-ep2",
