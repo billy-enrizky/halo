@@ -4,7 +4,7 @@
 - Lovable project: https://lovable.dev/projects/8f846235-1d76-4edb-a6c2-62835b60bdc4
 - Workspace: Billy's Lovable, Pro plan, 100 monthly credits
 - Data bundle: https://billyenrizky-muse-glimmer-fused-head.static.hf.space/dashboard_data.json (74,900 bytes, CORS `*`, refreshed 2026-12-10)
-- Bundle source: the submitted `ft-gpt-oss` 2,400-step adapter pair, 300 held-out diffs, material 218/300 base and 89/300 tuned, kind 220/300 and 268/300. The 300-step control measured 177/300 material and 280/300 kind; the 1,200-step point measured 135/300 and 257/300.
+- Bundle source: the submitted `ft-gpt-oss` minimal-analysis adapter pair, 300 held-out diffs, material 218/300 base and 35/300 tuned, kind 220/300 and 261/300; fresh-template 28/40 to 5/40. The free-form incumbent was 89/300 and 268/300, and is kept as the comparison.
 
 ## What the app shows
 
@@ -16,7 +16,7 @@
    Firecrawl and Lovable).
 6. Reproduce: the commands and links to the Space, the GitHub repo and the adapter.
 
-The bundle was refreshed on 2026-12-10 for the reference-shape correction. Gemma and GPT-OSS are recorded negatives (1.0066x and 1.0000x); Qwen is neutral on the official row through the kit; `opt-mistral`
+The bundle was refreshed on 2026-12-10 for the reference-shape correction. Gemma is a recorded negative at the official full-SFT row and GPT-OSS is now positive on its minimal-analysis adapter; Qwen has a 3.940x official 1,024-token compile point and the full sweep is running; `opt-mistral`
 is 1.0507x over nine defined ratios under FlashAttention-3, 1.2252x against the branch's earlier SDPA recipe, with a gradient-parity cosine of 0.999959 on the same wrapper at 24B, and
 `opt-nemotron` is 1.5428x over eleven points with the fused scan and the shape-aware recompute policy. The
 16,384x2 and 32,768 batch-1 Mistral bases OOM while the heads fit, and the 32,768x2 probe OOMs.
