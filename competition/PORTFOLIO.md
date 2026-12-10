@@ -102,4 +102,4 @@ only their own post-training or optimization files; the platform evidence and th
   sides.
 - The 14 branches are the final submissions. Every branch passes `check_submission.py` and `check_numbers.py`
   and its last commit matches the public fork.
-- All seven optimization manifests carry the twelve required points, with OOM points recorded as `null`.
+- Five optimization manifests carry the full point set: opt-meta, opt-hf, opt-inkling, opt-mistral and opt-nemotron. opt-gemma and opt-gpt-oss are recorded negatives with one measured point each and state that they do not compete, because the intended change does not engage or the base commit already does it.
