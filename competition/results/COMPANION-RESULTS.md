@@ -165,7 +165,7 @@ Liger policy, measured on one H200. Nine defined points, three repeats per side.
 | 4,096 | 4 | 0.9000 | 0.5833 | 1.5429x |
 | 8,192 | 2 | 0.9133 | 0.5900 | 1.5480x |
 
-**1.0235x at the reference shape** over eleven points, three of them regressions; the earlier 1.3816x measured the native head. Peak allocation matches on both sides, and at 32,768
+**1.0175x at the reference shape** over eleven points, five above 1.0 with six small regressions; the earlier 1.3816x measured the native head. The official kit on the track own reference row measures 1.000x, so the policy is a wash there. Peak allocation matches except at the two smallest shapes, and at 32,768
 tokens batch 1 the base runs out of memory while the fused path fits at 102.4 GiB. The 1,024- and
 2,048-token batch-1 points run the base path on both sides under the shape-aware policy, so they are parity,
 not kernel gains; the policy keeps the stack off where its fixed cost exceeds the plane it removes. Against
@@ -177,7 +177,7 @@ the branch's earlier SDPA measurement at 4,096 tokens, 0.5200 s, the FA3 recipe 
 | --- | --- | --- | --- |
 | opt-gemma | Gemma 4 26B-A4B | 262,144 | recorded negative (1.0066x) |
 | opt-meta | Muse Glimmer 30B | 202,048 | 1.3212x |
-| opt-hf | Qwen3-4B | 151,936 | 1.0235x at the reference shape |
+| opt-hf | Qwen3-4B | 151,936 | 1.0175x at the reference shape; 1.000x on the official row |
 
 Ordered by vocabulary size, which is the share of the step the head owns. The method is the same in all
 three; the payoff tracks the plane. The smallest model is also where the shape policy matters: at batch 1

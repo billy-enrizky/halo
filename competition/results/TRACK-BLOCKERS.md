@@ -57,7 +57,7 @@ recipe as written:
 
 | branch | old claim | reference shape | verdict |
 | --- | --- | --- | --- |
-| `opt-hf` | 1.3816x | **1.0235x** over 11 points | three regressions; 32,768 base does not OOM |
+| `opt-hf` | 1.3816x | **1.0175x** over 11 points | five above 1.0, six small regressions; 1.000x on the official row through the kit; 32,768 base does not OOM |
 | `opt-gpt-oss` | 1.1156x | **1.0000x** | recorded negative; no gpt-oss code in the branch |
 | `opt-gemma` | 1.3580x | **1.0066x** | recorded negative; the fused head never engages |
 
@@ -65,6 +65,12 @@ recipe as written:
 reference config directly, so those three are unaffected. Records:
 `qwen-reference-shape.json`, `gptoss-reference-shape.json`, `gemma-reference-shape.json`. The full audit is
 `local_docs/halo-competition-2026/models/REFERENCE-SHAPE-AUDIT.md`.
+
+A second correction landed the same day. The first used one fresh container per point per side and a last-step
+timer, which read 0.175 s in one container and 0.135 s in another for the same configuration, and measured a 5
+percent gap at 4,096 where the policy is inactive and both sides run identical code. Re-measured with 30 steps
+per launch and throughput over steps 6 to the end, opt-hf is 1.0175x over eleven points. The official kit, run
+from a clean clone on the track own reference row, measures 1.000x at 1,024, 2,048 and 4,096: a wash.
 
 The named gap: a fused softcapped cross-entropy for a **multimodal wrapper head** is absent from Halo and is not
 built. Sized against the measurement it is not a lever either: at 8,192 tokens batch 1 the peak is 98.35 GiB per

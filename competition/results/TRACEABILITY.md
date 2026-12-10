@@ -37,14 +37,18 @@ because the checkpoint loads as its multimodal wrapper. The earlier seven-point 
 
 ## opt-hf (branch `opt-hf`)
 
-Records: `qwen-reference-shape.json`, `qwen-fa3-parity.json`. Eleven points, geometric mean **1.0235x at the
-reference shape**, where both sides run the recipe as written with Liger at its base-commit default. Three
-points regress: 4,096 batch 1 0.9487x, 32,768 batch 1 0.9790x, 4,096 batch 4 0.9840x. The wins are the
-launch-bound batch-1 shapes: 1.2222x at 1,024 and 1.0909x at 2,048. The base commit already applies
-fused_linear_cross_entropy for qwen3, so the branch is a shape policy. Peak allocation matches on both sides at
-every measured shape, and the 32,768 batch-1 base point fits at 102.4 GiB in 1.165 s: there is no base-OOM
-result. Parity under FA3 at 4,096 and 8,192 tokens: loss deltas 0.0000005 and 0.0000002, gradient cosines
-0.9999895295591547 and 0.9999938731566251.
+Records: `qwen-reference-shape.json`, `qwen-fa3-parity.json`, `qwen-kit-verify.json`. Eleven points, geometric
+mean **1.0175x at the reference shape**, where both sides run the recipe as written with Liger at its base-commit
+default. Five of eleven are above 1.0; the six that regress do so by under 2 percent each (8,192 batch 1 0.9827x,
+16,384 batch 1 0.9899x, 32,768 batch 1 0.9882x, 2,048 batch 8 0.9935x, 4,096 batch 4 0.9876x, 8,192 batch 2
+0.9922x). The wins are the launch-bound batch-1 shapes where the policy turns Liger off: 1,024x1 1.1308x, 2,048x1
+1.0589x, 4,096x1 1.0787x. Each is a mean over three launches of 30 steps, throughput counted over steps 6 to the
+end. The base commit already applies fused_linear_cross_entropy for qwen3, so the branch is a shape policy. Peak
+allocation matches on both sides except at the two smallest shapes, where the head allocates more because turning
+Liger off also turns off its fused head. The 32,768 batch-1 base point fits at 102.4 GiB in 1.26958 s: there is no
+base-OOM result. **The official kit on the track own reference row measures 1.000x at 1,024, 2,048 and 4,096 with
+every check passing, so the policy is a wash there.** Parity under FA3 at 4,096 and 8,192 tokens: loss deltas
+0.0000005 and 0.0000002, gradient cosines 0.9999895295591547 and 0.9999938731566251.
 
 The earlier 1.3816x (native head) and 4.5190x (the branch's earlier SDPA pin) are kept only as labelled stack
 attributions; the reference already carries the Liger stack, so neither is the reference gain.
