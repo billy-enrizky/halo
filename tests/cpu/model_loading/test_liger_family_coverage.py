@@ -146,9 +146,6 @@ def test_a_listed_wrapper_can_only_wrap_the_family_it_is_listed_under(subtests):
             )
 
 
-@pytest.mark.parametrize(
-    "spec", [s for s in NATIVE_SPECS if not s.delegates_to_upstream], ids=lambda s: s.model_types[0]
-)
 def test_a_declared_wrapper_head_names_its_wrapper_config(subtests):
     """The dispatch only keeps FLCE on for a wrapper whose config model type the spec names."""
     for spec in LIGER_FAMILY_SPECS:
@@ -163,6 +160,9 @@ def test_a_declared_wrapper_head_names_its_wrapper_config(subtests):
                 )
 
 
+@pytest.mark.parametrize(
+    "spec", [s for s in NATIVE_SPECS if not s.delegates_to_upstream], ids=lambda s: s.model_types[0]
+)
 def test_no_liger_expressible_norm_is_left_undeclared(spec):
     """A class that is the llama- or Gemma-style body but is missing from the spec trains unfused with no warning."""
     module = importlib.import_module(spec.modeling_module)
