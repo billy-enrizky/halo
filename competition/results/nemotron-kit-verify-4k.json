@@ -1,0 +1,21 @@
+{
+ "what": "Independent verification of the Nemotron 4k batch-1 reference point through the official kit, run from a clean clone of the public branch.",
+ "verified_at": "2026-12-10",
+ "branch": "opt-nemotron",
+ "head": "b951b3f3",
+ "base": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+ "row": "nemotron-3.5-lightning-sft-lora-ep8",
+ "command": "python scripts/benchmarks/reference/compare.py run nemotron-3.5-lightning-sft-lora-ep8 --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --repeats 3 --points 4096x1",
+ "hardware": "8x H200, EP8, one node",
+ "kit": "Halo 1.3.0 hopper image, the participant package's own reference kit",
+ "point": "seq 4k, batch 1",
+ "repeats": 3,
+ "warmups": 2,
+ "base_tokens_per_second_per_gpu": 6726.6,
+ "head_tokens_per_second_per_gpu": 11630.8,
+ "speedup": 1.729,
+ "base_peak_gib": 17.4,
+ "head_peak_gib": 44.4,
+ "checks": "finite_loss ok, batch_digests ok, order ok, data ok, step1_loss ok, loss_band ok, loss_mean ok",
+ "note": "Reproduces the manifest's 1.7209x at this point to within 0.5 percent. Together with the 8k verification (1.986x against 1.9796x), two of the four shape-policy points are now independently confirmed through the kit with all seven checks passing each time."
+}

@@ -156,3 +156,14 @@ Exit 0, 14,289.4 tokens/s/GPU, 76.55 GiB allocated, 25 steps, batch digests and 
 The only failure mode is the container's port range. Modal sandboxes start the ephemeral range at 16000, which
 leaves the kit no port between 20000 and the floor, so `free_port` refuses before any launch. With the Linux
 default it runs normally. The branch itself is clean.
+
+## Second independent verification: the 4k shape-policy point
+
+```
+nemotron-3.5-lightning-sft-lora-ep8: seq 4k, batch 1
+base 6,726.6 tokens/s/GPU   head 11,630.8 tokens/s/GPU   speedup 1.729   base 17.4 GiB   head 44.4 GiB
+all seven kit checks ok
+```
+
+Reproduces the table's 1.7209x to within 0.5 percent. With the 8k point (1.986x against 1.9796x), two of the four
+shape-policy points are now independently confirmed through the kit. Record: `nemotron-kit-verify-4k.json`.
