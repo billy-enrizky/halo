@@ -44,7 +44,8 @@ use_grouped_gemm: true
 
 seed: 42
 output_dir: /mnt/halo/checkpoints/gptoss-secret-dpo
-save_strategy: "no"
+save_strategy: epoch
+save_total_limit: 2
 save_only_model: true
 eval_strategy: "no"
 logging_steps: 1
