@@ -1,0 +1,20 @@
+{
+ "what": "An attempt to run the track's own reference row for opt-mistral through the official kit, to verify the entry against the reference workload rather than against the branch's LoRA recipe.",
+ "attempted_at": "2026-12-10",
+ "branch": "opt-mistral",
+ "head": "93baa3d9a4e6369452881163ee8d3e240202a13c",
+ "row": "mistral-small-4-sft-ep8",
+ "command": "REF_MISTRAL4_BF16=<cached bf16 conversion> python scripts/benchmarks/reference/compare.py run mistral-small-4-sft-ep8 --base e4048dd7 --repeats 3 --points 8192x1",
+ "hardware": "8x H200, EP8, one node, 139.81 GiB per GPU",
+ "result": "All four launches fail with torch.OutOfMemoryError on BOTH sides, including both warm-ups.",
+ "evidence": {
+  "warm-up-base": {"oom": true},
+  "base-1": {"oom": true},
+  "warm-up-head": {"oom": true},
+  "head-1": {"oom": true},
+  "failure_site": "halo/optimizers/adamw_bf16.py:487 step() -> _scaled_grad(to_local(p.grad), grad_scale).float(): tried to allocate 1024.00 MiB, GPU has 1016.94 MiB free, 135.46 GiB allocated by PyTorch of 139.81 GiB"
+ },
+ "why": "The reference row is a FULL fine-tune (use_peft: false) of a 119B model at EP8 with gradient checkpointing. Its own rows.yaml entry records fits: 'Not measured. The docs give no figure for EP8 on 8 GPUs; the shipped recipe's fit is computed, not measured.' It does not fit on one 8xH200 node at 8,192 batch 1.",
+ "consequence": "The entry's 1.0507x is measured on the branch's own LoRA r16 recipe (examples/sft/mistral4/mistral4-fineweb-lora-ep8-hub.yaml, use_peft: true, lora_r: 16), not on the track's full fine-tune reference row. Base and head both run that LoRA recipe with identical flags, so the comparison is a real same-recipe A/B of the branch's code, but it is not the reference workload the track names.",
+ "note": "Separately, a first attempt also hit a Modal NCCL NVLS fabric error ('CUDA error 401 ... Disable NVLS (NCCL_NVLS_ENABLE=0)'). With NCCL_NVLS_ENABLE=0 the launches proceed to the optimizer and then hit the memory wall above, so the NVLS error was an environment issue that the kit names the fix for."
+}

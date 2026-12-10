@@ -148,11 +148,11 @@ notes: 'Every number quoted in competition/SUBMISSION.md is held here. The judge
   base 5.3987 and head 5.1587; 2,048x4 5.3375 and 5.1338; 4,096x2 5.4025 and 5.1800; 8,192x2 10.6837 and 10.3675, the steady
   means after the first launch on each side. At 16,384x2 the base OOMs and the head runs 31.475, 29.275 and 29.225, a 29.25
   s steady step. At 32,768x2 both sides OOM. Parity under FA3 at 1,024 tokens on the 24B mistral3 sibling: losses identical
-  (delta 0.0), gradient cosine 0.9999590010572368, maximum gradient delta 0.0024836608208715916 over 320 tensors.'
+  (delta 0.0), gradient cosine 0.9999590010572368, maximum gradient delta 0.0024836608208715916 over 320 tensors. Measured against the track official reference row this entry does not run: that row is a FULL fine-tune (use_peft: false) of a 119B model at EP8, and all four launches OOM on BOTH sides at 8,192 batch 1 on one 8xH200 node (135.46 GiB allocated of 139.81 GiB; its own rows.yaml records fits as Not measured). So the 1.0507x here is measured on the branch own LoRA r16 recipe with identical flags on both sides: a real same-recipe A/B of the branch code, but not the reference workload the track names. Record: competition/results/mistral-reference-row-fit.json.'
 limitations: 'FlashAttention-3 is Hopper-specific. The recipe is slower than SDPA at the short batch-1 shapes: 0.8636x end
   to end at 1,024, 0.8734x at 2,048 and 0.9719x at 4,096; the geomean is carried by the 8k and above points. The official
   reference row leaves the backend unset and auto-selects FA3 on H200, so the reference comparison is the same-recipe 1.0507x;
   the 1.2252x compares the FA3 head with the SDPA baseline recorded for the branch''s earlier recipe, not a same-job pair.
-  One GPU type, one seed, a 4-step launch.'
+  One GPU type, one seed, a 4-step launch. The track reference row itself does not run on this hardware: the full fine-tune at EP8 OOMs on both sides at 8,192 batch 1 on one 8xH200 node, so no entry in this track can report against it.'
 extra:
   model: mistralai/Mistral-Small-4-119B-2603

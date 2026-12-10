@@ -3,6 +3,24 @@
 <!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
 update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
 
+## What this entry does and does not measure
+
+The track's reference row for `opt-mistral` is `mistral-small-4-sft-ep8`: a **full fine-tune**
+(`use_peft: false`) of a 119B model at EP8. Run through the official kit on one 8xH200 node at 8,192 batch 1, it
+**does not fit**: all four launches, both warm-ups included, fail with `torch.OutOfMemoryError` in
+`halo/optimizers/adamw_bf16.py`, 135.46 GiB allocated of 139.81 GiB per GPU, on the base side and the head side
+alike. The row's own `rows.yaml` entry records `fits: "Not measured. The docs give no figure for EP8 on 8 GPUs."`
+Record: `competition/results/mistral-reference-row-fit.json`.
+
+So the numbers below are measured on the branch's own **LoRA r16** recipe
+(`examples/sft/mistral4/mistral4-fineweb-lora-ep8-hub.yaml`), with identical flags on both sides. That is a real
+same-recipe A/B of the branch's code, and FlashAttention-3 is a genuine code change for Mistral4
+(`_supports_flash_attn` is true but the shipped recipe pins SDPA). It is **not** the reference workload the track
+names, because the reference workload cannot run at this size on this hardware.
+
+Read the 1.0507x as: on a LoRA r16 recipe of the same model, FlashAttention-3 plus the wrapper-level fused head
+beats the SDPA recipe by 1.0507x. Do not read it as a number against the track's full fine-tune reference row.
+
 ## Track
 
 - Track: opt-mistral
