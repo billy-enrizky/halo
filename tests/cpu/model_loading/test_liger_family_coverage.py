@@ -353,21 +353,32 @@ def test_the_glu_check_rejects_a_scaled_or_clamped_body():
         )
 
 
+# A checkpoint field the class default does not carry: Gemma 4's 26B-A4B ships ``final_logit_softcapping: 30.0``.
+_HEAD_CONFIG_OVERRIDES = {"gemma4_text": {"final_logit_softcapping": 30.0}}
+
+
 def _declared_head_attributes(spec, head_class_name: str) -> set[str]:
-    """Specs resolve by class name, so a bare class of that name stands in for the native or remote head."""
+    """Specs resolve by class name, so a bare class of that name stands in for the native or remote head. A declared
+    logit scale or softcap is exactly what the fused loss reproduces, so its op is allowed between head and loss."""
     head_class = type(head_class_name, (), {})
-    transform = resolve_head_transform_spec(head_class).transform(CONFIG_MAPPING[spec.model_types[0]]())
-    return {"logit_scale"} if transform.logit_scale is not None else set()
+    config = CONFIG_MAPPING[spec.model_types[0]](**_HEAD_CONFIG_OVERRIDES.get(spec.model_types[0], {}))
+    transform = resolve_head_transform_spec(head_class).transform(config)
+    allowed = set()
+    if transform.logit_scale is not None:
+        allowed.add("logit_scale")
+    if transform.softcap is not None:
+        allowed.add("tanh")
+    return allowed
 
 
 def test_declared_heads_do_nothing_the_fused_loss_would_drop(subtests):
     """The fused loss replaces both calls, so anything applied in between vanishes."""
-    specs = [s for s in NATIVE_SPECS if s.causal_lm]
+    specs = [s for s in NATIVE_SPECS if s.causal_lm or s.wrapper_causal_lm]
     assert specs, "no native Liger spec declares a causal LM head"
     for spec in specs:
         with subtests.test(spec.model_types[0]):
             module = importlib.import_module(spec.modeling_module)
-            for name in spec.causal_lm:
+            for name in spec.causal_lm + spec.wrapper_causal_lm:
                 allowed = _declared_head_attributes(spec, name)
                 between = _attributes_between_head_and_loss(_forward_ast(getattr(module, name)), name)
                 assert between <= allowed, (
@@ -376,10 +387,12 @@ def test_declared_heads_do_nothing_the_fused_loss_would_drop(subtests):
                 )
 
 
-@pytest.mark.parametrize("spec", [s for s in REMOTE_SPECS if s.causal_lm], ids=lambda s: s.model_types[0])
+@pytest.mark.parametrize(
+    "spec", [s for s in REMOTE_SPECS if s.causal_lm or s.wrapper_causal_lm], ids=lambda s: s.model_types[0]
+)
 def test_declared_remote_heads_do_nothing_the_fused_loss_would_drop(spec):
     for source in _cached_remote_sources(spec):
-        for name in spec.causal_lm:
+        for name in spec.causal_lm + spec.wrapper_causal_lm:
             allowed = _declared_head_attributes(spec, name)
             between = _attributes_between_head_and_loss(_remote_forward_ast(source, name), name)
             assert between <= allowed, (
@@ -419,12 +432,12 @@ def _head_casts_logits_to_fp32(forward: ast.FunctionDef) -> bool:
 
 def test_a_head_casting_its_logits_declares_it(subtests):
     """Undeclared, a forward with no labels would hand a log-softmax bf16 logits the family's own head never returns."""
-    specs = [s for s in NATIVE_SPECS if s.causal_lm]
+    specs = [s for s in NATIVE_SPECS if s.causal_lm or s.wrapper_causal_lm]
     assert specs, "no native Liger spec declares a causal LM head"
     for spec in specs:
         with subtests.test(spec.model_types[0]):
             module = importlib.import_module(spec.modeling_module)
-            for name in spec.causal_lm:
+            for name in spec.causal_lm + spec.wrapper_causal_lm:
                 assert _head_casts_logits_to_fp32(_forward_ast(getattr(module, name))) == spec.fp32_logits, name
 
 
