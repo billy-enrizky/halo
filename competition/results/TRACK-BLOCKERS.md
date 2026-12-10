@@ -84,3 +84,15 @@ and still lists Gemma 1.3580x, GPT-OSS 1.1156x and Qwen3 1.3816x. Those three nu
 table above: the judged branches, the Spaces, the portfolio and the Lovable bundle carry the corrected figures,
 and the branch is the authoritative artifact. The post also states that all seven companions have fresh-item
 evaluations and links the portfolio Space, and those remain accurate.
+
+## The Mistral reference row does not fit (2026-12-10)
+
+The `opt-mistral` track reference row is `mistral-small-4-sft-ep8`, a full fine-tune (`use_peft: false`) of a
+119B model at EP8. Run through the official kit on one 8xH200 node at 8,192 batch 1, all four launches fail with
+`torch.OutOfMemoryError` on both sides and both warm-ups: 135.46 GiB allocated of 139.81 GiB per GPU. The row's
+own `rows.yaml` records `fits: "Not measured. The docs give no figure for EP8 on 8 GPUs."`
+
+So the entry's 1.0507x is a same-recipe A/B on the branch's own LoRA r16 recipe, with identical flags on both
+sides. It measures a real code change (FlashAttention-3 plus the wrapper-level fused head against the shipped
+SDPA recipe) but it is not a comparison against the reference workload, because that workload cannot run at this
+size on this hardware. Record: `competition/results/mistral-reference-row-fit.json` on the branch.
