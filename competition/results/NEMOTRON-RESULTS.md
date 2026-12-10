@@ -137,3 +137,22 @@ Record: `nemotron-kit-verify-8k.json`.
 The head's 76.6 GiB against the base's 22.8 GiB at this shape is the trade the shape policy makes: it drops
 reentrant recompute where the activations fit, which is where the 1.99x comes from. At the largest-batch
 points the head is the smaller of the two.
+
+## The manifest command, run verbatim
+
+The manifest's own `run.command` was run from a clean clone at `37b8111a` on 8x H200 after setting
+`net.ipv4.ip_local_port_range` to the Linux default:
+
+```
+HEAD 37b8111a90e5a76f4df165eb6e1cf1655500bb8d  port 32768 60999  exit=0
+REFERENCE_RESULT {"row":"nemotron-3.5-lightning-sft-lora-ep8","point":"8192x1","unit":"tokens/s/GPU",
+  "rate":14289.4,"seconds":481.9,"peak_mem_allocated_gib":76.55,"step1_loss":1.2166,"last_step":25,
+  "world_size":8,"gpu_name":"NVIDIA H200"}
+```
+
+Exit 0, 14,289.4 tokens/s/GPU, 76.55 GiB allocated, 25 steps, batch digests and data hashes recorded. Record:
+`nemotron-manifest-command.json`.
+
+The only failure mode is the container's port range. Modal sandboxes start the ephemeral range at 16000, which
+leaves the kit no port between 20000 and the floor, so `free_port` refuses before any launch. With the Linux
+default it runs normally. The branch itself is clean.
