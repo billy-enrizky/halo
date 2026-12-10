@@ -10,7 +10,7 @@ model_init_kwargs:
 reset_sinks: true
 # OpenAI's fine-tuning cookbook pins eager attention for gpt-oss; the fused backends interact with its sinks.
 attn_implementation: eager
-use_liger_kernel: true
+use_liger_kernel: false
 chat_template: jinja-templates/gpt-oss/gpt-oss-harmony.jinja
 force_chat_template: true
 
