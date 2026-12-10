@@ -1,0 +1,20 @@
+{
+ "what": "Reference-shape comparison for opt-gpt-oss. Both sides run the branch recipe with Liger at its base-commit default (on); the base side is the base commit and the head side is the branch commit.",
+ "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+ "head_commit": "234cecf4",
+ "hardware": "8x H200, EP8",
+ "attention": "flash_attention_3",
+ "point": "8192x1",
+ "steps_per_launch": 8,
+ "repeats": 3,
+ "base_seconds": 0.84,
+ "head_seconds": 0.84,
+ "ratio": 1.0,
+ "base_peak_gib": 16.56,
+ "head_peak_gib": 16.59,
+ "fused_applied_on_both_sides": true,
+ "base_log": "Applying Liger Kernel for gpt_oss: {'rope': True, 'cross_entropy': False, 'fused_linear_cross_entropy': True, 'rms_norm': True, 'swiglu': False}",
+ "branch_code": "No gpt-oss-specific Halo change. A diff against the base commit for this branch touches only the shared Muse Glimmer patch and its import in halo/model_loading/model_preparation.py.",
+ "withdrawn": "The earlier eleven-point 1.1156x measured a base with --use_liger_kernel=false, which disables the Liger stack the reference config runs.",
+ "verdict": "recorded negative: the reference shape already fuses, so there is no gain to claim"
+}

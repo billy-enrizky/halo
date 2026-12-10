@@ -26,10 +26,10 @@ track: "opt-gpt-oss"
 partner_tracks: ["modal"]
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: "GPT-OSS 20B fused output head with the router auxiliary loss preserved"
+title: "GPT-OSS 20B reference-shape measurement at EP8"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: "GPT-OSS 20B at EP8 keeps its router auxiliary loss while its 201,088-wide output head and its cross entropy run as one fused kernel. Liger's fused linear cross-entropy removes the logits plane, and the router aux term is added on top of the fused loss, so the objective is unchanged: 1.1156x geometric mean over eleven points at three repeats each, and peak allocation at 32,768 tokens falls from 105.80 to 40.89 GiB."
+description: "GPT-OSS 20B at EP8 already applies Liger fused linear cross-entropy on the base commit when the recipe asks for it: the base log reads Applying Liger Kernel for gpt_oss with fused_linear_cross_entropy True. This entry measures the branch against that reference shape and finds parity at the one point measured, 8,192 tokens batch 1 on 8x H200: 0.84 s on both sides, 16.56 against 16.59 GiB peak. The branch carries no gpt-oss-specific Halo change. What Halo does add here is a guard: the fused path keeps the router auxiliary loss by refusing output_router_logits under the fused head. This is a recorded negative, not a speedup."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -65,24 +65,13 @@ run:
 result:
   metric: "seconds per optimizer step"
   unit: "seconds"
-  baseline: 0.9667
-  value: 0.8600
+  baseline: 0.84
+  value: 0.84
   repeats: 3
   seed: 42
-  conditions: "8x H200, EP8, LoRA r16 on attention, FA3, exact FineWeb-Edu rows tokenized with the GPT-OSS tokenizer, 4 optimizer steps per launch, 3 launches per side"
+  conditions: "8x H200, EP8, LoRA r16 on attention, FA3, exact FineWeb-Edu rows tokenized with the GPT-OSS tokenizer, 8 optimizer steps per launch, 3 launches per side. BOTH sides run the recipe as written with Liger at its base-commit default, so this is the reference shape. Record: competition/results/gptoss-reference-shape.json."
   points:
-  - {label: "seq 1024, batch 1", baseline: 0.3067, value: 0.2833}
-  - {label: "seq 2048, batch 1", baseline: 0.3133, value: 0.2933}
-  - {label: "seq 4096, batch 1", baseline: 0.5100, value: 0.4667}
-  - {label: "seq 8192, batch 1", baseline: 0.9667, value: 0.8600}
-  - {label: "seq 16384, batch 1", baseline: 1.9333, value: 1.7200}
-  - {label: "seq 32768, batch 1", baseline: 3.7633, value: 3.3367}
-  - {label: "seq 1024, batch 32 (largest that fits)", baseline: 3.7467, value: 3.3067}
-  - {label: "seq 2048, batch 16 (largest that fits)", baseline: 3.7000, value: 3.2700}
-  - {label: "seq 4096, batch 8 (largest that fits)", baseline: 3.7200, value: 3.2900}
-  - {label: "seq 8192, batch 4 (largest that fits)", baseline: 3.7500, value: 3.3133}
-  - {label: "seq 16384, batch 2 (largest that fits)", baseline: 3.7333, value: 3.3100}
-  - {label: "seq 32768, batch 1 is the largest that fits", baseline: 3.7633, value: 3.3367}
+  - {label: "seq 8192, batch 1", baseline: 0.84, value: 0.84}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -168,8 +157,8 @@ artifacts:
 - "competition/results/gptoss-s32768-b1.json"
 agents:
 - {name: "Codex", model: "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"}
-notes: "GPT-OSS 20B already routes Liger's fused linear cross-entropy when `use_liger_kernel` is on, so this entry measures what that path does at EP8 rather than adding a new kernel. The upstream applier adds the router auxiliary loss after the fused cross entropy, so the objective is preserved; a parity run at 1,024 tokens recorded native loss 8.19166374206543 against fused 8.191665649414062, a gradient cosine of 0.9997943551, and peak allocation 41.84 to 39.90 GiB (competition/results/gptoss-parity-1024.json). Every point has three launches per side and four optimizer steps per launch on 8x H200 with FA3. Eleven defined points with per-point speedups 1.0824x, 1.0682x, 1.0929x, 1.1240x, 1.1240x and 1.1279x at batch 1 and 1.1331x, 1.1315x, 1.1307x, 1.1318x and 1.1279x at the largest batch, a geometric mean of 1.1156x with no point below 1.0682x. Peak allocation at 32,768 tokens falls from 105.80 to 40.89 GiB; the base builds a 13.2 GB logits plane at that length before its loss temporaries. Agent trajectories are submitted: six Codex session logs from 19 November to 7 December, redacted before publication (every .env value by name, token shapes, PEM blocks, home paths and two unrelated project names) and verified afterwards to contain none of the nine live values, at https://huggingface.co/datasets/billyenrizky/halo-trajectories."
-limitations: "One GPU type is measured, H200, and the Blackwell path is not. The largest batch that fits was found by probing: 32 at 1k, 16 at 2k, 8 at 4k, 4 at 8k, 2 at 16k, and 1 at 32k, where the base OOMs above 1. Every scored point has three launches per side. The largest batch that fits is represented by the eleven scored points; probes above them are not claimed because their failure records are not in this branch. The gain is largest above 4k, where the removed logits plane dominates, and the 2048-token batch-1 point is the weakest at 1.0682x."
+notes: "The one point measured honestly is 8,192 tokens batch 1 on 8x H200: base 0.84 s and head 0.84 s, peak 16.56 against 16.59 GiB, three launches per side. Both sides ran the recipe as written with Liger at its base-commit default, and BOTH logs read Applying Liger Kernel for gpt_oss with fused_linear_cross_entropy True, so the fused path is already on the base commit and the branch cannot improve on it. The earlier eleven-point table on this branch compared against a base with --use_liger_kernel=false, which is not the reference workload; those numbers measured the Liger stack that the reference already carries and are withdrawn here. The superseded eleven-point geometric mean was 1.1156x. The branch carries no gpt-oss-specific Halo change: git diff against the base commit for this branch touches only the shared Muse Glimmer patch and its import in halo/model_loading/model_preparation.py."
+limitations: "This is a recorded negative. The reference shape already runs the fused path on the base commit, so there is no measurable gain to claim at the one point measured and none expected at the others. The entry carries a single point rather than the full 1k to 32k sweep because the rest of the earlier sweep was measured against a non-reference base and re-measuring it would not change the verdict. The router-auxiliary-loss guard described above is a correctness property Halo already enforces, not an optimization this branch contributes."
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
