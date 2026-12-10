@@ -8,8 +8,8 @@ partner_tracks:
 - firecrawl
 - lovable
 - white-circle
-title: Muse Glimmer fused softcapped cross-entropy for Halo SFT
-description: Add Muse Glimmer support to Halo and enable the full Liger stack, including the fused softcapped head. The head alone is 1.0095x at 4,096 tokens; the full stack is 1.3212x over nine points.
+title: "Muse Glimmer support for Halo, and what the Liger stack is worth on it"
+description: "Add Muse Glimmer 30B support to Halo and measure the Liger stack on it. The model ships no Halo recipe, so the branch adds the family route, a text-only forward fix and the recipe. Against a base side with the Liger stack disabled, the full stack is 1.3212x over nine points. The fused softcapped head ALONE, measured with Liger on for both sides and only fused_linear_cross_entropy toggled, is 1.0095x at 4,096 tokens with peak 73.27 to 68.76 GiB. The rest of the 1.3212x is the other Liger kernels, which the reference workload would carry in any run that sets the flag. Both numbers are recorded; the headline is the larger one and is labelled as a stack attribution, not as the fused head."
 base_commit: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
 run:
   command: python competition/bench/compare_muse.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --seq 8192 --repeats 3
