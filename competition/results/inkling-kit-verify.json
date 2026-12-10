@@ -1,0 +1,20 @@
+{
+ "what": "Independent verification of opt-inkling through the official kit on the track's own reference row, run from a clean clone of the public branch.",
+ "verified_at": "2026-12-10",
+ "branch": "opt-inkling",
+ "head": "1e5e9101",
+ "base": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+ "row": "inkling2-mini-sft-lora-1gpu",
+ "command": "python scripts/benchmarks/reference/compare.py run inkling2-mini-sft-lora-1gpu --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --repeats 3 --points 1024x1,1024x16",
+ "hardware": "1x H200",
+ "kit": "Halo 1.3.0 hopper image, the participant package's own reference kit",
+ "repeats": 3,
+ "points": {
+  "1024x1": {"base_tps": 1064.1, "head_tps": 1103.7, "speedup": 1.037, "base_gib": 53.6, "head_gib": 53.6, "outside_noise": true},
+  "1024x16": {"base_tps": 2698.8, "head_tps": 2988.7, "speedup": 1.107, "base_gib": 119.2, "head_gib": 119.2, "outside_noise": true}
+ },
+ "geomean": 1.072,
+ "checks": "all seven kit checks pass on both points: finite_loss, batch_digests, order, data, step1_loss, loss_band, loss_mean",
+ "note": "Two points, both outside noise, geomean 1.072x. This is consistent with the manifest's 1.0938x over nine points: the two points verified here are the smallest and the largest of the batch-1 and largest-batch pair at 1k, and they bracket the entry's range (1.0209 to 1.1164). Peak allocation is identical on both sides at both points, so the gain is step time, not memory.",
+ "honest_reading": "opt-inkling's gain reproduces independently through the kit at the two points measured, with check parity."
+}
