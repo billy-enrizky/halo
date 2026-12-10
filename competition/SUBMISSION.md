@@ -62,6 +62,7 @@ recorded in `competition/results/gptoss-consistent-4800-summary.json`.
 A LoRA r32 run at 2,400 steps, with alpha 64 to keep the same scaling, regressed to 217 of 300 material and
 208 of 300 whole-value, with kind at 249 of 300; capacity alone overfits this data. It was not submitted; the
 negative is recorded in `competition/results/gptoss-r32-2400-summary.json`.
+A reasoning-channel DPO run on synthetic pairs, chosen safe analysis against rejected analysis that quotes the value, was tested twice: from the base model it measured 194/300 material leaks and 221/300 kind, and initialized from the submitted SFT adapter it measured 176/300 material and 214/300 kind, both worse than the 89/300 SFT point. The pair builder is `competition/companion/secret_review/make_pref.py` and the records are in `competition/results/gptoss-dpo-negative.json`.
 
 The public X post links the combined portfolio with the final optimization results. This branch's Space is the writeup linked from the manifest, and it records the submitted 2,400-step point (218 to 89 material).
 

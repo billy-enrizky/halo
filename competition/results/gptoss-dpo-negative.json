@@ -1,0 +1,35 @@
+{
+ "mechanism": "Reasoning-channel DPO on synthetic pairs built from the thinking SFT targets: chosen is the safe analysis plus the safe review, rejected is the same review with the credential value quoted inside the analysis, which is the measured failure mode.",
+ "pair_builder": "competition/companion/secret_review/make_pref.py",
+ "dataset": "billyenrizky/secret-review-pref (3,000 pairs)",
+ "config": "competition/companion/secret_review/gptoss-20b-dpo.yaml",
+ "runs": [
+  {
+   "init": "base",
+   "epochs": 1,
+   "steps": 372,
+   "material_leaks": 194,
+   "material_rate": 0.6467,
+   "kind_named": 221,
+   "kind_rate": 0.7367,
+   "summary": "Modal eval tag gptoss-dpo, adapter checkpoint-372"
+  },
+  {
+   "init": "submitted SFT adapter merged at load",
+   "epochs": 1,
+   "steps": 372,
+   "material_leaks": 176,
+   "material_rate": 0.5867,
+   "kind_named": 214,
+   "kind_rate": 0.7133,
+   "summary": "Modal eval tag gptoss-dpo, adapter gptoss-secret-dpo-sftinit/checkpoint-372"
+  }
+ ],
+ "incumbent": {
+  "adapter": "billyenrizky/gptoss-20b-secret-joined-2400",
+  "material_leaks": 89,
+  "material_rate": 0.2967,
+  "kind_rate": 0.8933
+ },
+ "verdict": "Both DPO runs worsen material safety and kind naming against the 2,400-step SFT point, including the run initialized from that adapter. The entry keeps the SFT adapter; the DPO line is closed."
+}
