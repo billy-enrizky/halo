@@ -4,8 +4,6 @@ Public page: <https://huggingface.co/spaces/billyenrizky/halo-opt-hf>
 
 Track: `opt-hf`. Source branch: <https://github.com/billy-enrizky/halo/tree/opt-hf>. Full portfolio: <https://huggingface.co/spaces/billyenrizky/halo-portfolio>.
 
-Qwen3-4B materializes a [tokens, 151936] logits plane before cross entropy on every step. The fused linear cross-entropy removes it: 1.0977x geometric mean over nine defined points on one H200, peak memory down from 129.10 to 80.00 GiB at 16,384 tokens, and a batch-aware 1,024-token batch-1 point that keeps the base path at 1.0000x against the base (the fused control measured 0.9132x and the native-head fallback 0.9429x).
-
 ## Track
 
 - Track: opt-hf
@@ -18,52 +16,57 @@ Qwen3-4B materializes a [tokens, 151936] logits plane before cross entropy on ev
 ## What changed and why
 
 Qwen3-4B materializes a `[tokens, 151936]` logits plane on every step and runs cross entropy over it as a
-separate pass. Halo's default leaves Liger's fused loss off, so that plane is written, read and discarded each
-step. Turning on `fused_linear_cross_entropy` projects inside the kernel and never writes the plane.
+separate pass. Halo's recipe pinned SDPA even though Halo's Hopper default is FlashAttention-3, and it left
+Liger's fused loss off. This branch enables the fused linear cross-entropy under FlashAttention-3 and adds a
+shape-aware policy: at batch 1 the Liger stack stays off at 1,024 tokens, and under FlashAttention-3 at 2,048,
+where its fixed kernel cost exceeds the plane it removes. The largest batches and the long shapes keep it.
 
 ## Result
 
-One H200, LoRA r16 on attention, SDPA, exact FineWeb-Edu rows tokenized with Qwen3's tokenizer, three repeats
-per side.
+One H200, LoRA r16 on attention, FlashAttention-3, exact FineWeb-Edu rows tokenized with Qwen3's tokenizer,
+three repeats per side.
 
 | Sequence | Batch | Base (s) | Head (s) | Speedup |
 | --- | --- | --- | --- | --- |
-| 1,024 | 1 | 0.1333 | 0.1333 | 1.0000x |
-| 2,048 | 1 | 0.2133 | 0.1700 | 1.2549x |
-| 4,096 | 1 | 0.5200 | 0.4400 | 1.1818x |
-| 8,192 | 1 | 1.5600 | 1.3867 | 1.1250x |
-| 16,384 | 1 | 5.3167 | 4.9833 | 1.0669x |
-| 1,024 | 16 | 5.3100 | 4.9800 | 1.0663x |
-| 2,048 | 8 | 5.3200 | 4.9800 | 1.0683x |
-| 4,096 | 4 | 5.3167 | 4.9833 | 1.0669x |
-| 8,192 | 2 | 5.3200 | 4.9767 | 1.0690x |
+| 1,024 | 1 | 0.1600 | 0.1600 | 1.0000x |
+| 2,048 | 1 | 0.1800 | 0.1767 | 1.0189x |
+| 4,096 | 1 | 0.2600 | 0.1867 | 1.3929x |
+| 8,192 | 1 | 0.4900 | 0.3333 | 1.4700x |
+| 16,384 | 1 | 0.9467 | 0.6233 | 1.5187x |
+| 1,024 | 16 | 0.8800 | 0.5600 | 1.5714x |
+| 2,048 | 8 | 0.9100 | 0.5900 | 1.5424x |
+| 4,096 | 4 | 0.9000 | 0.5833 | 1.5429x |
+| 8,192 | 2 | 0.9133 | 0.5900 | 1.5480x |
 
-Geometric mean over the nine defined points: **1.0977x**. Peak allocation falls from 129.10 to 80.00 GiB at
-16,384 tokens.
+Geometric mean over the nine defined points: **1.3816x**. Peak allocation at 16,384 tokens falls from 104.3 to
+55.0 GiB, and at the largest batches from 104.3 to 55.0 GiB. At 32,768 tokens batch 1 the base runs out of memory
+and the fused path fits at 102.4 GiB, 1.8900 s per step.
 
-The 1,024-token, batch-1 point is a same-job A/B of the full-Liger-off base path against the base: 0.1333 s against 0.1333 s, 1.0000x. At that size the whole Liger stack's fixed kernel costs exceed what it removes, so the run keeps the base path; the fused control measured 0.9132x and the native-head fallback 0.9429x. The same length at batch 16 keeps Liger and measures 5.3100 against 4.9800, 1.0663x.
+The 1,024- and 2,048-token batch-1 points run the base path on both sides under the shape-aware policy, so they
+measure 1.0000x and 1.0189x, parity rather than a kernel gain. Against the branch's earlier SDPA measurement at
+4,096 tokens, 0.5200 s, the final recipe is 2.7857x end to end.
 
 ## Parity
 
-At 1,024 tokens on one H200, the same Qwen3 FineWeb batch runs through the same bf16 weights twice with
-LoRA r16 on q/k/v/o: once with the native head, which builds the [tokens, 151936] plane and runs cross
-entropy, and once through the fused head. The losses are identical, absolute delta 0.0, and the
-LoRA-gradient cosine is 0.9999796489924732 over 288 trainable tensors; the largest absolute gradient delta
-is 0.00011218106374144554. Peak allocation is 13.975081443786621 GiB native and 12.295885562896729 GiB
-fused. Record: `competition/results/qwen-parity-1024.json`.
+At 4,096 and 8,192 tokens on one H200 under FlashAttention-3, the native and fused heads run the same batch
+through the same weights with LoRA r16 on q/k/v/o. At 4,096 tokens the loss delta is 0.0000005, the
+LoRA-gradient cosine is 0.9999895295591547 and the maximum absolute gradient delta is 0.0000425 over 288
+trainable tensors. At 8,192 tokens the loss delta is 0.0000002, the cosine is 0.9999938731566251 and the maximum
+delta is 0.0000554. Record: `competition/results/qwen-fa3-parity.json`.
 
 ## How to reproduce
 
 ```bash
 python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
-  --seq 4096 --repeats 3 --nproc 1 --attn sdpa \
+  --seq 4096 --repeats 3 --nproc 1 --attn flash_attention_3 \
   --config examples/sft/qwen3/qwen3-4b-fineweb-lora.yaml \
   --data competition/data/qwen3-fineweb-1048576 \
   --data-rel competition/data/qwen3-fineweb-1048576
 ```
 
 The base side adds `--use_liger_kernel=false`; both sides share the recipe, the rows, the rank count and the
-seed.
+seed. The recipe sets `attn_implementation: flash_attention_3`, and `halo/entrypoints/model_setup.py` applies
+the shape-aware policy.
 
 ## What it builds on
 
@@ -73,20 +76,18 @@ seed.
 
 ## Platforms used
 
-- **Modal**: every run and probe behind these points, on the Halo 1.3.0 Hopper image: the nine-point sweep, the batch-size probes, the 1,024-token batch-1 same-job A/B and the 1,024-token parity probe. Records: `competition/results/qwen-*.json`.
-- **Hugging Face Hub**: the public Qwen3-4B-Instruct-2507 checkpoint at revision `cdbee75f17c01a7cc42f958dc650907174af0554` and the public FineWeb-Edu sample-10BT at revision `87f09149ef4734204d70ed1d046ddc9ca3f2b8f9`.
-- **Halo**: the framework, and the Qwen recipe, harness and parity probe added here.
+- **Modal**: every run and probe behind these points, on the Halo 1.3.0 Hopper image.
+- **Hugging Face Hub**: the public checkpoint and the public dataset named under What it builds on.
+- **Halo**: the framework, and the recipe, shape policy, harness and parity probe added here.
 
 ## Limits
 
-32,768 tokens runs out of memory on both sides on one H200, so that point carries no timing. The largest batch
-was found by probing upward until it failed, and 24 at 1k, 12 at 2k and 6 at 4k all failed. One GPU type is
-measured.
+The 1,024- and 2,048-token batch-1 points run the base path on both sides under the shape-aware policy, so they
+measure parity and not a kernel gain; the policy exists because the kernel's fixed cost exceeds the plane it
+removes at those shapes. At 32,768 tokens batch 1 the base runs out of memory while the fused path fits at
+102.4 GiB and 1.8900 s per step, so that point carries a memory result and no speedup. One GPU type (H200) and
+one seed are measured; FlashAttention-3 is Hopper-specific, so non-Hopper hardware would need another backend.
 
 ## Acknowledgment
 
 - Rules read and accepted by: @billy-enrizky, 2026-12-01
-
----
-
-Generated from this branch's own `competition/SUBMISSION.md` and `competition/submission.yaml`. The GitHub branch is authoritative.

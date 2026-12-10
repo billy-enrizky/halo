@@ -1,0 +1,58 @@
+{
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head_commit": "e1f672b692199efa4dbc7bbed7bfdb20b46da178",
+  "seq": 32768,
+  "batch": 1,
+  "steps": 4,
+  "attention": "flash_attention_3",
+  "results": [
+    {
+      "seq": 32768,
+      "batch": 1,
+      "side": "base",
+      "repeat": 1,
+      "returncode": 1,
+      "wall_seconds": 43.4,
+      "step_time_seconds": null,
+      "peak_allocated_gb": null,
+      "log": "/__modal/volumes/vo-MlA6RzbF9eGHEY1qYDwZnN/bench/qwen-fa3-s32768-b1/logs/base-s32768-r1.log",
+      "status": "oom"
+    },
+    {
+      "seq": 32768,
+      "batch": 1,
+      "side": "head",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 40.78,
+      "step_time_seconds": 1.89,
+      "peak_allocated_gb": 102.4,
+      "log": "/__modal/volumes/vo-MlA6RzbF9eGHEY1qYDwZnN/bench/qwen-fa3-s32768-b1/logs/head-s32768-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 32768,
+      "batch": 1,
+      "side": "head",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 39.85,
+      "step_time_seconds": 1.89,
+      "peak_allocated_gb": 102.4,
+      "log": "/__modal/volumes/vo-MlA6RzbF9eGHEY1qYDwZnN/bench/qwen-fa3-s32768-b1/logs/head-s32768-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 32768,
+      "batch": 1,
+      "side": "head",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 39.55,
+      "step_time_seconds": 1.89,
+      "peak_allocated_gb": 102.4,
+      "log": "/__modal/volumes/vo-MlA6RzbF9eGHEY1qYDwZnN/bench/qwen-fa3-s32768-b1/logs/head-s32768-r3.log",
+      "status": "ok"
+    }
+  ]
+}

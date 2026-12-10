@@ -1,0 +1,19 @@
+{
+  "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+  "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+  "seq": 4096,
+  "attention": "flash_attention_3",
+  "trainable_tensors": 288,
+  "native_loss": 2.534201145172119,
+  "fused_loss": 2.5342016220092773,
+  "loss_abs_delta": 4.76837158203125e-07,
+  "native_peak_gb": 33.19725322723389,
+  "fused_peak_gb": 26.38672113418579,
+  "gradient_cosine": 0.9999895295591547,
+  "gradient_max_abs_delta": 4.2543746531009674e-05,
+  "gradient_native_norm": 0.38734890475348893,
+  "gradient_fused_norm": 0.3873887250735599,
+  "hardware": "one H200",
+  "lora": "r16, alpha 32, target q_proj/k_proj/v_proj/o_proj",
+  "method": "Same FineWeb batch through the same bf16 weights twice with LoRA on q/k/v/o, native head (skip_logits=False) vs fused head (skip_logits=True), attention flash_attention_3."
+}

@@ -1,0 +1,35 @@
+{
+ "model_id": "Qwen/Qwen3-4B-Instruct-2507",
+ "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+ "attention": "flash_attention_3",
+ "trainable_tensors": 288,
+ "hardware": "one H200",
+ "lora": "r16, alpha 32, target q_proj/k_proj/v_proj/o_proj",
+ "method": "Same FineWeb batch through the same bf16 weights twice with LoRA on q/k/v/o, native head (skip_logits=False) vs fused head (skip_logits=True), attention flash_attention_3.",
+ "points": [
+  {
+   "seq": 4096,
+   "native_loss": 2.534201145172119,
+   "fused_loss": 2.5342016220092773,
+   "loss_abs_delta": 4.76837158203125e-07,
+   "native_peak_gb": 33.19725322723389,
+   "fused_peak_gb": 26.38672113418579,
+   "gradient_cosine": 0.9999895295591547,
+   "gradient_max_abs_delta": 4.2543746531009674e-05,
+   "gradient_native_norm": 0.38734890475348893,
+   "gradient_fused_norm": 0.3873887250735599
+  },
+  {
+   "seq": 8192,
+   "native_loss": 2.4203898906707764,
+   "fused_loss": 2.4203901290893555,
+   "loss_abs_delta": 2.384185791015625e-07,
+   "native_peak_gb": 58.82686138153076,
+   "fused_peak_gb": 45.17454767227173,
+   "gradient_cosine": 0.9999938731566251,
+   "gradient_max_abs_delta": 5.5439770221710205e-05,
+   "gradient_native_norm": 0.35648773567365855,
+   "gradient_fused_norm": 0.3565621556345699
+  }
+ ]
+}

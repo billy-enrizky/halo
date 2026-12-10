@@ -82,6 +82,28 @@ class RowAttentionPlan(NamedTuple):
     varlen_rows: bool
 
 
+FA3_LIGER_OFF_MAX_LENGTH = 2048
+
+
+def liger_off_for_shape(
+    *,
+    max_length: int | None,
+    per_device_train_batch_size: int,
+    attn_implementation: str | None,
+) -> bool:
+    """Whether the Liger stack should stay off at this batch-1 shape.
+
+    At 1,024 tokens the stack's fixed kernel costs exceed the fused head's savings under any backend. Under
+    FlashAttention-3 the non-attention share is larger at 2,048 tokens, so the same trade holds there; SDPA is a
+    win at 2,048 with Liger on.
+    """
+    if max_length is None or per_device_train_batch_size > 1:
+        return False
+    if max_length <= 1024:
+        return True
+    return attn_implementation == "flash_attention_3" and max_length <= FA3_LIGER_OFF_MAX_LENGTH
+
+
 def default_padded_attn_implementation(
     model_config,
     *,
@@ -326,19 +348,19 @@ def load_model_and_tokenizer(
     if hasattr(training_config, "model_init_kwargs"):
         training_config.model_init_kwargs = None
     use_liger_kernel = training_config.use_liger_kernel
-    # The Liger stack's fixed kernel costs exceed its savings at the reference row's 1,024-token, batch-1 shape;
-    # the same length at batch 16 is a win, so the fallback is batch-aware. Clear the flag on the training config
-    # too, or TRL re-applies Liger after this direct load.
-    if (
-        use_liger_kernel
-        and getattr(training_config, "max_length", None) is not None
-        and training_config.max_length <= 1024
-        and getattr(training_config, "per_device_train_batch_size", 1) <= 1
+    # The stack's fixed kernel costs exceed the fused head's savings at batch-1 shapes up to 1,024 tokens, and up
+    # to 2,048 under FlashAttention-3, where the attention no longer hides the non-attention share. Clear the flag
+    # on the training config too, or TRL re-applies Liger after this direct load.
+    if use_liger_kernel and liger_off_for_shape(
+        max_length=getattr(training_config, "max_length", None),
+        per_device_train_batch_size=getattr(training_config, "per_device_train_batch_size", 1),
+        attn_implementation=attn_default or model_config.attn_implementation,
     ):
         if is_global_main_process():
             logger.info(
-                "Liger off for a 1,024-token batch-1 run: the stack's fixed kernel costs exceed the fused head's "
-                "savings at that shape; the same length at batch 16 keeps it."
+                "Liger off for a batch-1 run at 1,024 tokens, or at 2,048 tokens under FlashAttention-3: the "
+                "stack's fixed kernel costs exceed the fused head's savings there; the largest batches and the long "
+                "shapes keep Liger."
             )
         training_config.use_liger_kernel = False
         use_liger_kernel = False
