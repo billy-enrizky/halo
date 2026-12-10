@@ -16,7 +16,7 @@
    Firecrawl and Lovable).
 6. Reproduce: the commands and links to the Space, the GitHub repo and the adapter.
 
-The bundle was refreshed on 2026-12-09: Gemma's geometric mean is 1.3580x, Qwen's 1.3816x under FlashAttention-3, `opt-mistral`
+The bundle was refreshed on 2026-12-09: Gemma's geometric mean is 1.3580x, Qwen's 1.3816x under FlashAttention-3 and 4.5190x end to end against the SDPA reference, `opt-mistral`
 is 1.0507x over nine defined ratios under FlashAttention-3, 1.2252x end to end against the SDPA reference, with a gradient-parity cosine of 0.999959 on the same wrapper at 24B, and
 `opt-nemotron` is 1.5428x over eleven points with the fused scan and the shape-aware recompute policy. The
 16,384x2 and 32,768 batch-1 Mistral bases OOM while the heads fit, and the 32,768x2 probe OOMs.

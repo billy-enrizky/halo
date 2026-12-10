@@ -35,14 +35,14 @@ sides at every batch that fits two H200 at EP2.
 
 ## opt-hf (branch `opt-hf`)
 
-Records: `qwen-fa3-s*.json`, `qwen-fa3-parity.json`. Nine defined points, geometric mean **1.3816x** under
-FlashAttention-3 with the shape-aware Liger policy. The 1,024- and 2,048-token batch-1 points run the base
+Records: `qwen-fa3-s*.json`, `qwen-fa3-parity.json`. Nine defined points, geometric mean **1.3816x** under FlashAttention-3 with the shape-aware Liger policy, and **4.5190x** end to end against the SDPA reference. The 1,024- and 2,048-token batch-1 points run the base
 path on both sides, at **1.0000x** and **1.0189x**; the 4,096-token step is 0.2600 against 0.1867 and the
 largest-batch points run 1.5424x to 1.5714x. Peak allocation at 16,384 tokens falls from 104.3 to 55.0 GiB,
 and the fused path fits 32,768 tokens batch 1 at 102.4 GiB where the base OOMs. Parity under FA3 at 4,096
 and 8,192 tokens: loss deltas 0.0000005 and 0.0000002, gradient cosines 0.9999895295591547 and
 0.9999938731566251.
 
+Against the SDPA reference baseline on the nine points: 0.8331x at 1,024 batch 1, 1.2074x at 2,048 batch 1, 2.7857x at 4,096 batch 1, 4.6800x at 8,192 batch 1, 8.5295x at 16,384 batch 1, 9.4821x at 1,024 batch 16, 9.0169x at 2,048 batch 8, 9.1143x at 4,096 batch 4 and 9.0169x at 8,192 batch 2; the 32,768 batch-1 base OOMs while the head fits at 1.8900 s.
 ## opt-inkling (branch `opt-inkling`)
 
 Records: `inkling-glu-full.json`, `inkling-glu-1k-5rep.json`, `inkling-glu-2pt.json`. The official
