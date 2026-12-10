@@ -35,11 +35,13 @@ sides at every batch that fits two H200 at EP2.
 
 ## opt-hf (branch `opt-hf`)
 
-Records: `qwen-s*.json`, `qwen-1k-full-liger-off.json`, `qwen-1k-b16-control.json`. Nine defined points, geometric mean **1.0977x**.
-The 1,024-token, batch-1 point is a same-job A/B of the full-Liger-off base path against the base, 0.1333
-against 0.1333, **1.0000x**; the fused control measured 0.9132x and the native-head fallback 0.9429x. The
-1,024-token, batch-16 point keeps Liger at 1.0663x, so the fallback is batch-aware rather than a blanket
-1k switch.
+Records: `qwen-fa3-s*.json`, `qwen-fa3-parity.json`. Nine defined points, geometric mean **1.3816x** under
+FlashAttention-3 with the shape-aware Liger policy. The 1,024- and 2,048-token batch-1 points run the base
+path on both sides, at **1.0000x** and **1.0189x**; the 4,096-token step is 0.2600 against 0.1867 and the
+largest-batch points run 1.5424x to 1.5714x. Peak allocation at 16,384 tokens falls from 104.3 to 55.0 GiB,
+and the fused path fits 32,768 tokens batch 1 at 102.4 GiB where the base OOMs. Parity under FA3 at 4,096
+and 8,192 tokens: loss deltas 0.0000005 and 0.0000002, gradient cosines 0.9999895295591547 and
+0.9999938731566251.
 
 ## opt-inkling (branch `opt-inkling`)
 

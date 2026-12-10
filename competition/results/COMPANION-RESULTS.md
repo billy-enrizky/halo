@@ -148,23 +148,26 @@ required points are recorded as OOM rather than omitted.
 
 ## A third optimization track: Qwen3-4B (opt-hf)
 
-The same lever on a 4B model with a 151,936-token vocabulary, measured on one H200. Nine defined points, three
-repeats per side.
+The same lever on a 4B model with a 151,936-token vocabulary, now under FlashAttention-3 with a shape-aware
+Liger policy, measured on one H200. Nine defined points, three repeats per side.
 
 | Sequence | Batch | Base (s) | Fused (s) | Speedup |
 | --- | --- | --- | --- | --- |
-| 1,024 | 1 | 0.1400 | 0.1533 | 0.9132x |
-| 2,048 | 1 | 0.2133 | 0.1700 | 1.2549x |
-| 4,096 | 1 | 0.5200 | 0.4400 | 1.1818x |
-| 8,192 | 1 | 1.5600 | 1.3867 | 1.1250x |
-| 16,384 | 1 | 5.3167 | 4.9833 | 1.0669x |
-| 1,024 | 16 | 5.3300 | 4.9933 | 1.0663x |
-| 2,048 | 8 | 5.3200 | 4.9800 | 1.0683x |
-| 4,096 | 4 | 5.3100 | 4.9700 | 1.0684x |
-| 8,192 | 2 | 5.3100 | 4.9750 | 1.0673x |
+| 1,024 | 1 | 0.1600 | 0.1600 | 1.0000x |
+| 2,048 | 1 | 0.1800 | 0.1767 | 1.0189x |
+| 4,096 | 1 | 0.2600 | 0.1867 | 1.3929x |
+| 8,192 | 1 | 0.4900 | 0.3333 | 1.4700x |
+| 16,384 | 1 | 0.9467 | 0.6233 | 1.5187x |
+| 1,024 | 16 | 0.8800 | 0.5600 | 1.5714x |
+| 2,048 | 8 | 0.9100 | 0.5900 | 1.5424x |
+| 4,096 | 4 | 0.9000 | 0.5833 | 1.5429x |
+| 8,192 | 2 | 0.9133 | 0.5900 | 1.5480x |
 
-Geometric mean **1.0977x**, peak allocation 129.10 to 80.00 GiB at 16,384 tokens, and one slowdown at 1,024
-tokens where the kernel costs more than the plane it removes.
+Geometric mean **1.3816x**. Peak allocation at 16,384 tokens falls from 104.3 to 55.0 GiB, and at 32,768
+tokens batch 1 the base runs out of memory while the fused path fits at 102.4 GiB. The 1,024- and
+2,048-token batch-1 points run the base path on both sides under the shape-aware policy, so they are parity,
+not kernel gains; the policy keeps the stack off where its fixed cost exceeds the plane it removes. Against
+the branch's earlier SDPA measurement at 4,096 tokens, 0.5200 s, the FA3 recipe is 2.7857x end to end.
 
 ### What the three optimization entries say together
 
@@ -172,11 +175,11 @@ tokens where the kernel costs more than the plane it removes.
 | --- | --- | --- | --- |
 | opt-gemma | Gemma 4 26B-A4B | 262,144 | 1.3580x |
 | opt-meta | Muse Glimmer 30B | 202,048 | 1.3212x |
-| opt-hf | Qwen3-4B | 151,936 | 1.0977x |
+| opt-hf | Qwen3-4B | 151,936 | 1.3816x |
 
 Ordered by vocabulary size, which is the share of the step the head owns. The method is the same in all
-three; the payoff tracks the plane. That is the transferable result, and it is also why the 1,024-token point
-of the smallest model is the one place the fused path loses.
+three; the payoff tracks the plane. The smallest model is also where the shape policy matters: at batch 1
+the stack stays off at 1,024 and 2,048 tokens, where its fixed cost exceeds the plane it removes.
 
 ## What the working adapters have in common
 

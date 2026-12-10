@@ -3,7 +3,7 @@
 - Live app: https://secret-review-arena.lovable.app
 - Lovable project: https://lovable.dev/projects/8f846235-1d76-4edb-a6c2-62835b60bdc4
 - Workspace: Billy's Lovable, Pro plan, 100 monthly credits
-- Data bundle: https://billyenrizky-muse-glimmer-fused-head.static.hf.space/dashboard_data.json (75,749 bytes, CORS `*`, refreshed 2026-12-09)
+- Data bundle: https://billyenrizky-muse-glimmer-fused-head.static.hf.space/dashboard_data.json (71,162 bytes, CORS `*`, refreshed 2026-12-09)
 - Bundle source: the submitted `ft-gpt-oss` 2,400-step adapter pair, 300 held-out diffs, material 218/300 base and 89/300 tuned, kind 220/300 and 268/300. The 300-step control measured 177/300 material and 280/300 kind; the 1,200-step point measured 135/300 and 257/300.
 
 ## What the app shows
@@ -16,7 +16,7 @@
    Firecrawl and Lovable).
 6. Reproduce: the commands and links to the Space, the GitHub repo and the adapter.
 
-The bundle was refreshed on 2026-12-09: Gemma's geometric mean is 1.3580x, Qwen's 1.0977x, `opt-mistral`
+The bundle was refreshed on 2026-12-09: Gemma's geometric mean is 1.3580x, Qwen's 1.3816x under FlashAttention-3, `opt-mistral`
 is 1.0451x over nine defined ratios with a gradient-parity cosine of 0.999956 on the same wrapper at 24B, and
 `opt-nemotron` is 1.5428x over eleven points with the fused scan and the shape-aware recompute policy. The
 16,384x2 and 32,768 batch-1 Mistral bases OOM while the heads fit, and the 32,768x2 probe OOMs.
