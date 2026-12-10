@@ -1,7 +1,7 @@
 # Tracks not entered, and why
 
 Each row records a track that was blocked, the measurement that closed it, and what remains open.
-Every optimization track is accounted for: opt-nemotron, opt-inkling and opt-mistral have positive measured results; opt-meta's positive headline is a labelled full-Liger stack attribution; opt-hf is neutral at 1.000x on the official row; opt-gemma and opt-gpt-oss are recorded negatives that state they do not compete. opt-inkling's official nine-point row is complete, with 32k batch 1 recorded as does-not-fit. Every live best-use track is entered. Daytona is a credit partner with no live best-use row, and that is recorded below.
+Every optimization track is accounted for: opt-nemotron, opt-inkling and opt-mistral have positive measured results; opt-meta's positive headline is a labelled full-Liger stack attribution; opt-hf is neutral at 1.000x on the official row; opt-gemma is a memory result that states it does not compete on step time, and opt-gpt-oss is a recorded negative. opt-inkling's official nine-point row is complete, with 32k batch 1 recorded as does-not-fit. Every live best-use track is entered. Daytona is a credit partner with no live best-use row, and that is recorded below.
 The record named in a row lives on the branch that row names.
 
 ## Optimization
@@ -59,7 +59,7 @@ recipe as written:
 | --- | --- | --- | --- |
 | `opt-hf` | 1.3816x | **1.000x, neutral** | the official kit on the track own reference row says 1.000x at 1,024, 2,048 and 4,096; the 1.0175x per-container sweep is withdrawn because the same harness measured 1.0787x on identical code at 4,096 |
 | `opt-gpt-oss` | 1.1156x | **1.0000x** | recorded negative; no gpt-oss code in the branch |
-| `opt-gemma` | 1.3580x | **1.0066x** | recorded negative; the fused head never engages |
+| `opt-gemma` | 1.3580x | **0.9026 over four points** | memory result: the fused head engages and saves 15.57 GiB at equal step time, but is slower at short shapes; does not compete on time |
 
 `opt-mistral`, `opt-nemotron` and `opt-inkling` never forced the flag, and `opt-nemotron` runs the official
 reference config directly, so those three are unaffected. Records:
