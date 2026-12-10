@@ -46,11 +46,35 @@ The record named in a row lives on the branch that row names.
 The third policy is a usable reward for the credential-kind axis, where the base model has headroom (151 of
 300 correct) rather than the safety axis, where it is already clean.
 
+## The reference-shape correction (2026-12-10)
+
+Halo's base commit defaults `use_liger_kernel` to true (`halo/configs/parser.py`), and the official reference
+configs for `qwen3-4b-sft-lora-1gpu`, `mistral-small-4-sft-ep8`, `nemotron-3.5-lightning-sft-ep8` and
+`inkling2-mini-sft-lora-1gpu` leave that flag unset, so the reference workload runs with Liger on.
+`compare_reference.py` on **opt-gemma, opt-gpt-oss and opt-hf** appended `--use_liger_kernel=false` to the base
+side, which compares against a weaker base than the track specifies. Re-measured with both sides running the
+recipe as written:
+
+| branch | old claim | reference shape | verdict |
+| --- | --- | --- | --- |
+| `opt-hf` | 1.3816x | **1.0235x** over 11 points | three regressions; 32,768 base does not OOM |
+| `opt-gpt-oss` | 1.1156x | **1.0000x** | recorded negative; no gpt-oss code in the branch |
+| `opt-gemma` | 1.3580x | **1.0066x** | recorded negative; the fused head never engages |
+
+`opt-mistral`, `opt-nemotron` and `opt-inkling` never forced the flag, and `opt-nemotron` runs the official
+reference config directly, so those three are unaffected. Records:
+`qwen-reference-shape.json`, `gptoss-reference-shape.json`, `gemma-reference-shape.json`. The full audit is
+`local_docs/halo-competition-2026/models/REFERENCE-SHAPE-AUDIT.md`.
+
+The named gap: a fused softcapped cross-entropy for a **multimodal wrapper head** is absent from Halo and is not
+built. Sized against the measurement it is not a lever either: at 8,192 tokens batch 1 the peak is 98.35 GiB per
+rank and the plane is 4.29 GB, so removing it cannot free a whole batch at the largest-that-fits points.
+
 ## The shared X post
 
 The `post` field in the fourteen manifests points to one current X post,
-https://x.com/BillyEnriz55084/status/2130840405076054521. It lists the final optimization results (Gemma
-1.3580x, Muse 1.3212x, GPT-OSS 1.1156x, Qwen3 1.3816x, Mistral 1.0451x, Inkling 1.0938x, Nemotron 1.5428x),
-states that all seven companions have fresh-item evaluations, and links the portfolio Space. The Qwen3 number
-moved from 1.0977x to 1.3816x when opt-hf landed the FlashAttention-3 recipe. Earlier posts, which predated the
-final sweeps or the FA3 result, are deleted.
+https://x.com/BillyEnriz55084/status/2130840405076054521. It was written before the reference-shape correction
+and still lists Gemma 1.3580x, GPT-OSS 1.1156x and Qwen3 1.3816x. Those three numbers are superseded by the
+table above: the judged branches, the Spaces, the portfolio and the Lovable bundle carry the corrected figures,
+and the branch is the authoritative artifact. The post also states that all seven companions have fresh-item
+evaluations and links the portfolio Space, and those remain accurate.
