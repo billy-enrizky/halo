@@ -81,13 +81,15 @@ def probe() -> dict:
     for root in (hub, datasets):
         if root.is_dir():
             found.extend(str(path.relative_to(root)) for path in sorted(root.iterdir())[:40])
-    return {
+    result = {
         "workspace_head": _run(["git", "rev-parse", "HEAD"])["stdout"].strip(),
         "base_present": _run(["git", "cat-file", "-t", "31e92961"])["returncode"] == 0,
         "hub_entries": found,
         "gemma_snapshots": [str(p) for p in hub.glob("models--google--gemma-4-26B-A4B-it/snapshots/*")],
         "ultrachat_present": any("ultrachat" in entry.lower() for entry in found),
     }
+    print(json.dumps(result, indent=2), flush=True)  # noqa: T201 - Modal job log
+    return result
 
 
 @app.function(image=image, cpu=8, memory=32768, volumes={"/mnt/halo": volume}, timeout=2 * 3600)
@@ -102,11 +104,13 @@ def cpu_tests(
     volume.reload()
     result = _run([sys.executable, "-m", "pytest", "-q", *paths.split(",")])
     volume.commit()
-    return {
+    payload = {
         "returncode": result["returncode"],
         "stdout": _tail(result["stdout"], 24000),
         "stderr": _tail(result["stderr"], 8000),
     }
+    print(json.dumps(payload, indent=2), flush=True)  # noqa: T201 - Modal job log
+    return payload
 
 
 @app.function(image=image, gpu="H200:1", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
@@ -212,6 +216,7 @@ def parity(seq: int = 1024, lora_r: int = 16, lora_alpha: int = 32) -> dict:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     volume.commit()
+    print(json.dumps(result, indent=2), flush=True)  # noqa: T201 - Modal job log
     return result
 
 
@@ -243,7 +248,7 @@ def _reference_driver(
     volume.commit()
     result_path = out / "result.json"
     payload = json.loads(result_path.read_text()) if result_path.is_file() else None
-    return {
+    response = {
         "command": command,
         "returncode": result["returncode"],
         "stdout": _tail(result["stdout"], 24000),
@@ -251,6 +256,8 @@ def _reference_driver(
         "result_path": str(result_path),
         "result": payload,
     }
+    print(json.dumps(response, indent=2), flush=True)  # noqa: T201 - Modal job log
+    return response
 
 
 @app.function(image=image, gpu="H200:2", volumes={"/mnt/halo": volume}, timeout=12 * 3600)
