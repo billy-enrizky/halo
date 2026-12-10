@@ -228,6 +228,7 @@ def _reference_driver(
     row: str, points: str, repeats: int, base: str, tag: str, extra: list[str] | None = None
 ) -> dict:
     os.chdir("/workspace")
+    subprocess.run(["sysctl", "-w", "net.ipv4.ip_local_port_range=32768 60999"], check=False)
     volume.reload()
     out = Path("/mnt/halo/reference/results") / f"{row}-{tag}"
     command = [
@@ -328,3 +329,56 @@ def reference_run_ep8(
     timeout: float = 2400,
 ) -> dict:
     return _reference_driver(row, points, repeats, base, tag, ["--timeout", str(timeout)])
+
+@app.function(image=image, gpu="H200:2", volumes={"/mnt/halo": volume}, timeout=4 * 3600)
+def branch_compare() -> dict:
+    """The branch's own LoRA recipe, base e4048dd7 against this tree at 8k batch 1."""
+    os.chdir("/workspace")
+    volume.reload()
+    subprocess.run(["sysctl", "-w", "net.ipv4.ip_local_port_range=32768 60999"], check=False)
+    command = [
+        sys.executable,
+        "competition/bench/compare_reference.py",
+        "--base", "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+        "--seq", "8192",
+        "--repeats", "3",
+        "--nproc", "2",
+        "--attn", "sdpa",
+        "--config", "examples/sft/gemma4/gemma4-fineweb-lora.yaml",
+        "--data", "competition/data/gemma-fineweb-1048576",
+        "--data-rel", "competition/data/gemma-fineweb-1048576",
+        "--out", "/mnt/halo/reference/results/gemma-branch-8k.json",
+    ]
+    print("RUN", " ".join(command), flush=True)
+    result = _run(command)
+    volume.commit()
+    print(json.dumps(result, indent=2), flush=True)
+    return result
+
+@app.function(image=image, gpu="H200:2", volumes={"/mnt/halo": volume}, timeout=12 * 3600)
+def branch_sweep() -> dict:
+    """The branch recipe as written on both sides, base e4048dd7 against this tree, the full point set."""
+    os.chdir("/workspace")
+    volume.reload()
+    subprocess.run(["sysctl", "-w", "net.ipv4.ip_local_port_range=32768 60999"], check=False)
+    points = [(1024, 1), (1024, 8), (2048, 1), (2048, 4), (4096, 1), (4096, 2),
+              (8192, 1), (8192, 2), (16384, 1), (16384, 2), (32768, 1)]
+    results = []
+    for seq, batch in points:
+        out = f"/mnt/halo/reference/results/gemma-corrected-{seq}x{batch}.json"
+        command = [
+            sys.executable, "competition/bench/compare_reference.py",
+            "--base", "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+            "--seq", str(seq), "--batch", str(batch), "--steps", "25", "--repeats", "3",
+            "--nproc", "2", "--attn", "sdpa",
+            "--config", "examples/sft/gemma4/gemma4-fineweb-lora.yaml",
+            "--data", "competition/data/gemma-fineweb-1048576",
+            "--data-rel", "competition/data/gemma-fineweb-1048576",
+            "--work-root", f"/mnt/halo/reference/work-gemma-corrected-{seq}x{batch}",
+            "--out", out,
+        ]
+        print("RUN", seq, batch, " ".join(command), flush=True)
+        r = _run(command)
+        results.append({"seq": seq, "batch": batch, "returncode": r["returncode"], "out": out, "stdout_tail": _tail(r["stdout"], 2000)})
+        volume.commit()
+    return {"results": results}

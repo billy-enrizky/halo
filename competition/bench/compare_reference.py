@@ -2,9 +2,10 @@
 """Compare the base Halo tree with this branch's fused-loss tree on one node.
 
 This harness materializes the base commit and the current commit from Git, copies the same recipe
-and FineWeb token slice into both trees, and runs paired launches. The base side sets
-``use_liger_kernel=false`` so it measures the model's native head. The head side uses the branch's
-fused loss.
+and FineWeb token slice into both trees, and runs paired launches. **Both sides run the recipe as
+written** (the recipe sets ``use_liger_kernel: true`` and asks for the fused loss). The base commit
+cannot fuse a multimodal wrapper's head, so it keeps ``cross_entropy``; the head tree adds the
+wrapper fused head with the softcap inside the kernel. Nothing else differs between the sides.
 
 Run inside the Halo 1.3.0 image from the repository root:
 
@@ -87,8 +88,6 @@ def run_launch(
         f"--attn_implementation={attn}",
         f"--output_dir={output_dir}",
     ]
-    if side == "base":
-        command.append("--use_liger_kernel=false")
     started = time.monotonic()
     with log.open("w", encoding="utf-8") as handle:
         # Each side must import its own tree's ``halo``, not the caller's: an inherited PYTHONPATH would
