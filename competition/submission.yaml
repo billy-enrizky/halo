@@ -48,7 +48,7 @@ optimization:
   dataset: "HuggingFaceH4/ultrachat_200k"
   subset: "train_sft"
   dataset_reason: "The official reference row's dataset and config; the same row the judges measure."
-  post: "https://x.com/BillyEnriz55084/status/2130742420228730955"
+  post: "https://x.com/BillyEnriz55084/status/2130840405076054521"
 
 finetune:
   checkpoint: ""
