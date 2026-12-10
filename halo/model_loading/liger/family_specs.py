@@ -274,6 +274,7 @@ LIGER_FAMILY_SPECS: tuple[LigerFamilySpec, ...] = (
     # MLP beside every layer's experts: upstream's swap never checks the activation. The 26B-A4B checkpoint
     # loads as `Gemma4ForConditionalGeneration`, whose own 30.0 tanh softcap runs on the wrapper's `lm_head`;
     # the wrapper head is listed so the generic fused loss reaches it instead of the text tower's dead class.
+    # FLCE by default, as the `[B*S, 262144]` logits plane is the largest of any family here.
     LigerFamilySpec(
         model_types=("gemma4_text",),
         modeling_module="transformers.models.gemma4.modeling_gemma4",
@@ -284,6 +285,7 @@ LIGER_FAMILY_SPECS: tuple[LigerFamilySpec, ...] = (
         causal_lm=("Gemma4ForCausalLM",),
         wrapper_causal_lm=("Gemma4ForConditionalGeneration",),
         wrapper_model_types=("gemma4",),
+        flce_default=True,
         delegates_to_upstream=True,
         upstream_off=("geglu", "rms_norm"),
     ),

@@ -141,6 +141,17 @@ def test_a_wrapper_head_the_spec_declares_keeps_the_fused_loss(monkeypatch, capl
     assert any("wrapper head" in record.getMessage() for record in caplog.records)
 
 
+def test_a_wrapper_head_with_flce_default_engages_without_a_request(monkeypatch):
+    """The official Gemma 4 recipe says only ``use_liger_kernel: true``; the spec's default must fuse the wrapper."""
+    applier = _RecordingApplier(dispatch._TOOLKIT_LIGER_APPLIERS["gemma4_text"].spec)
+    monkeypatch.setitem(dispatch._TOOLKIT_LIGER_APPLIERS, "gemma4_text", applier)
+    tower = SimpleNamespace(model_type="gemma4_text")
+    config = SimpleNamespace(model_type="gemma4", text_config=tower, get_text_config=lambda: tower)
+    applied = dispatch.apply_liger_kernel(config, None)
+    assert applied[FLCE] is True and applied["cross_entropy"] is False, applied
+    assert applier.calls and applier.calls[0][FLCE] is True, applier.calls
+
+
 def test_a_wrapper_head_the_spec_does_not_declare_stays_off(monkeypatch, caplog):
     """The existing fallback is unchanged for a wrapper whose spec names no wrapper head."""
     applier = _RecordingApplier(dispatch._TOOLKIT_LIGER_APPLIERS["qwen4_exp_text"].spec)
