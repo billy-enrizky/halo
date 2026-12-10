@@ -49,6 +49,10 @@ largest batch.
 All seven kit checks pass on every launch: finite loss, batch digests, order, data, step-1 loss, loss band
 and loss mean.
 
+Independent kit reruns on the four batch-1 shapes measured 1.290x at 1k, 1.308x at 2k, 1.729x at 4k and
+1.986x at 8k, with all seven checks passing on every launch. Records: `nemotron-kit-verify-1k2k.json`,
+`nemotron-kit-verify-4k.json` and `nemotron-kit-verify-8k.json`.
+
 ## Conditions and coverage
 
 The four changed batch-1 points are same-job base-vs-head A/Bs on code commit `4c245ee1`. The seven other

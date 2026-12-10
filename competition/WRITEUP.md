@@ -7,7 +7,7 @@ portfolio: <https://huggingface.co/spaces/billyenrizky/halo-portfolio>.
 
 Team lead: @billy-enrizky
 
-The Mamba selective scan is 16.85 percent of the Nemotron 3.5 Lightning step kernel time, and the reference implementation is a chain of elementwise kernels. A fused Triton selective scan replaces that chain for single-document rows, and a shape-aware recompute policy removes the batch-1 replay where the eager activations fit. On the official UltraChat LoRA reference row, 8x H200, 25-step launches and three repeats per side, the eleven measured points give a geometric mean of 1.5428x, from 6451.9 to 9954.2 tokens/s/GPU. The 8,192-token batch-1 point is 1.9796x; the 1k and 2k batch-1 points keep the grouped scan and still gain from the recompute policy.
+The Mamba selective scan is 16.85 percent of the Nemotron 3.5 Lightning step kernel time, and the reference implementation is a chain of elementwise kernels. A fused Triton selective scan replaces that chain for single-document rows, and a shape-aware recompute policy removes the batch-1 replay where the eager activations fit. On the official UltraChat LoRA reference row, 8x H200, 25-step launches and three repeats per side, the eleven measured points give a geometric mean of 1.5428x, from 6451.9 to 9954.2 tokens/s/GPU. The 8,192-token batch-1 point is 1.9796x; the 1k and 2k batch-1 points keep the grouped scan and still gain from the recompute policy. All four batch-1 shape-policy points are independently confirmed through the official kit.
 
 The eleven official points, three repeats per side, 8x H200, 25 steps per launch:
 
@@ -71,6 +71,23 @@ per-document independence and length-split reconstruction theorems over the real
 error. `competition/formal/REPORT.md` names the boundary: this is the scan algebra and document partition,
 not the Triton or PTX bit-level behaviour. TensorLean is inspected but not claimed for this kernel family.
 
+## Independent verification through the official kit
+
+The participant package's own `compare.py run` was rerun on the four batch-1 shapes, 8x H200, three
+repeats per side and two warm-up launches. Every launch passed all seven checks: `finite_loss`,
+`batch_digests`, `order`, `data`, `step1_loss`, `loss_band` and `loss_mean`.
+
+| Point | Base tokens/s/GPU | Head tokens/s/GPU | Speedup | Record |
+| --- | ---: | ---: | ---: | --- |
+| seq 1k, batch 1 | 2,231.4 | 2,879.0 | 1.290x | `nemotron-kit-verify-1k2k.json` |
+| seq 2k, batch 1 | 4,419.6 | 5,781.9 | 1.308x | `nemotron-kit-verify-1k2k.json` |
+| seq 4k, batch 1 | 6,726.6 | 11,630.8 | 1.729x | `nemotron-kit-verify-4k.json` |
+| seq 8k, batch 1 | 7,304.4 | 14,504.7 | 1.986x | `nemotron-kit-verify-8k.json` |
+
+The 1k and 2k points are a same-job two-point run with a geometric mean of 1.299x and both outside noise.
+The 4k and 8k reruns reproduce the table's 1.7209x and 1.9796x to 0.5 and 0.3 percent. The app that ran
+the 1k/2k verification is `competition/modal/halo_nemotron_gc_verify_1k2k.py`.
+
 ## Reproduce
 
 Inside the Halo 1.3.0 Hopper image on one 8-GPU node:
@@ -94,16 +111,16 @@ A clean public checkout at `02304e70` ran the wrapper on 8x H200 and measured 14
 
 - **Modal**: every GPU run behind these numbers, on the Halo 1.3.0 Hopper image. The shape-policy A/Bs ran
   on the `billy-enrizky` workspace; the original eleven-point fused-scan sweep ran on the recorded
-  `enrizky-brillian` and `muhammadenrizky-brillian` workspaces. The app is
-  `competition/modal/halo_nemotron_gc_ab.py`.
+  `enrizky-brillian` and `muhammadenrizky-brillian` workspaces. The apps are
+  `competition/modal/halo_nemotron_gc_ab.py` and `competition/modal/halo_nemotron_gc_verify_1k2k.py`.
 - **Hugging Face Hub**: the public Nemotron checkpoint and the UltraChat reference data.
 - **Halo**: the training framework, the fused-scan family patch and the reference benchmark harness.
 
 ## Limits
 
-- One GPU type, one seed, three repeats per side. The four changed batch-1 points are same-job A/Bs; the
-  other seven points are from the earlier fused-scan sweep and are used unchanged because the shape policy
-  is inactive there.
+- One GPU type, one seed, three repeats per side. The four changed batch-1 points are same-job A/Bs and
+  all four are independently kit-verified; the other seven points are from the earlier fused-scan sweep and
+  are used unchanged because the shape policy is inactive there.
 - The 8k batch-1 head peak is 76.56 GiB allocated, against 22.76 GiB for the base. It fits an H200 with
   headroom, but it is a memory-for-time trade, not a memory saving. The largest-batch points keep
   checkpointing and their original peaks.

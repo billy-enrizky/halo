@@ -116,6 +116,9 @@ The full record is `competition/results/nemotron-shape-policy-sweep.json`; the s
 | `competition/results/nemotron-scan-chunk-probe.json` | fused scan chunk 64/128/256 probe |
 | `competition/results/nemotron-layer-profile.json` | one-block torch profiler after fusion |
 | `competition/results/nemotron-clean-repro.json` | clean public-checkout run of the official 8k wrapper |
+| `competition/results/nemotron-kit-verify-8k.json` | official kit rerun at 8k batch 1 |
+| `competition/results/nemotron-kit-verify-4k.json` | official kit rerun at 4k batch 1 |
+| `competition/results/nemotron-kit-verify-1k2k.json` | official kit rerun at 1k and 2k batch 1 |
 | `competition/formal/REPORT.md` | Lean and TLA+ verification report |
 
 ## Independent verification through the official kit
@@ -167,3 +170,19 @@ all seven kit checks ok
 
 Reproduces the table's 1.7209x to within 0.5 percent. With the 8k point (1.986x against 1.9796x), two of the four
 shape-policy points are now independently confirmed through the kit. Record: `nemotron-kit-verify-4k.json`.
+
+## Third independent verification: the 1k and 2k shape-policy points
+
+The same official-kit rerun at `1024x1` and `2048x1`, from the public branch head at `ed10301d`, used three
+repeats per side and two warm-up launches on 8x H200. Every launch passed all seven kit checks:
+`finite_loss`, `batch_digests`, `order`, `data`, `step1_loss`, `loss_band` and `loss_mean`.
+
+| Point | Base tokens/s/GPU | Head tokens/s/GPU | Speedup | Base GiB | Head GiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| seq 1k, batch 1 | 2,231.4 | 2,879.0 | 1.290x | 13.4 | 25.0 |
+| seq 2k, batch 1 | 4,419.6 | 5,781.9 | 1.308x | 14.7 | 37.6 |
+
+The two-point geometric mean is **1.299x**, and both points are outside noise. The rerun reproduces the
+table's 1.2917x at 1k and 1.2856x at 2k within 2 percent. With the 4k and 8k reruns, all four batch-1
+shape-policy points are now independently confirmed through the kit. Record:
+`competition/results/nemotron-kit-verify-1k2k.json`.
