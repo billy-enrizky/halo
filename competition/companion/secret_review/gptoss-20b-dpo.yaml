@@ -52,4 +52,4 @@ eval_strategy: "no"
 logging_steps: 1
 logging_first_step: true
 report_to: none
-dataloader_num_workers: 2
+dataloader_num_workers: 0
