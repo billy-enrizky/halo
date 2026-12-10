@@ -10,7 +10,7 @@ description: 'Qwen3-4B materializes a [tokens, 151936] logits plane before cross
 base_commit: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
 run:
   command: python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --seq 4096 --repeats 3
-    --nproc 1 --attn sdpa --config examples/sft/qwen3/qwen3-4b-fineweb-lora.yaml --data competition/data/qwen3-fineweb-1048576
+    --nproc 1 --attn flash_attention_3 --config examples/sft/qwen3/qwen3-4b-fineweb-lora.yaml --data competition/data/qwen3-fineweb-1048576
     --data-rel competition/data/qwen3-fineweb-1048576
   config: examples/sft/qwen3/qwen3-4b-fineweb-lora.yaml
   gpus: 1
