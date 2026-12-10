@@ -78,12 +78,11 @@ rank and the plane is 4.29 GB, so removing it cannot free a whole batch at the l
 
 ## The shared X post
 
-The `post` field in the fourteen manifests points to one current X post,
-https://x.com/BillyEnriz55084/status/2130840405076054521. It was written before the reference-shape correction
-and still lists Gemma 1.3580x, GPT-OSS 1.1156x and Qwen3 1.3816x. Those three numbers are superseded by the
-table above: the judged branches, the Spaces, the portfolio and the Lovable bundle carry the corrected figures,
-and the branch is the authoritative artifact. The post also states that all seven companions have fresh-item
-evaluations and links the portfolio Space, and those remain accurate.
+The `post` field in the fourteen manifests points to one corrected X post,
+https://x.com/BillyEnriz55084/status/2131099195280932917. It reports reference-shape results: Nemotron
+1.5428x, Muse 1.3212x for the full Liger stack, Inkling 1.0938x, and Mistral 1.0507x on the branch LoRA
+recipe, with Qwen3, GPT-OSS and Gemma recorded as 1.0000x, 1.0000x and 1.0066x negatives. The earlier post
+that listed the superseded figures was removed, and every manifest now points at the corrected one.
 
 ## The Mistral reference row does not fit (2026-12-10)
 
