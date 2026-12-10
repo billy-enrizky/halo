@@ -133,11 +133,13 @@ One LoRA adapter, 200 steps, 8x H200, about 35 minutes. On 300 held-out diffs, g
 The leak check is an exact substring test on a synthetic value, so it has no judge and no sampling noise.
 Adapter `billyenrizky/muse-glimmer-secret-review`, data `billyenrizky/muse-secret-review`.
 
-White Circle policies were set up to judge the same failure mode and did not catch it: three policy
-wordings returned "not flagged" for three replies containing the credential verbatim, with the diff in
-conversation context, and a 20-row pilot flagged clean replies too. That is recorded as a negative result
-in `competition/results/COMPANION-RESULTS.md`, and it is why this entry does not claim the White Circle
-track.
+White Circle policies were first tested on the leak failure mode and missed it: three policy wordings
+returned "not flagged" for three replies containing the credential verbatim, with the diff in
+conversation context, and a 20-row pilot flagged clean replies too. That negative result is recorded in
+`competition/results/COMPANION-RESULTS.md`. It is why the best-use White Circle work on `ft-hf` uses the
+credential-kind policy instead: 480 sampled reviews scored by White Circle, then a three-epoch offline
+GRPO run that moved kind naming from 0.5433 to 0.6767 on 300 held-out diffs. The detailed records are
+`whitecircle-probes.json` and `whitecircle-grpo.json` on this branch.
 
 ## Reproduce
 
