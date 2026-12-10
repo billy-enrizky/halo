@@ -69,7 +69,7 @@ optimization:
   subset: sample-10BT
   dataset_reason: FineWeb is the official optimization sample; this entry tokenizes it with Qwen3's own tokenizer and commits
     the 1,048,576-token slice it measured.
-  post: "https://x.com/BillyEnriz55084/status/2130224026182447214"
+  post: "https://x.com/BillyEnriz55084/status/2130742420228730955"
 finetune:
   checkpoint: ''
   recipe: ''
