@@ -6,10 +6,12 @@ writeup is <https://huggingface.co/spaces/billyenrizky/halo-portfolio>.
 
 ## The reusable system
 
-Every optimization entry uses the same shape: an exact-length FineWeb-Edu token slice, the model's own
-tokenizer, a paired base and candidate launch materialized from `git archive`, four optimizer steps per
-launch, three repeats per point, and one JSON record per launch. `competition/bench/compare_muse.py` and
-`compare_mistral.py` run the pairs. `competition/bench/check_submission.py` and `check_numbers.py` gate every
+Most optimization entries use an exact-length FineWeb-Edu token slice and the model's own tokenizer, with a
+paired base and candidate launch materialized from `git archive`, four optimizer steps per launch, three
+repeats per point, and one JSON record per launch. The official Nemotron and Inkling reference rows use
+UltraChat and 25-step launches instead. `competition/bench/compare_muse.py`, `compare_mistral.py`,
+`compare_nemotron.py`, `compare_inkling.py` and the official reference kit's `compare.py` run the pairs.
+`competition/bench/check_submission.py` and `check_numbers.py` gate every
 branch before it is pushed.
 
 Every post-training entry shares one task and one checker: `competition/companion/secret_review/`. The task
