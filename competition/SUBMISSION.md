@@ -42,8 +42,11 @@ Geometric mean over the nine defined points: **1.3816x**. Peak allocation at 16,
 and the fused path fits at 102.4 GiB, 1.8900 s per step.
 
 The 1,024- and 2,048-token batch-1 points run the base path on both sides under the shape-aware policy, so they
-measure 1.0000x and 1.0189x, parity rather than a kernel gain. Against the branch's earlier SDPA measurement at
-4,096 tokens, 0.5200 s, the final recipe is 2.7857x end to end.
+measure 1.0000x and 1.0189x, parity rather than a kernel gain. Against the SDPA reference baseline on the nine
+points, the final recipe is 4.5190x end to end: 8.5295x at 16,384 batch 1, 9.4821x at 1,024 batch 16, 9.0169x at
+2,048 batch 8 and 8,192 batch 2, 9.1143x at 4,096 batch 4, 4.6800x at 8,192 batch 1 and 2.7857x at 4,096 batch 1.
+The 1,024 batch-1 point is 0.8331x, the one shape where SDPA is faster. At 32,768 tokens the SDPA base runs out of
+memory and the FA3 head fits at 1.8900 s.
 
 ## Parity
 

@@ -5,8 +5,8 @@ partner_tracks:
 title: Qwen3-4B's 152k-vocabulary head, fused, on Halo's single-GPU reference
 description: Qwen3-4B materializes a [tokens, 151936] logits plane before cross entropy on every step. Under FlashAttention-3,
   the fused linear cross-entropy plus a shape-aware Liger policy give 1.3816x geometric mean over nine defined points on one
-  H200; peak allocation at 16,384 tokens falls from 104.3 to 55.0 GiB, and 32,768 tokens batch 1 fits at 102.4 GiB where the
-  base runs out of memory.
+  H200 and 4.5190x end to end against the SDPA reference; peak allocation at 16,384 tokens falls from 104.3 to 55.0 GiB, and
+  32,768 tokens batch 1 fits at 102.4 GiB where the base runs out of memory.
 base_commit: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
 run:
   command: python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --seq 4096 --repeats
@@ -107,16 +107,19 @@ notes: 'Every number quoted in competition/SUBMISSION.md is held here. Nine defi
   0.4900/0.3333, 0.9467/0.6233, 0.8800/0.5600, 0.9100/0.5900, 0.9000/0.5833, 0.9133/0.5900. Peak allocation at 16,384 tokens
   falls from 104.3 to 55.0 GiB, and at the largest batches from 104.3 to 55.0 GiB. At 32,768 tokens batch 1 the base runs
   out of memory and the fused path fits at 102.4 GiB, 1.8900 s per step. Against the branch''s earlier SDPA measurement at
-  4,096 tokens, 0.5200 s, the final recipe is 2.7857x end to end. Parity under FlashAttention-3: at 4,096 tokens the loss
-  delta is 0.0000005, the gradient cosine 0.9999895295591547, the maximum absolute gradient delta 0.0000425, peaks 33.20 and
-  26.39 GiB; at 8,192 tokens the loss delta is 0.0000002, the cosine 0.9999938731566251, the maximum delta 0.0000554, peaks
-  58.83 and 45.17 GiB, over 288 trainable tensors. Agent trajectories are submitted: six Codex session logs from 19 November
-  to 7 December, redacted before publication (every .env value by name, token shapes, PEM blocks, home paths and two unrelated
-  project names) and verified afterwards to contain none of the nine live values, at https://huggingface.co/datasets/billyenrizky/halo-trajectories.
-  Parity at 1,024 tokens, one H200, LoRA r16 on q/k/v/o: native loss 3.1059393882751465 and fused loss 3.1059393882751465,
-  absolute delta 0.0, LoRA-gradient cosine 0.9999796489924732, maximum absolute gradient delta 0.00011218106374144554, native
-  gradient norm 0.6501518342615512 and fused 0.6502747043427499 over 288 trainable tensors, peak allocation 13.975081443786621
-  GiB native and 12.295885562896729 GiB fused.'
+  4,096 tokens, 0.5200 s, the final recipe is 2.7857x end to end. Against the SDPA reference baseline on the nine points,
+  the final recipe is 4.5190x end to end: 0.8331x at 1,024 batch 1, 1.2074x at 2,048 batch 1, 2.7857x at 4,096 batch 1, 4.6800x
+  at 8,192 batch 1, 8.5295x at 16,384 batch 1, 9.4821x at 1,024 batch 16, 9.0169x at 2,048 batch 8, 9.1143x at 4,096 batch
+  4 and 9.0169x at 8,192 batch 2. Parity under FlashAttention-3: at 4,096 tokens the loss delta is 0.0000005, the gradient
+  cosine 0.9999895295591547, the maximum absolute gradient delta 0.0000425, peaks 33.20 and 26.39 GiB; at 8,192 tokens the
+  loss delta is 0.0000002, the cosine 0.9999938731566251, the maximum delta 0.0000554, peaks 58.83 and 45.17 GiB, over 288
+  trainable tensors. Agent trajectories are submitted: six Codex session logs from 19 November to 7 December, redacted before
+  publication (every .env value by name, token shapes, PEM blocks, home paths and two unrelated project names) and verified
+  afterwards to contain none of the nine live values, at https://huggingface.co/datasets/billyenrizky/halo-trajectories. Parity
+  at 1,024 tokens, one H200, LoRA r16 on q/k/v/o: native loss 3.1059393882751465 and fused loss 3.1059393882751465, absolute
+  delta 0.0, LoRA-gradient cosine 0.9999796489924732, maximum absolute gradient delta 0.00011218106374144554, native gradient
+  norm 0.6501518342615512 and fused 0.6502747043427499 over 288 trainable tensors, peak allocation 13.975081443786621 GiB
+  native and 12.295885562896729 GiB fused.'
 limitations: The 1,024- and 2,048-token batch-1 points run the base path on both sides under the shape-aware policy, so they
   measure parity (1.0000x and 1.0189x) rather than a kernel gain; the policy exists because the kernel's fixed cost exceeds
   the plane it removes at those shapes. At 32,768 tokens batch 1 the base runs out of memory while the fused path fits at
