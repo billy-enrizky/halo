@@ -16,7 +16,7 @@
    Firecrawl and Lovable).
 6. Reproduce: the commands and links to the Space, the GitHub repo and the adapter.
 
-The bundle was refreshed on 2026-12-10 for the reference-shape correction. Gemma and GPT-OSS are recorded negatives (1.0066x and 1.0000x); Qwen is 1.0175x at the reference shape over eleven points and 1.000x on the official row through the kit; `opt-mistral`
+The bundle was refreshed on 2026-12-10 for the reference-shape correction. Gemma and GPT-OSS are recorded negatives (1.0066x and 1.0000x); Qwen is neutral on the official row through the kit; `opt-mistral`
 is 1.0507x over nine defined ratios under FlashAttention-3, 1.2252x against the branch's earlier SDPA recipe, with a gradient-parity cosine of 0.999959 on the same wrapper at 24B, and
 `opt-nemotron` is 1.5428x over eleven points with the fused scan and the shape-aware recompute policy. The
 16,384x2 and 32,768 batch-1 Mistral bases OOM while the heads fit, and the 32,768x2 probe OOMs.

@@ -57,7 +57,7 @@ recipe as written:
 
 | branch | old claim | reference shape | verdict |
 | --- | --- | --- | --- |
-| `opt-hf` | 1.3816x | **1.0175x** over 11 points | five above 1.0, six small regressions; 1.000x on the official row through the kit; 32,768 base does not OOM |
+| `opt-hf` | 1.3816x | **1.000x, neutral** | the official kit on the track own reference row says 1.000x at 1,024, 2,048 and 4,096; the 1.0175x per-container sweep is withdrawn because the same harness measured 1.0787x on identical code at 4,096 |
 | `opt-gpt-oss` | 1.1156x | **1.0000x** | recorded negative; no gpt-oss code in the branch |
 | `opt-gemma` | 1.3580x | **1.0066x** | recorded negative; the fused head never engages |
 

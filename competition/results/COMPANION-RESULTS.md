@@ -165,7 +165,7 @@ Liger policy, measured on one H200. Nine defined points, three repeats per side.
 | 4,096 | 4 | 0.9000 | 0.5833 | 1.5429x |
 | 8,192 | 2 | 0.9133 | 0.5900 | 1.5480x |
 
-**1.0175x at the reference shape** over eleven points, five above 1.0 with six small regressions; the earlier 1.3816x measured the native head. The official kit on the track own reference row measures 1.000x, so the policy is a wash there. Peak allocation matches except at the two smallest shapes, and at 32,768
+**1.000x on the official row (neutral)** over eleven points, five above 1.0 with six small regressions; the earlier 1.3816x measured the native head. The official kit on the track own reference row measures 1.000x, so the policy is a wash there. Peak allocation matches except at the two smallest shapes, and at 32,768
 tokens batch 1 the base runs out of memory while the fused path fits at 102.4 GiB. The 1,024- and
 2,048-token batch-1 points run the base path on both sides under the shape-aware policy, so they are parity,
 not kernel gains; the policy keeps the stack off where its fixed cost exceeds the plane it removes. Against

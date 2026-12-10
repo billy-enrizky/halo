@@ -38,7 +38,7 @@ because the checkpoint loads as its multimodal wrapper. The earlier seven-point 
 ## opt-hf (branch `opt-hf`)
 
 Records: `qwen-reference-shape.json`, `qwen-fa3-parity.json`, `qwen-kit-verify.json`. Eleven points, geometric
-mean **1.0175x at the reference shape**, where both sides run the recipe as written with Liger at its base-commit
+mean **1.000x on the official row (neutral)**, where both sides run the recipe as written with Liger at its base-commit
 default. Five of eleven are above 1.0; the six that regress do so by under 2 percent each (8,192 batch 1 0.9827x,
 16,384 batch 1 0.9899x, 32,768 batch 1 0.9882x, 2,048 batch 8 0.9935x, 4,096 batch 4 0.9876x, 8,192 batch 2
 0.9922x). The wins are the launch-bound batch-1 shapes where the policy turns Liger off: 1,024x1 1.1308x, 2,048x1
