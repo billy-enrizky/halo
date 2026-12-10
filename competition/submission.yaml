@@ -97,7 +97,7 @@ optimization:
   dataset: HuggingFaceH4/ultrachat_200k
   subset: train_sft
   dataset_reason: The official reference row's dataset and config; the same row the judges measure.
-  post: https://x.com/BillyEnriz55084/status/2130840405076054521
+  post: https://x.com/BillyEnriz55084/status/2131099195280932917
 partner:
   used: 'Modal: the full eleven-point sweep and the shape-policy A/Bs on the Halo 1.3.0 Hopper image. The original fused-scan sweep ran on the enrizky-brillian and muhammadenrizky-brillian workspaces; the 1k/2k/4k/8k batch-1 A/Bs on code commit 4c245ee1 ran on the billy-enrizky workspace. Every launch is 25 steps and three repeats per side. The model and UltraChat data were downloaded once per workspace.'
   url: https://huggingface.co/spaces/billyenrizky/halo-opt-nemotron
