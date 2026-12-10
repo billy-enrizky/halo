@@ -47,6 +47,10 @@ if modal.is_local():
             remote_path="/workspace",
             ignore=[".venv", "__pycache__", ".pytest_cache", "local_docs", "*.pyc"],
         )
+        .add_local_file(
+            "competition/modal/sitecustomize.py",
+            "/usr/local/lib/python3.12/dist-packages/sitecustomize.py",
+        )
     )
 else:
     image = modal.Image.from_registry(IMAGE).entrypoint([]).env(ENV)
