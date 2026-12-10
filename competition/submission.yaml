@@ -3,14 +3,14 @@ track: opt-hf
 partner_tracks:
 - modal
 title: Qwen3-4B's 152k-vocabulary head, fused, on Halo's single-GPU reference
-description: 'Qwen3-4B materializes a [tokens, 151936] logits plane before cross entropy on every step. The fused linear cross-entropy
-  removes it: 1.0977x geometric mean over nine defined points on one H200, peak memory down from 129.10 to 80.00 GiB at 16,384
-  tokens, and a batch-aware 1,024-token batch-1 point that keeps the base path at 1.0000x against the base (the fused control
-  measured 0.9132x and the native-head fallback 0.9429x).'
+description: Qwen3-4B materializes a [tokens, 151936] logits plane before cross entropy on every step. Under FlashAttention-3,
+  the fused linear cross-entropy plus a shape-aware Liger policy give 1.3816x geometric mean over nine defined points on one
+  H200; peak allocation at 16,384 tokens falls from 104.3 to 55.0 GiB, and 32,768 tokens batch 1 fits at 102.4 GiB where the
+  base runs out of memory.
 base_commit: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
 run:
-  command: python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --seq 4096 --repeats 3
-    --nproc 1 --attn flash_attention_3 --config examples/sft/qwen3/qwen3-4b-fineweb-lora.yaml --data competition/data/qwen3-fineweb-1048576
+  command: python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --seq 4096 --repeats
+    3 --nproc 1 --attn flash_attention_3 --config examples/sft/qwen3/qwen3-4b-fineweb-lora.yaml --data competition/data/qwen3-fineweb-1048576
     --data-rel competition/data/qwen3-fineweb-1048576
   config: examples/sft/qwen3/qwen3-4b-fineweb-lora.yaml
   gpus: 1
@@ -19,57 +19,51 @@ run:
 result:
   metric: seconds per optimizer step
   unit: seconds
-  baseline: 0.52
-  value: 0.44
+  baseline: 0.26
+  value: 0.1867
   repeats: 3
   seed: 42
-  conditions: 1x H200, LoRA r16 on attention, SDPA, exact FineWeb-Edu rows tokenized with Qwen3's tokenizer, 4 optimizer steps
-    per launch; each point is the mean of the valid launches in competition/results/qwen-s*.json The 1,024-token point is
-    a same-job A/B of the native fallback against the base; the other points are the original sweep launches.
+  conditions: 1x H200, FlashAttention-3, LoRA r16 on attention, exact FineWeb-Edu rows tokenized with Qwen3's tokenizer, 4
+    optimizer steps per launch; each point is the mean of three valid launches in competition/results/qwen-fa3-s*.json. The
+    1,024- and 2,048-token batch-1 points run the base path on both sides under the shape-aware Liger policy.
   points:
-  - label: seq 1k, batch 1 (base path)
-    baseline: 0.1333
-    value: 0.1333
-  - label: seq 2k, batch 1
-    baseline: 0.2133
-    value: 0.17
+  - label: seq 1k, batch 1 (base path both sides)
+    baseline: 0.16
+    value: 0.16
+  - label: seq 2k, batch 1 (base path both sides)
+    baseline: 0.18
+    value: 0.1767
   - label: seq 4k, batch 1
-    baseline: 0.52
-    value: 0.44
+    baseline: 0.26
+    value: 0.1867
   - label: seq 8k, batch 1
-    baseline: 1.56
-    value: 1.3867
+    baseline: 0.49
+    value: 0.3333
   - label: seq 16k, batch 1
-    baseline: 5.3167
-    value: 4.9833
-  - label: seq 32k, batch 1, both sides OOM
+    baseline: 0.9467
+    value: 0.6233
+  - label: seq 32k, batch 1, base OOM, fused fits at 102.4 GiB and 1.8900 s
     baseline: null
     value: null
   - label: seq 1k, batch 16 (largest that fits)
-    baseline: 5.31
-    value: 4.98
+    baseline: 0.88
+    value: 0.56
   - label: seq 2k, batch 8 (largest that fits)
-    baseline: 5.32
-    value: 4.98
+    baseline: 0.91
+    value: 0.59
   - label: seq 4k, batch 4 (largest that fits)
-    baseline: 5.3167
-    value: 4.9833
+    baseline: 0.9
+    value: 0.5833
   - label: seq 8k, batch 2 (largest that fits)
-    baseline: 5.32
-    value: 4.9767
-  - label: seq 16k, batch 1 is the largest that fits
-    baseline: 5.3167
-    value: 4.9833
-  - label: seq 32k, largest that fits, both sides OOM
-    baseline: null
-    value: null
+    baseline: 0.9133
+    value: 0.59
 optimization:
   category: sft-step-time
   dataset: HuggingFaceFW/fineweb-edu
   subset: sample-10BT
   dataset_reason: FineWeb is the official optimization sample; this entry tokenizes it with Qwen3's own tokenizer and commits
     the 1,048,576-token slice it measured.
-  post: "https://x.com/BillyEnriz55084/status/2130224026182447214"
+  post: https://x.com/BillyEnriz55084/status/2130742420228730955
 finetune:
   checkpoint: ''
   recipe: ''
@@ -98,23 +92,35 @@ artifacts:
 - competition/data/qwen3-fineweb-1048576
 - examples/sft/qwen3/qwen3-4b-fineweb-lora.yaml
 - examples/sft/qwen3/qwen3-4b-fineweb-lora-baseline.yaml
+- halo/entrypoints/model_setup.py
+- tests/cpu/config/test_liger_shape_policy.py
+- competition/results/qwen-fa3-parity.json
 - competition/results/qwen-1k-fallback.json
 - competition/results/qwen-parity-1024.json
 agents:
 - name: Codex
   model: rits/deepseek-ai/DeepSeek-V4.1-Flash-1017
-notes: 'Every number quoted in competition/SUBMISSION.md is held here. Nine defined points give a geometric mean of 1.0977x:
-  1.0000x at 1,024, batch 1 (the full-Liger-off base path; the fused control measured 0.9132x and the native-head fallback
-  0.9429x), 1.2549x, 1.1818x, 1.1250x and 1.0669x at batch 1, 1.0663x, 1.0683x, 1.0669x and 1.0690x at the largest batch.
-  The 1,024 batch-1 point is a same-job A/B of the base path
-  against the base; the other points are the original sweep launches. Peak allocation falls 129.10 to 80.00 GiB at 16,384.
-  The base side adds --use_liger_kernel=false; both sides share the recipe, rows, ranks and seed. Agent trajectories are submitted:
-  six Codex session logs from 19 November to 7 December, redacted before publication (every .env value by name, token shapes,
-  PEM blocks, home paths and two unrelated project names) and verified afterwards to contain none of the nine live values,
-  at https://huggingface.co/datasets/billyenrizky/halo-trajectories. Parity at 1,024 tokens, one H200, LoRA r16 on q/k/v/o: native loss 3.1059393882751465 and fused loss 3.1059393882751465, absolute delta 0.0, LoRA-gradient cosine 0.9999796489924732, maximum absolute gradient delta 0.00011218106374144554, native gradient norm 0.6501518342615512 and fused 0.6502747043427499 over 288 trainable tensors, peak allocation 13.975081443786621 GiB native and 12.295885562896729 GiB fused.'
-limitations: The 1,024-token, batch-1 point is made neutral by keeping the base path, 1.0000x; the fused control measured 0.9132x and the native-head fallback 0.9429x. At
-  that size the kernel's own cost exceeds the plane it removes. The fallback improves the point but does not remove the slowdown.
-  32,768 tokens is OOM on both sides on one H200, so that point carries no timing. One GPU type is measured, and the gain
-  is smaller than on the larger models because a 4B model's head is a smaller share of its step.
+notes: 'Every number quoted in competition/SUBMISSION.md is held here. Nine defined points give a geometric mean of 1.3816x:
+  1.0000x at 1,024 batch 1 and 1.0189x at 2,048 batch 1 (both run the base path on both sides under the shape-aware policy),
+  1.3929x at 4,096 batch 1, 1.4700x at 8,192 batch 1, 1.5187x at 16,384 batch 1, 1.5714x at 1,024 batch 16, 1.5424x at 2,048
+  batch 8, 1.5429x at 4,096 batch 4 and 1.5480x at 8,192 batch 2. Base and head seconds: 0.1600/0.1600, 0.1800/0.1767, 0.2600/0.1867,
+  0.4900/0.3333, 0.9467/0.6233, 0.8800/0.5600, 0.9100/0.5900, 0.9000/0.5833, 0.9133/0.5900. Peak allocation at 16,384 tokens
+  falls from 104.3 to 55.0 GiB, and at the largest batches from 104.3 to 55.0 GiB. At 32,768 tokens batch 1 the base runs
+  out of memory and the fused path fits at 102.4 GiB, 1.8900 s per step. Against the branch''s earlier SDPA measurement at
+  4,096 tokens, 0.5200 s, the final recipe is 2.7857x end to end. Parity under FlashAttention-3: at 4,096 tokens the loss
+  delta is 0.0000005, the gradient cosine 0.9999895295591547, the maximum absolute gradient delta 0.0000425, peaks 33.20 and
+  26.39 GiB; at 8,192 tokens the loss delta is 0.0000002, the cosine 0.9999938731566251, the maximum delta 0.0000554, peaks
+  58.83 and 45.17 GiB, over 288 trainable tensors. Agent trajectories are submitted: six Codex session logs from 19 November
+  to 7 December, redacted before publication (every .env value by name, token shapes, PEM blocks, home paths and two unrelated
+  project names) and verified afterwards to contain none of the nine live values, at https://huggingface.co/datasets/billyenrizky/halo-trajectories.
+  Parity at 1,024 tokens, one H200, LoRA r16 on q/k/v/o: native loss 3.1059393882751465 and fused loss 3.1059393882751465,
+  absolute delta 0.0, LoRA-gradient cosine 0.9999796489924732, maximum absolute gradient delta 0.00011218106374144554, native
+  gradient norm 0.6501518342615512 and fused 0.6502747043427499 over 288 trainable tensors, peak allocation 13.975081443786621
+  GiB native and 12.295885562896729 GiB fused.'
+limitations: The 1,024- and 2,048-token batch-1 points run the base path on both sides under the shape-aware policy, so they
+  measure parity (1.0000x and 1.0189x) rather than a kernel gain; the policy exists because the kernel's fixed cost exceeds
+  the plane it removes at those shapes. At 32,768 tokens batch 1 the base runs out of memory while the fused path fits at
+  102.4 GiB and 1.8900 s per step, so that point carries a memory result and no speedup. One GPU type (H200) and one seed
+  are measured; FlashAttention-3 is Hopper-specific, so non-Hopper hardware would need another backend.
 extra:
   model: Qwen/Qwen3-4B-Instruct-2507

@@ -1,0 +1,82 @@
+{
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head_commit": "e1f672b692199efa4dbc7bbed7bfdb20b46da178",
+  "seq": 8192,
+  "batch": 1,
+  "steps": 4,
+  "attention": "flash_attention_3",
+  "results": [
+    {
+      "seq": 8192,
+      "batch": 1,
+      "side": "base",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 43.52,
+      "step_time_seconds": 0.49,
+      "peak_allocated_gb": 55.96,
+      "log": "/__modal/volumes/vo-MlA6RzbF9eGHEY1qYDwZnN/bench/qwen-fa3-s8192-b1/logs/base-s8192-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 1,
+      "side": "head",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 35.37,
+      "step_time_seconds": 0.33,
+      "peak_allocated_gb": 31.31,
+      "log": "/__modal/volumes/vo-MlA6RzbF9eGHEY1qYDwZnN/bench/qwen-fa3-s8192-b1/logs/head-s8192-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 1,
+      "side": "head",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 34.33,
+      "step_time_seconds": 0.33,
+      "peak_allocated_gb": 31.31,
+      "log": "/__modal/volumes/vo-MlA6RzbF9eGHEY1qYDwZnN/bench/qwen-fa3-s8192-b1/logs/head-s8192-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 1,
+      "side": "base",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 35.03,
+      "step_time_seconds": 0.49,
+      "peak_allocated_gb": 55.96,
+      "log": "/__modal/volumes/vo-MlA6RzbF9eGHEY1qYDwZnN/bench/qwen-fa3-s8192-b1/logs/base-s8192-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 1,
+      "side": "base",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 34.72,
+      "step_time_seconds": 0.49,
+      "peak_allocated_gb": 55.96,
+      "log": "/__modal/volumes/vo-MlA6RzbF9eGHEY1qYDwZnN/bench/qwen-fa3-s8192-b1/logs/base-s8192-r3.log",
+      "status": "ok"
+    },
+    {
+      "seq": 8192,
+      "batch": 1,
+      "side": "head",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 33.83,
+      "step_time_seconds": 0.34,
+      "peak_allocated_gb": 31.31,
+      "log": "/__modal/volumes/vo-MlA6RzbF9eGHEY1qYDwZnN/bench/qwen-fa3-s8192-b1/logs/head-s8192-r3.log",
+      "status": "ok"
+    }
+  ]
+}
