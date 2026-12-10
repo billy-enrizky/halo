@@ -140,8 +140,10 @@ reads it back every step.
 | 2,048 | 4 | 0.9633 | 0.6633 | 1.4523x |
 | 4,096 | 2 | 1.0167 | 0.7100 | 1.4319x |
 
-Geometric mean **1.3580x** over seven defined points, which is higher than the Muse entry's 1.3212x on the
-same kind of test. Peak allocation falls from 128.50 to 98.92 GiB at 8,192 tokens.
+**Recorded negative at the reference shape.** Both sides run the recipe as written with Liger at its
+base-commit default: 0.760 s base and 0.755 s head at 8,192 batch 1 on 2x H200, 1.0066x, peak 98.38 against
+98.35 GiB. The fused softcapped head does not engage on the multimodal wrapper, so Halo keeps cross_entropy.
+The earlier 1.3580x over seven points measured a base with Liger off and is withdrawn.
 
 At 16,384 and 32,768 tokens both sides run out of memory at every batch that fits two H200 at EP2, so those
 required points are recorded as OOM rather than omitted.
@@ -163,7 +165,7 @@ Liger policy, measured on one H200. Nine defined points, three repeats per side.
 | 4,096 | 4 | 0.9000 | 0.5833 | 1.5429x |
 | 8,192 | 2 | 0.9133 | 0.5900 | 1.5480x |
 
-Geometric mean **1.3816x**. Peak allocation at 16,384 tokens falls from 104.3 to 55.0 GiB, and at 32,768
+**1.0235x at the reference shape** over eleven points, three of them regressions; the earlier 1.3816x measured the native head. Peak allocation matches on both sides, and at 32,768
 tokens batch 1 the base runs out of memory while the fused path fits at 102.4 GiB. The 1,024- and
 2,048-token batch-1 points run the base path on both sides under the shape-aware policy, so they are parity,
 not kernel gains; the policy keeps the stack off where its fixed cost exceeds the plane it removes. Against
@@ -173,9 +175,9 @@ the branch's earlier SDPA measurement at 4,096 tokens, 0.5200 s, the FA3 recipe 
 
 | Entry | Model | Vocabulary | Geometric mean |
 | --- | --- | --- | --- |
-| opt-gemma | Gemma 4 26B-A4B | 262,144 | 1.3580x |
+| opt-gemma | Gemma 4 26B-A4B | 262,144 | recorded negative (1.0066x) |
 | opt-meta | Muse Glimmer 30B | 202,048 | 1.3212x |
-| opt-hf | Qwen3-4B | 151,936 | 1.3816x |
+| opt-hf | Qwen3-4B | 151,936 | 1.0235x at the reference shape |
 
 Ordered by vocabulary size, which is the share of the step the head owns. The method is the same in all
 three; the payoff tracks the plane. The smallest model is also where the shape policy matters: at batch 1

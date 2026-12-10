@@ -29,20 +29,26 @@ three base launches OOMed; its head launches are 9.81, 9.78 and 9.81 s, mean 9.8
 
 ## opt-gemma (branch `opt-gemma`)
 
-Records: `gemma-s*.json`. Seven defined points, geometric mean **1.3580x**. Every point is the mean of three
-base launches and three or four adapter launches; the 16,384 and 32,768 points are allocation failures on both
-sides at every batch that fits two H200 at EP2.
+Records: `gemma-reference-shape.json`. **Recorded negative at the reference shape**: 0.760 s base and 0.755 s
+head at 8,192 batch 1 on 2x H200, 1.0066x, peak 98.38 against 98.35 GiB, three launches per side. Both sides
+run the recipe as written with Liger at its base-commit default; the fused softcapped head does not engage
+because the checkpoint loads as its multimodal wrapper. The earlier seven-point 1.3580x measured a base with
+`--use_liger_kernel=false` and is withdrawn.
 
 ## opt-hf (branch `opt-hf`)
 
-Records: `qwen-fa3-s*.json`, `qwen-fa3-parity.json`. Nine defined points, geometric mean **1.3816x** under FlashAttention-3 with the shape-aware Liger policy, and **4.5190x** against the branch's earlier SDPA recipe. The 1,024- and 2,048-token batch-1 points run the base
-path on both sides, at **1.0000x** and **1.0189x**; the 4,096-token step is 0.2600 against 0.1867 and the
-largest-batch points run 1.5424x to 1.5714x. Peak allocation at 16,384 tokens falls from 104.3 to 55.0 GiB,
-and the fused path fits 32,768 tokens batch 1 at 102.4 GiB where the base OOMs. Parity under FA3 at 4,096
-and 8,192 tokens: loss deltas 0.0000005 and 0.0000002, gradient cosines 0.9999895295591547 and
-0.9999938731566251.
+Records: `qwen-reference-shape.json`, `qwen-fa3-parity.json`. Eleven points, geometric mean **1.0235x at the
+reference shape**, where both sides run the recipe as written with Liger at its base-commit default. Three
+points regress: 4,096 batch 1 0.9487x, 32,768 batch 1 0.9790x, 4,096 batch 4 0.9840x. The wins are the
+launch-bound batch-1 shapes: 1.2222x at 1,024 and 1.0909x at 2,048. The base commit already applies
+fused_linear_cross_entropy for qwen3, so the branch is a shape policy. Peak allocation matches on both sides at
+every measured shape, and the 32,768 batch-1 base point fits at 102.4 GiB in 1.165 s: there is no base-OOM
+result. Parity under FA3 at 4,096 and 8,192 tokens: loss deltas 0.0000005 and 0.0000002, gradient cosines
+0.9999895295591547 and 0.9999938731566251.
 
-Against the branch's earlier SDPA recipe on the nine points: 0.8331x at 1,024 batch 1, 1.2074x at 2,048 batch 1, 2.7857x at 4,096 batch 1, 4.6800x at 8,192 batch 1, 8.5295x at 16,384 batch 1, 9.4821x at 1,024 batch 16, 9.0169x at 2,048 batch 8, 9.1143x at 4,096 batch 4 and 9.0169x at 8,192 batch 2; the 32,768 batch-1 base OOMs while the head fits at 1.8900 s.
+The earlier 1.3816x (native head) and 4.5190x (the branch's earlier SDPA pin) are kept only as labelled stack
+attributions; the reference already carries the Liger stack, so neither is the reference gain.
+
 ## opt-inkling (branch `opt-inkling`)
 
 Records: `inkling-glu-full.json`, `inkling-glu-1k-5rep.json`, `inkling-glu-2pt.json`. The official
@@ -72,8 +78,10 @@ branch.
 
 ## opt-gpt-oss (branch `opt-gpt-oss`)
 
-Records: `gptoss-s*.json`. Eleven defined points, geometric mean **1.1156x**. Peak allocation at 32,768 tokens
-falls from 105.80 to 40.89 GiB, and the base OOMs above batch 1 there.
+Records: `gptoss-reference-shape.json`. **Recorded negative at the reference shape**: 0.84 s on both sides at
+8,192 batch 1 on 8x H200, 1.0000x, peak 16.56 against 16.59 GiB. Both logs show Liger fused_linear_cross_entropy
+True on the base commit, and the branch carries no gpt-oss-specific code. The earlier eleven-point 1.1156x
+measured a base with `--use_liger_kernel=false` and is withdrawn.
 
 ## opt-mistral (branch `opt-mistral`)
 
