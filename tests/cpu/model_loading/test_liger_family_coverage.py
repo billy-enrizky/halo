@@ -149,6 +149,20 @@ def test_a_listed_wrapper_can_only_wrap_the_family_it_is_listed_under(subtests):
 @pytest.mark.parametrize(
     "spec", [s for s in NATIVE_SPECS if not s.delegates_to_upstream], ids=lambda s: s.model_types[0]
 )
+def test_a_declared_wrapper_head_names_its_wrapper_config(subtests):
+    """The dispatch only keeps FLCE on for a wrapper whose config model type the spec names."""
+    for spec in LIGER_FAMILY_SPECS:
+        if not spec.wrapper_causal_lm:
+            continue
+        with subtests.test(spec.model_types[0]):
+            assert spec.wrapper_model_types, "a wrapper head with no wrapper model type is unreachable"
+            for model_type in spec.wrapper_model_types:
+                config = CONFIG_MAPPING[model_type]()
+                assert config.text_config.model_type in spec.model_types, (
+                    f"{model_type} wraps {config.text_config.model_type!r}, outside this spec's {spec.model_types}"
+                )
+
+
 def test_no_liger_expressible_norm_is_left_undeclared(spec):
     """A class that is the llama- or Gemma-style body but is missing from the spec trains unfused with no warning."""
     module = importlib.import_module(spec.modeling_module)
@@ -509,7 +523,7 @@ def test_the_applier_offers_only_the_roles_the_spec_fills(subtests):
                 continue
             assert ("rms_norm" in parameters) == bool(spec.rms_norm or spec.gated_rms_norm)
             assert ("swiglu" in parameters) == bool(spec.glu_mlp)
-            assert ("fused_linear_cross_entropy" in parameters) == bool(spec.causal_lm)
+            assert ("fused_linear_cross_entropy" in parameters) == bool(spec.causal_lm or spec.wrapper_causal_lm)
 
 
 def test_the_fused_head_forwards_the_router_flag_where_the_head_adds_no_aux_loss():

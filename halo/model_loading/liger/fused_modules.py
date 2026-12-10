@@ -164,6 +164,12 @@ def _glu_flag_on(flags: dict) -> bool:
     return any(flags.get(name) for name in GLU_FLAGS)
 
 
+def _fused_head_classes(spec: LigerFamilySpec) -> tuple[str, ...]:
+    """The text tower's causal-LM classes and a multimodal wrapper's own head class, both scored by the generic fused
+    loss when the checkpoint runs the wrapper's `lm_head`."""
+    return spec.causal_lm + spec.wrapper_causal_lm
+
+
 def _fused_glu_forward(self, x: torch.Tensor) -> torch.Tensor:
     """`down(act(gate(x)) * up(x))` with the activation and multiply in one kernel."""
     return self.down_proj(getattr(self, _GLU_MUL_ATTR)(self.gate_proj(x), self.up_proj(x)))
@@ -213,11 +219,12 @@ def apply_fused_modules(module: ModuleType, spec: LigerFamilySpec, flags: dict) 
         module.apply_rotary_pos_emb = liger_rotary_pos_emb
         patched.append("RoPE")
 
-    if flags.get("fused_linear_cross_entropy") and spec.causal_lm:
+    head_classes = _fused_head_classes(spec)
+    if flags.get("fused_linear_cross_entropy") and head_classes:
         lce_forward = build_lce_forward(spec.router_aux_loss_in_head, spec.fp32_logits)
-        for name in spec.causal_lm:
+        for name in head_classes:
             patch_layer_forward(_named_class(module, name, spec), lce_forward)
-        patched.append(f"FusedLinearCrossEntropy({', '.join(spec.causal_lm)})")
+        patched.append(f"FusedLinearCrossEntropy({', '.join(head_classes)})")
 
     return patched
 
@@ -258,7 +265,7 @@ def apply_fused_modules_to_model(model, spec: LigerFamilySpec, flags: dict) -> N
             if fused_mul is not None:
                 setattr(module, _GLU_MUL_ATTR, fused_mul)
                 _bind_forward(module, _fused_glu_forward)
-    if flags.get("fused_linear_cross_entropy") and type(model).__name__ in spec.causal_lm:
+    if flags.get("fused_linear_cross_entropy") and type(model).__name__ in _fused_head_classes(spec):
         # A bound method, not `_bind_forward`: the closure cannot be pickled by reference anyway, and
         # `_liger_fused_head_installed` detects the head by the function's module, which a partial hides.
         model.forward = MethodType(build_lce_forward(spec.router_aux_loss_in_head, spec.fp32_logits), model)

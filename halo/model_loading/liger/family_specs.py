@@ -42,6 +42,11 @@ class LigerFamilySpec:
     glu_mlp: tuple[str, ...] = ()
     # `*ForCausalLM` classes whose forward the generic fused loss reproduces exactly.
     causal_lm: tuple[str, ...] = ()
+    # A multimodal wrapper's own head class, where the wrapper runs its own `lm_head` instead of the text tower's.
+    # `wrapper_model_types` names the config model types that load it; dispatch keeps the fused loss on for that
+    # spelling instead of falling back to the tower's applier and dropping it.
+    wrapper_causal_lm: tuple[str, ...] = ()
+    wrapper_model_types: tuple[str, ...] = ()
     # The head casts its logits to fp32, which a forward with no labels keeps: a log-softmax over them runs in that dtype.
     fp32_logits: bool = False
     # The head adds the router aux loss after the projection the fused loss replaces, so the fused forward refuses
@@ -70,17 +75,23 @@ class LigerFamilySpec:
         # The remote patch runs only on a module defining every identifying class, which is what lets
         # a revision that renamed one be reported rather than fail its model load.
         unidentified = sorted(
-            set(self.rms_norm + self.gated_rms_norm + self.glu_mlp + self.causal_lm) - set(self.remote_classes)
+            set(self.rms_norm + self.gated_rms_norm + self.glu_mlp + self.causal_lm + self.wrapper_causal_lm)
+            - set(self.remote_classes)
         )
         if self.remote_classes and unidentified:
             raise ValueError(
                 f"LigerFamilySpec for {self.model_types} patches {unidentified} on the remote module "
                 f"without listing them in remote_classes."
             )
-        if self.router_aux_loss_in_head and not self.causal_lm:
+        if self.router_aux_loss_in_head and not (self.causal_lm or self.wrapper_causal_lm):
             raise ValueError(f"LigerFamilySpec for {self.model_types} declares an in-head aux loss but no causal_lm")
-        if self.fp32_logits and not self.causal_lm:
+        if self.fp32_logits and not (self.causal_lm or self.wrapper_causal_lm):
             raise ValueError(f"LigerFamilySpec for {self.model_types} declares fp32 logits but no causal_lm")
+        if bool(self.wrapper_causal_lm) != bool(self.wrapper_model_types):
+            raise ValueError(
+                f"LigerFamilySpec for {self.model_types} must name both wrapper_causal_lm and wrapper_model_types, "
+                f"or neither"
+            )
         if self.rms_norm_casting_mode not in _RMS_NORM_CASTING_MODES:
             raise ValueError(
                 f"LigerFamilySpec for {self.model_types} sets rms_norm_casting_mode="
@@ -107,7 +118,8 @@ class LigerFamilySpec:
                 )
         # A role upstream also claims is caught at patch time, on the class upstream replaced.
         if self.delegates_to_upstream and not (
-            self.modeling_module and (self.rms_norm or self.gated_rms_norm or self.glu_mlp or self.causal_lm)
+            self.modeling_module
+            and (self.rms_norm or self.gated_rms_norm or self.glu_mlp or self.causal_lm or self.wrapper_causal_lm)
         ):
             raise ValueError(
                 f"LigerFamilySpec for {self.model_types} delegates to upstream Liger but adds no role "
@@ -259,7 +271,9 @@ LIGER_FAMILY_SPECS: tuple[LigerFamilySpec, ...] = (
     ),
     # Gemma 4: the norms (fp32 normalize and weight multiply, some weightless) take torch's fused kernel.
     # Upstream owns the rotary (off) and the head. `geglu` is taken over for `Gemma4TextMLP`, the dense
-    # MLP beside every layer's experts: upstream's swap never checks the activation.
+    # MLP beside every layer's experts: upstream's swap never checks the activation. The 26B-A4B checkpoint
+    # loads as `Gemma4ForConditionalGeneration`, whose own 30.0 tanh softcap runs on the wrapper's `lm_head`;
+    # the wrapper head is listed so the generic fused loss reaches it instead of the text tower's dead class.
     LigerFamilySpec(
         model_types=("gemma4_text",),
         modeling_module="transformers.models.gemma4.modeling_gemma4",
@@ -267,6 +281,9 @@ LIGER_FAMILY_SPECS: tuple[LigerFamilySpec, ...] = (
         rms_norm_casting_mode="gemma",
         rms_norm_kernel="native",
         glu_mlp=("Gemma4TextMLP",),
+        causal_lm=("Gemma4ForCausalLM",),
+        wrapper_causal_lm=("Gemma4ForConditionalGeneration",),
+        wrapper_model_types=("gemma4",),
         delegates_to_upstream=True,
         upstream_off=("geglu", "rms_norm"),
     ),

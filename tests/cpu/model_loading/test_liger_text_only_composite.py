@@ -128,6 +128,31 @@ def test_the_composite_class_load_keeps_the_fused_loss_off(checkpoint, flash_nex
     assert [r for r in caplog.records if WRAPPER_WARNING in r.getMessage()]
 
 
+def test_a_wrapper_head_the_spec_declares_keeps_the_fused_loss(monkeypatch, caplog):
+    """Gemma 4 loads as its wrapper; the spec names the wrapper's own head, so FLCE stays on and CE yields."""
+    applier = _RecordingApplier(dispatch._TOOLKIT_LIGER_APPLIERS["gemma4_text"].spec)
+    monkeypatch.setitem(dispatch._TOOLKIT_LIGER_APPLIERS, "gemma4_text", applier)
+    tower = SimpleNamespace(model_type="gemma4_text")
+    config = SimpleNamespace(model_type="gemma4", text_config=tower, get_text_config=lambda: tower)
+    with caplog.at_level(logging.INFO, logger=dispatch.__name__):
+        applied = dispatch.apply_liger_kernel(config, {FLCE: True})
+    assert applied[FLCE] is True and applied["cross_entropy"] is False, applied
+    assert applier.calls and applier.calls[0][FLCE] is True, applier.calls
+    assert any("wrapper head" in record.getMessage() for record in caplog.records)
+
+
+def test_a_wrapper_head_the_spec_does_not_declare_stays_off(monkeypatch, caplog):
+    """The existing fallback is unchanged for a wrapper whose spec names no wrapper head."""
+    applier = _RecordingApplier(dispatch._TOOLKIT_LIGER_APPLIERS["qwen4_exp_text"].spec)
+    monkeypatch.setitem(dispatch._TOOLKIT_LIGER_APPLIERS, "qwen4_exp_text", applier)
+    tower = SimpleNamespace(model_type="qwen4_exp_text")
+    config = SimpleNamespace(model_type="qwen4_exp", text_config=tower, get_text_config=lambda: tower)
+    with caplog.at_level(logging.WARNING, logger=dispatch.__name__):
+        applied = dispatch.apply_liger_kernel(config, {FLCE: True})
+    assert applied[FLCE] is False and applied["cross_entropy"] is True, applied
+    assert any(WRAPPER_WARNING in record.getMessage() for record in caplog.records)
+
+
 def _nemotron_flags(config, **overrides) -> dict:
     model_type, fallback = dispatch._liger_model_types(config)
     resolved, applier = dispatch._resolve_applier(model_type, fallback)

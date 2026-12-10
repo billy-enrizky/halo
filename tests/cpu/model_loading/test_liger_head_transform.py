@@ -14,6 +14,7 @@ from transformers.models.glm4_moe_lite import Glm4MoeLiteConfig, Glm4MoeLiteForC
 from halo.model_loading.liger import cross_entropy
 from halo.model_loading.liger.family_specs import LIGER_FAMILY_SPECS
 from halo.model_loading.liger.fused_modules import apply_fused_modules_to_model
+from tests.common.tiny_models import TINY_MOE_VLM_FAMILIES
 from halo.models.families.nemotron_h import apply_nemotron_h_patches
 from halo.models.head_transform import HeadTransform
 from tests.common.models import (
@@ -33,10 +34,14 @@ FAMILIES = {
 }
 
 
-def _torch_fused_loss(hidden_states, lm_head_weight, labels, hidden_size, shift_labels=None, **kwargs):
-    """``LigerForCausalLMLoss``'s contraction on any device."""
+def _torch_fused_loss(
+    hidden_states, lm_head_weight, labels, hidden_size, shift_labels=None, final_logit_softcapping=None, **kwargs
+):
+    """``LigerForCausalLMLoss``'s contraction on any device, softcap included as the Triton kernel applies it."""
     logits = hidden_states.reshape(-1, hidden_size) @ lm_head_weight.T
     logits = logits.view(*hidden_states.shape[:-1], -1)
+    if final_logit_softcapping is not None:
+        logits = torch.tanh(logits / final_logit_softcapping) * final_logit_softcapping
     return ForCausalLMLoss(logits, labels, vocab_size=logits.shape[-1], shift_labels=shift_labels, **kwargs)
 
 
@@ -50,9 +55,14 @@ def _tiny_fused_model(family: str, monkeypatch, **overrides):
     return model
 
 
+def _vocab_size(model) -> int:
+    config = model.config
+    return getattr(config, "vocab_size", None) or config.get_text_config().vocab_size
+
+
 def _batch(model) -> tuple[torch.Tensor, torch.Tensor]:
     generator = torch.Generator().manual_seed(1)
-    input_ids = torch.randint(0, model.config.vocab_size, (2, 12), generator=generator)
+    input_ids = torch.randint(0, _vocab_size(model), (2, 12), generator=generator)
     labels = input_ids.clone()
     labels[:, :3] = -100
     return input_ids, labels
@@ -74,11 +84,29 @@ def test_fused_loss_trains_the_configured_logit_scale(family, monkeypatch):
     torch.testing.assert_close(unfused.loss, native.loss)
 
 
-def test_fused_loss_refuses_a_softcapped_head(monkeypatch):
+def test_fused_loss_trains_the_configured_softcap(monkeypatch):
     model = _tiny_fused_model("glm4_moe_lite", monkeypatch, final_logit_softcapping=30.0)
     input_ids, labels = _batch(model)
-    with pytest.raises(ValueError, match="fused_linear_cross_entropy: false"):
-        model(input_ids=input_ids, labels=labels)
+    with torch.no_grad():
+        native = type(model).forward(model, input_ids=input_ids, labels=labels)
+        fused = model(input_ids=input_ids, labels=labels)
+    assert fused.logits is None, "the forward did not take the fused path"
+    torch.testing.assert_close(fused.loss, native.loss)
+
+
+def test_gemma4_wrapper_fused_loss_trains_its_softcapped_head(monkeypatch):
+    """The 26B-A4B checkpoint loads as its wrapper, whose own lm_head applies the 30.0 tanh softcap."""
+    torch.manual_seed(0)
+    model = TINY_MOE_VLM_FAMILIES["gemma4"].build({"final_logit_softcapping": 30.0}).train()
+    spec = next(spec for spec in LIGER_FAMILY_SPECS if "gemma4_text" in spec.model_types)
+    apply_fused_modules_to_model(model, spec, {"fused_linear_cross_entropy": True})
+    monkeypatch.setattr(cross_entropy, "LigerForCausalLMLoss", _torch_fused_loss)
+    input_ids, labels = _batch(model)
+    with torch.no_grad():
+        native = type(model).forward(model, input_ids=input_ids, labels=labels)
+        fused = model(input_ids=input_ids, labels=labels)
+    assert fused.logits is None, "the wrapper's fused forward did not engage"
+    torch.testing.assert_close(fused.loss, native.loss)
 
 
 def test_fused_loss_refuses_a_vocabulary_cut(monkeypatch):

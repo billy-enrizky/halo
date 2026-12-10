@@ -234,14 +234,25 @@ def sanitize_liger_config(
 def trl_reapplication_config(model_config, applied: dict) -> dict:
     """The config HF Trainer re-applies Liger with at ``train()``: ``applied`` with toolkit-owned roles off. HF runs
     the upstream applier for ``model_type``, its defaults filling omitted flags, whose instance patch would bind over
-    the family's."""
-    toolkit = _toolkit_applier(*_resolve_applier(*_liger_model_types(model_config)))
+    the family's. A wrapper head the toolkit already fused keeps FLCE off here, because upstream's wrapper applier
+    would replace the toolkit's forward; ``use_liger_kernel`` stays on, so the trainer still skips logits."""
+    resolved_type, resolved_applier = _resolve_applier(*_liger_model_types(model_config))
+    toolkit = _toolkit_applier(resolved_type, resolved_applier)
     if toolkit is None:
         return applied
-    reapplier = MODEL_TYPE_TO_APPLY_LIGER_FN.get(getattr(model_config, "model_type", None))
+    wrapper_type = getattr(model_config, "model_type", None)
+    wrapper_owned = bool(
+        resolved_type is not None
+        and resolved_type != wrapper_type
+        and wrapper_type in toolkit.spec.wrapper_model_types
+    )
+    reapplier = MODEL_TYPE_TO_APPLY_LIGER_FN.get(wrapper_type)
     reapplied_flags = set(inspect.signature(reapplier).parameters) - {"model"} if reapplier is not None else set()
     owned = {flag for flag in reapplied_flags if not toolkit.hands_upstream(flag)} | set(toolkit.spec.upstream_off)
-    return {**applied, **dict.fromkeys(sorted(owned), False)}
+    flags = {**applied, **dict.fromkeys(sorted(owned), False)}
+    if wrapper_owned:
+        flags["fused_linear_cross_entropy"] = False
+    return flags
 
 
 def warn_if_flce_unreachable(model_config: AutoConfig, trainer_name: str) -> None:
@@ -275,16 +286,18 @@ def _build_liger_config(
     user_overrides: dict,
     requested_kernels: frozenset[str],
     wrapper_head: bool,
+    wrapper_supported: bool = False,
 ) -> dict:
     """The flags ``apply_fn`` is called with: defaults under the user's overrides, no fused loss under a wrapper's own
-    head, CE yielding to a requested FLCE, the applier's default-off flags kept off, unaccepted keys dropped."""
+    head unless the family declares that wrapper head, CE yielding to a requested FLCE, the applier's default-off
+    flags kept off, unaccepted keys dropped."""
     signature_params = inspect.signature(apply_fn).parameters
     valid_params = set(signature_params.keys())
 
     config = _layered_liger_config(model_type, user_overrides)
 
     flce_requested = bool(user_overrides.get("fused_linear_cross_entropy"))
-    if wrapper_head and "fused_linear_cross_entropy" in valid_params:
+    if wrapper_head and "fused_linear_cross_entropy" in valid_params and not wrapper_supported:
         if flce_requested and is_global_main_process():
             logger.warning(
                 f"Liger fused_linear_cross_entropy requested for model_type={model_type}, but the "
@@ -295,6 +308,14 @@ def _build_liger_config(
         flce_requested = False
         # A family's FLCE default gave up CE for a head this model never runs, and CE does reach the wrapper's.
         config["cross_entropy"] = user_overrides.get("cross_entropy", True)
+    elif wrapper_head and wrapper_supported and config.get("fused_linear_cross_entropy"):
+        # The family declares the wrapper's own head; the fused loss reaches it, and CE yields.
+        flce_requested = True
+        if is_global_main_process():
+            logger.info(
+                f"Liger fused_linear_cross_entropy runs on the multimodal wrapper head for "
+                f"model_type={model_type}; the checkpoint's own lm_head applies the head transform."
+            )
 
     # CE and FLCE are mutually exclusive (FLCE fuses the lm_head projection into the loss) and every
     # applier asserts on the pair. Only CE is a toolkit default, so the default yields to explicit FLCE.
@@ -342,15 +363,28 @@ def _run_resolved_applier(
     warns, as ``use_liger_kernel`` defaults on, and raises when a specific kernel was requested."""
     resolved_type, apply_fn = _resolve_applier(model_type, fallback_model_type)
     # Resolved through a multimodal wrapper's text tower: the fused loss patches the tower's `*ForCausalLM`, which that
-    # model never instantiates, so it would report as applied while the logits plane materializes.
+    # model never instantiates, so it would report as applied while the logits plane materializes. A family that
+    # declares the wrapper's own head class keeps the fused loss on and patches that class too.
+    wrapper_type = model_type
     wrapper_head = apply_fn is not None and resolved_type != model_type
+    wrapper_supported = bool(
+        wrapper_head
+        and isinstance(apply_fn, LigerApplier)
+        and wrapper_type in apply_fn.spec.wrapper_model_types
+    )
     if wrapper_head:
         suffix = " (toolkit applier)" if resolved_type in _TOOLKIT_LIGER_APPLIERS else ""
         if is_global_main_process():
-            logger.info(
-                f"Liger Kernel not available for model_type={model_type}; "
-                f"falling back to text sub-config model_type={resolved_type}{suffix}"
-            )
+            if wrapper_supported:
+                logger.info(
+                    f"Liger Kernel for model_type={model_type}: falling back to text sub-config "
+                    f"model_type={resolved_type}{suffix} for its roles, with the wrapper head fused."
+                )
+            else:
+                logger.info(
+                    f"Liger Kernel not available for model_type={model_type}; "
+                    f"falling back to text sub-config model_type={resolved_type}{suffix}"
+                )
         model_type = resolved_type
     if apply_fn is None:
         if requested_kernels:
@@ -369,7 +403,9 @@ def _run_resolved_applier(
             )
         return None
 
-    filtered_config = _build_liger_config(apply_fn, model_type, user_overrides, requested_kernels, wrapper_head)
+    filtered_config = _build_liger_config(
+        apply_fn, model_type, user_overrides, requested_kernels, wrapper_head, wrapper_supported
+    )
     upstream = model_type not in _TOOLKIT_LIGER_APPLIERS
 
     # Called before the model exists, an upstream applier swaps LayerNorm by rebinding `torch.nn.LayerNorm` (its
