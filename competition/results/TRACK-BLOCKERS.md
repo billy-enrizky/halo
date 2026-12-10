@@ -48,8 +48,9 @@ The third policy is a usable reward for the credential-kind axis, where the base
 
 ## The shared X post
 
-The `post` field in the seven post-training manifests points to one corrected X post,
-https://x.com/BillyEnriz55084/status/2130742420228730955. It lists the final optimization results (Gemma 1.3580x,
-Muse 1.3212x, GPT-OSS 1.1156x, Qwen3 1.0977x, Mistral 1.0451x, Inkling 1.0938x, Nemotron 1.5428x), states that
-all seven companions have fresh-item evaluations, and links the portfolio Space. The earlier post, which predated
-the final sweeps and linked the old combined writeup, is superseded.
+The `post` field in the fourteen manifests points to one current X post,
+https://x.com/BillyEnriz55084/status/2130840405076054521. It lists the final optimization results (Gemma
+1.3580x, Muse 1.3212x, GPT-OSS 1.1156x, Qwen3 1.3816x, Mistral 1.0451x, Inkling 1.0938x, Nemotron 1.5428x),
+states that all seven companions have fresh-item evaluations, and links the portfolio Space. The Qwen3 number
+moved from 1.0977x to 1.3816x when opt-hf landed the FlashAttention-3 recipe. Earlier posts, which predated the
+final sweeps or the FA3 result, are deleted.
