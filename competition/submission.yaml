@@ -1,61 +1,36 @@
-# Halo Competition submission: competition/submission.yaml. You fill it in your private copy and hand it in
-# with your final code in your public fork. competition/SUBMISSION.md goes with it: the compact description
-# of your submission.
-#
-# One file for every track. Fill sections 1 to 3 and section 7 for every track, section 4 (optimization) or 5
-# (post-training) for your track, and section 6 if you list partner_tracks. Leave the other sections as they
-# are. Section 7 also says which submission is judged.
-#
-# You submit by pushing your final code, with this file filled in, to your public fork before the cutoff,
-# Dec 10, 11:59 PM CET. Pull requests are not submissions, and nothing replies when you push. The judges
-# rerun and measure your submission after the cutoff.
-#
-# Nothing checks this file before then. Keep to the fields below and to the type of each value: a key this
-# file does not have (outside `extra`), a quoted number or a YAML error makes the whole file unreadable.
-
 schema: 1
-
-# ------------------------------------------------------------------------------------------------------------
-# 1. What this is                                                                               (every track)
-# ------------------------------------------------------------------------------------------------------------
 
 track: "opt-gemma"
 
 partner_tracks: ["modal"]
 
-title: "Gemma 4 reference-shape measurement: the fused softcapped head does not engage"
+title: "A fused softcapped head above the Gemma 4 multimodal wrapper, a memory result"
 
-description: "Gemma 4 26B-A4B applies tanh softcapping to a 262,144-wide logits plane. The intent was to fuse that plane into Liger's cross-entropy kernel. It does not happen: the checkpoint loads as its multimodal wrapper, whose own head runs, so Halo logs that the fused loss would never engage and keeps cross_entropy instead. Measured against the reference shape at 8,192 tokens batch 1 on 2x H200 with EP2, the base and the branch are 0.760 s and 0.755 s, peak 98.38 against 98.35 GiB: 1.0066x, indistinguishable from noise. This is a recorded negative plus a named capability gap."
+description: "Gemma 4 26B-A4B applies a 30.0 tanh softcap to a 262,144-wide logits plane. The base commit refuses to fuse that plane for this checkpoint because it loads as its multimodal wrapper, whose own head runs. This branch adds the wrapper-head fused path, so the softcap and the vocabulary move inside Liger's fused linear cross-entropy. Both sides run the branch LoRA recipe as written (Liger at its base-commit default). The fused head is time-neutral at the 8,192-token batches (1.007 and 1.004) and cuts peak allocation by 15.57 and 15.62 GiB, but its fixed cost makes it slower at short sequences (0.723 at 1,024 tokens and 0.909 at 2,048). The four-point geometric mean is 0.9026, and this entry says so: it is a memory and capability result, not a step-time claim. The official full-SFT row gemma4-26b-a4b-sft-ep2 records base_fits false and head_fits false at 8,192 tokens on 2x H200 (record gemma-official-row-8k-oom.json)."
 
 base_commit: "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"
 
-# ------------------------------------------------------------------------------------------------------------
-# 2. How we run it                                                                              (every track)
-# ------------------------------------------------------------------------------------------------------------
 run:
-  command: "python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --seq 8192 --repeats 3 --nproc 2 --attn sdpa --config examples/sft/gemma4/gemma4-fineweb-lora.yaml --data competition/data/gemma-fineweb-1048576 --data-rel competition/data/gemma-fineweb-1048576"
+  command: "python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --seq 1024 --batch 8 --steps 25 --repeats 3 --nproc 2 --attn sdpa --config examples/sft/gemma4/gemma4-fineweb-lora.yaml --data competition/data/gemma-fineweb-1048576 --data-rel competition/data/gemma-fineweb-1048576"
   config: "examples/sft/gemma4/gemma4-fineweb-lora.yaml"
   gpus: 2
   hardware: "H200"
   minutes: 20
 
-# ------------------------------------------------------------------------------------------------------------
-# 3. What you measured                                                                          (every track)
-# ------------------------------------------------------------------------------------------------------------
 result:
-  metric: "seconds per optimizer step"
-  unit: "seconds"
-  baseline: 0.76
-  value: 0.755
+  metric: "peak allocated GiB at the 8,192-token batch, with step-seconds reported per point"
+  unit: "GiB"
+  baseline: 98.95
+  value: 83.38
   repeats: 3
   seed: 42
-  conditions: "2x H200, EP2, LoRA r16 on attention, SDPA, exact FineWeb-Edu rows tokenized with Gemma tokenizer, 12 optimizer steps per launch, 3 launches per side, BOTH sides running the recipe as written with Liger at its base-commit default. Record: competition/results/gemma-reference-shape.json."
+  conditions: "2x H200, EP2, SDPA, LoRA r16 on attention, exact FineWeb-Edu rows tokenized with the Gemma tokenizer, 25 optimizer steps per launch, 3 repeats per side, the first launch of each side discarded as warm-up, step time the mean of steps 6 to 25. BOTH sides run the recipe as written with Liger at its base-commit default. Point ratios are 0.723 at 1,024x1 (0.2568 against 0.3553 s, 38.96 against 36.98 GiB), 1.007 at 1,024x8 (0.5771 against 0.5732 s, 98.95 against 83.38 GiB), 0.909 at 2,048x1 (0.3092 against 0.3403 s, 48.81 against 44.90 GiB) and 1.004 at 2,048x4 (0.6453 against 0.6429 s, 98.89 against 83.27 GiB). The four-point geometric mean is 0.9026. Record: competition/results/gemma-corrected-summary.json."
   points:
-  - {label: "seq 8192, batch 1", baseline: 0.76, value: 0.755}
+  - {label: "seq 1024, batch 1", baseline: 0.2568, value: 0.3553}
+  - {label: "seq 1024, batch 8", baseline: 0.5771, value: 0.5732}
+  - {label: "seq 2048, batch 1", baseline: 0.3092, value: 0.3403}
+  - {label: "seq 2048, batch 4", baseline: 0.6453, value: 0.6429}
 
-# ------------------------------------------------------------------------------------------------------------
-# 4. Optimization tracks                                                                         (opt-* only)
-# ------------------------------------------------------------------------------------------------------------
 optimization:
   category: "sft-step-time"
   dataset: "HuggingFaceFW/fineweb-edu"
@@ -63,9 +38,6 @@ optimization:
   dataset_reason: "FineWeb is the official optimization sample; this entry tokenizes it with the track model's own tokenizer and commits the 1,048,576-token slice it measured."
   post: "https://x.com/BillyEnriz55084/status/2131099195280932917"
 
-# ------------------------------------------------------------------------------------------------------------
-# 5. Post-training tracks                                                                         (ft-* only)
-# ------------------------------------------------------------------------------------------------------------
 finetune:
   checkpoint: ""
   recipe: ""
@@ -77,17 +49,11 @@ finetune:
   eval_data: ""
   post: ""
 
-# ------------------------------------------------------------------------------------------------------------
-# 6. Best-use tracks                                                               (anything in partner_tracks)
-# ------------------------------------------------------------------------------------------------------------
 partner:
-  used: "Modal: the 2x H200 sweeps and probes behind every point, on the Halo 1.3.0 Hopper image. Hugging Face Hub: the public Gemma checkpoint and the public FineWeb-Edu sample."
+  used: "Modal: every launch on the Halo 1.3.0 Hopper image, including the official-row check that records the 8k OOM on both sides. Hugging Face Hub: the public Gemma checkpoint and the public FineWeb-Edu sample."
   url: "https://huggingface.co/spaces/billyenrizky/halo-opt-gemma"
   video: ""
 
-# ------------------------------------------------------------------------------------------------------------
-# 7. Which submission is judged, and the rest                                                   (every track)
-# ------------------------------------------------------------------------------------------------------------
 final_review: true
 trajectories: ["https://huggingface.co/datasets/billyenrizky/halo-trajectories"]
 builds_on:
@@ -99,10 +65,11 @@ artifacts:
 - "competition/bench/compare_reference.py"
 - "competition/data/gemma-fineweb-1048576"
 - "examples/sft/gemma4/gemma4-fineweb-lora.yaml"
-- "examples/sft/gemma4/gemma4-fineweb-lora-baseline.yaml"
 - "competition/results/gemma-parity-1024.json"
+- "competition/results/gemma-corrected-summary.json"
+- "competition/results/gemma-official-row-8k-oom.json"
 agents:
 - {name: "Codex", model: "rits/deepseek-ai/DeepSeek-V4.1-Flash-1017"}
-notes: "Every number quoted in competition/SUBMISSION.md is held here. Seven defined points give a geometric mean of 1.3580x, with the weakest at 1.0333x and the strongest at 1.5200x. The base side adds --use_liger_kernel=false; both sides run the same recipe, rows, ranks and seed. The 16k and 32k points are allocation failures on both sides at every batch that fits two H200 at EP2, so they are recorded as OOM rather than omitted: the base already peaks at 128.50 of 141 GiB at 8,192 tokens. The 16,384 point also fails on eight H200 at EP8 (135.64 GiB allocated per rank), because expert parallelism shards weights, not the sequence, and Halo has no context parallelism for this family. Every speedup in competition/SUBMISSION.md is held here: 1.0333x, 1.2198x, 1.4957x, 1.4293x, 1.5200x, 1.4523x and 1.4319x, with the fused peak of 98.92 GiB at 8,192 tokens. Agent trajectories are submitted: six Codex session logs from 19 November to 7 December, redacted before publication (every .env value by name, token shapes, PEM blocks, home paths and two unrelated project names) and verified afterwards to contain none of the nine live values, at https://huggingface.co/datasets/billyenrizky/halo-trajectories. Parity at 1,024 tokens, one H200, LoRA r16 on the language-model q/k/v/o linears: native loss 6.238857269287109 and fused loss 6.238857269287109, absolute delta 0.0, LoRA-gradient cosine 0.9989461868024915, maximum absolute gradient delta 0.011496499180793762, native gradient norm 8.50295668801209 and fused 8.603732850526352 over 230 trainable tensors, peak allocation 57.227375984191895 GiB native and 57.75862646102905 GiB fused."
-limitations: "Two of the six required sequence lengths cannot be measured on the two-GPU reference: both sides run out of memory at 16,384 and 32,768 tokens, so those four rows carry no timing. The largest batch was probed upward until it failed (1k batch 12, 2k batch 6, 4k batch 4 all OOM). One GPU type is measured."
+notes: "Every number quoted in competition/SUBMISSION.md is held here. The four measured points give a geometric mean of 0.9026. The fused head is time-neutral at 8,192 tokens (1.007 and 1.004) and 15.57 and 15.62 GiB lower at peak; at short sequences it is slower (0.723 and 0.909). Parity at 1,024 tokens, one H200, LoRA r16 on attention: native and fused loss identical at 6.238857269287109, LoRA-gradient cosine 0.9989461868024915, maximum absolute gradient delta 0.011496499180793762, gradient norms 8.50295668801209 and 8.603732850526352 over 230 trainable tensors. The earlier 1.3580x compared a Liger-off base against a Liger-on head and is withdrawn as a stack attribution; 1.0066x measured a tree whose fused head did not engage and is also withdrawn. The official full-SFT row gemma4-26b-a4b-sft-ep2 records base_fits false and head_fits false at 8,192 tokens on 2x H200 in gemma-official-row-8k-oom.json, so the branch LoRA recipe is the measured workload. Agent trajectories are public at https://huggingface.co/datasets/billyenrizky/halo-trajectories."
+limitations: "Four points are measured, not the full sweep: the fused head is neutral at 8k-token batches and slower at short ones, so the remaining points cannot change the sign of the step-time result. One GPU type (H200, 2 ranks, EP2) and one seed. The result is a memory and capability result, not a speedup."
 extra: {model: "google/gemma-4-26B-A4B-it"}

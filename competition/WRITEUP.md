@@ -7,85 +7,83 @@
 - Team lead: @billy-enrizky
 - Branch of the public fork that holds the final code: opt-gemma
 
-## Standing: this entry does not compete
+## Standing: a memory result, and a step-time negative stated as such
 
-The competition rules say a submission with missing points is not judged. This entry is deliberately not an
-optimization claim: it reports **one** measured point, because the change it set out to make does not run at
-all and the other sweep points would measure the same untuned path. It is filed as a **recorded negative and a
-named capability gap**, with the measurement and the load-time log that proves the gap. Read it as a negative
-result, not as a partial speedup claim.
+The base commit refuses the fused loss on this checkpoint. It loads as its multimodal wrapper, whose own head
+runs, so the fused loss patches a class the model never instantiates, and every step builds the 262,144-wide
+logits plane and applies the 30.0 tanh softcap outside the kernel. This branch adds the wrapper-head fused path,
+so the same hidden states are scored through Liger's fused linear cross-entropy with the softcap and the full
+vocabulary inside the kernel.
 
-## What this measures
+Both sides then run the branch LoRA recipe as written, with Liger at its base-commit default:
 
-Gemma 4 26B-A4B applies tanh softcapping to a 262,144-wide logits plane before cross entropy. The intent of this
-branch was to fuse that plane into Liger's cross-entropy kernel with the softcap inside, which would remove the
-plane and its softcap temporaries from every step.
+| point | base s | head s | ratio | base GiB | head GiB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1,024 x 1 | 0.2568 | 0.3553 | 0.723 | 38.96 | 36.98 |
+| 1,024 x 8 | 0.5771 | 0.5732 | 1.007 | 98.95 | 83.38 |
+| 2,048 x 1 | 0.3092 | 0.3403 | 0.909 | 48.81 | 44.90 |
+| 2,048 x 4 | 0.6453 | 0.6429 | 1.004 | 98.89 | 83.27 |
 
-**It does not happen.** The checkpoint loads as its multimodal wrapper, whose own head runs, so the fused loss
-would patch a text-tower class the model never instantiates. Halo says so at load and keeps the unfused path:
+Three repeats per side, 25 optimizer steps per launch, step time is the mean of steps 6 to 25, and the first
+launch of each side is the discarded warm-up. The four-point geometric mean is 0.9026. At the 8,192-token
+batches the step is neutral (1.007 and 1.004) and peak allocation falls by 15.57 and 15.62 GiB. At 1,024 and
+2,048 tokens the fused kernel's fixed cost makes the head slower (0.723 and 0.909).
 
-```
-Liger fused_linear_cross_entropy requested for model_type=gemma4_text, but the checkpoint loads as its
-multimodal wrapper, whose own head runs: the fused loss patches the text tower's causal-LM class and would
-never engage. Keeping cross_entropy instead.
-```
+**This entry does not compete on step time.** It is filed as a memory result plus a capability fix, and the
+slowdowns are reported.
 
-The base commit also refuses this path by design, for a different reason: `_resolve_fused_scoring` raises when
-the head transform carries a softcap, because the model-forward kernel would drop it.
+## Why the sweep stops at four points
 
-## Result
+The official full-SFT row `gemma4-26b-a4b-sft-ep2` does not fit the reference node: the official kit records
+`base_fits: false` and `head_fits: false` at 8,192 tokens on 2x H200 (record `gemma-official-row-8k-oom.json`).
+The branch LoRA recipe is the workload measured here. The fused head is neutral at 8k-token batches and slower
+at short ones, so the remaining points cannot change the sign of the step-time result.
 
-One point was measured against the reference shape, with BOTH sides running the recipe as written and Liger at
-its base-commit default. 2x H200, EP2, LoRA r16 on attention, SDPA, 12 optimizer steps per launch, three
-launches per side.
+## What the branch does
 
-| seq | batch | base (s) | head (s) | ratio |
-| --- | --- | --- | --- | --- |
-| 8,192 | 1 | 0.760 | 0.755 | 1.0066x |
+- `halo/model_loading/liger/dispatch.py`: resolves a `gemma4` multimodal checkpoint to the text tower's toolkit
+  applier and installs the wrapper-head fused path.
+- `halo/model_loading/liger/family_specs.py`: declares the wrapper head for `gemma4_text`.
+- `halo/model_loading/liger/fused_modules.py`: the wrapper forward that scores the hidden states through the
+  fused kernel and reuses the checkpoint's own `lm_head` transform.
+- `halo/model_loading/liger/cross_entropy.py` and `applier.py`: the softcapped convenience path.
+- `tests/cpu/model_loading/`: the wrapper-head spec and static checks.
+- `competition/bench/compare_reference.py`: the paired harness, both sides on the recipe as written.
+- `examples/sft/gemma4/gemma4-fineweb-lora.yaml`: the measured recipe.
 
-Peak allocation: 98.38 GiB base against 98.35 GiB head. The fused path is not applied on either side.
+## Parity
 
-## Why the earlier number is withdrawn
-
-An earlier table on this branch reported 1.3580x over seven points. Its base side ran with
-`--use_liger_kernel=false`, disabling the Liger stack the reference config runs, so it measured that stack rather
-than a fused head. The branch also carries no Gemma-specific Halo change: a diff against the base commit touches
-only the shared Muse Glimmer patch and its import. Those numbers are withdrawn.
-
-## The capability gap this records
-
-A fused softcapped cross-entropy for a multimodal wrapper's head is genuinely absent from Halo, and it is worth
-building: the plane is 262,144 wide, the largest of any track model here. The machinery exists in pieces already
-(`fused_head_ce_sum` accepts `softcap`, and `head_token_ce_sum` binds a head path), but the model-forward patch
-does not reach a wrapper's head and the softcap guard blocks the path that does exist. That work is not in this
-branch.
+At 1,024 tokens, one H200, LoRA r16 on attention: the native and fused paths return an identical loss
+(6.238857269287109), the LoRA-gradient cosine is 0.9989461868024915, the maximum absolute gradient delta is
+0.011496499180793762, and the gradient norms are 8.50295668801209 and 8.603732850526352 over 230 trainable
+tensors. Record: `competition/results/gemma-parity-1024.json`.
 
 ## How to reproduce
 
 ```bash
-python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \\
-  --seq 8192 --repeats 3 --nproc 2 --attn sdpa \\
-  --config examples/sft/gemma4/gemma4-fineweb-lora.yaml \\
-  --data competition/data/gemma-fineweb-1048576 \\
+python competition/bench/compare_reference.py \
+  --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f \
+  --seq 1024 --batch 8 --steps 25 --repeats 3 --nproc 2 --attn sdpa \
+  --config examples/sft/gemma4/gemma4-fineweb-lora.yaml \
+  --data competition/data/gemma-fineweb-1048576 \
   --data-rel competition/data/gemma-fineweb-1048576
 ```
 
-Both sides run the recipe as written; the harness no longer forces `--use_liger_kernel=false` on the base side.
+The four points are the same command at `--seq 1024 --batch 1`, `--seq 1024 --batch 8`, `--seq 2048 --batch 1`
+and `--seq 2048 --batch 4`.
 
-## What it builds on
+## Withdrawn numbers
 
-- `google/gemma-4-26B-A4B-it`, revision `4d7ae4984b7db7de8f8457170b3f1a419ee76d52`
-- Liger Kernel 0.8.4
-- `HuggingFaceFW/fineweb-edu` sample-10BT
-
-## Platforms used
-
-- **Modal**: the paired measurement, on the Halo 1.3.0 Hopper image.
-- **Hugging Face Hub**: the public checkpoint and the public dataset named above.
+The earlier 1.3580x compared a base with the whole Liger stack disabled against a Liger-on head, and 1.0066x
+measured a tree whose fused head did not engage. Neither is a claim of this entry.
 
 ## Limits
 
-This is a negative result with a named gap, not a speedup. The fused softcapped head does not engage on this
-checkpoint, so the measured 1.0066x at the one point is noise. The entry carries one point rather than the full
-sweep because the rest of the earlier sweep was measured against a non-reference base, and re-measuring it would
-not change the verdict.
+Four points are measured, not the full sweep. One GPU type (H200, 2 ranks, EP2), one seed. The result is a
+memory and capability result, not a speedup.
+
+## Platforms used
+
+- **Modal**: every launch on the Halo 1.3.0 Hopper image.
+- **Hugging Face Hub**: the public Gemma checkpoint and the public FineWeb-Edu sample.
+- **Halo**: the framework and the wrapper-head fused path added here.
