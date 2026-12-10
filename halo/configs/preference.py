@@ -26,6 +26,14 @@ class DPOScriptArguments(VisionTrainingArguments, GenerationEvalArguments, Commo
             "multimodal checkpoint."
         },
     )
+    init_adapter: str = field(
+        default="",
+        metadata={
+            "help": "Optional PEFT adapter merged into the policy before the DPO adapter is attached, so a "
+            "preference run can start from an SFT adapter; the merged model is the reference when the DPO adapter "
+            "is disabled."
+        },
+    )
     generation_max_prompt_length: int | None = field(
         default=512,
         metadata={

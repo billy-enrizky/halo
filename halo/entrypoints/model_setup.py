@@ -583,6 +583,11 @@ def load_preference_models(
     install the tokenizer. A logratio whose halves came from different attention kernels is biased."""
     attn_default = default_padded_attn_implementation(model_config, sinks_reset=args.reset_sinks)
     policy = load_policy_model(context, config, model_config, args, vlm_run=vlm_run, attn_default=attn_default)
+    init_adapter = getattr(args, "init_adapter", "")
+    if init_adapter:
+        from peft import PeftModel
+
+        policy = policy._replace(model=PeftModel.from_pretrained(policy.model, init_adapter).merge_and_unload())
     peft_config = configure_adapter_training(args, policy.model, model_config, "CAUSAL_LM")
     ref_model = load_reference_model_for_preference(
         args,
