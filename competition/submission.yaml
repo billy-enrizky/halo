@@ -6,7 +6,7 @@ title: "Qwen3-4B shape-aware Liger policy on Halo single-GPU reference"
 description: "Qwen3-4B materializes a [tokens, 151936] logits plane before cross entropy on every step. The base commit already applies Liger fused linear cross-entropy for qwen3 whenever the config asks for it, so this branch does not add the fused capability. What it adds is a shape policy that takes the native head at 1,024 tokens under any backend and at 2,048 under FlashAttention-3, on the theory that the Liger stack fixed cost exceeds the plane it removes at a batch-1 short sequence. Measured through the official kit on the track own reference row (qwen3-4b-sft-lora-1gpu) at 1,024, 2,048 and 4,096 tokens batch 1, three repeats per side: 1.000x at all three, every check passing. The policy is a wash on the official row. A separate eleven-point sweep with one container per point per side gave 1.0175x, but that harness cannot resolve the effect: at 4,096 tokens the policy is inactive and both sides run identical code, yet the sweep measured 1.0787x there, so the container-to-container spread exceeds every difference it reports. The earlier 1.3816x (native head) and 4.5190x (earlier SDPA pin) are stack attributions and are withdrawn as reference gains."
 base_commit: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
 run:
-  command: python scripts/benchmarks/reference/compare.py run qwen3-4b-sft-lora-1gpu --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --repeats 3 --points 1024x1,2048x1,4096x1
+  command: python competition/bench/run_kit.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --repeats 3 --points 1024x1,2048x1,4096x1
   config: scripts/benchmarks/reference/configs/qwen3-4b-sft-lora-1gpu.yaml
   gpus: 1
   hardware: H200
