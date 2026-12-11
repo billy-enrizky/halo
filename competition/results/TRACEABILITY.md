@@ -29,29 +29,27 @@ three base launches OOMed; its head launches are 9.81, 9.78 and 9.81 s, mean 9.8
 
 ## opt-gemma (branch `opt-gemma`)
 
-Records: `gemma-reference-shape.json`. **Recorded negative at the reference shape**: 0.760 s base and 0.755 s
-head at 8,192 batch 1 on 2x H200, 1.0066x, peak 98.38 against 98.35 GiB, three launches per side. Both sides
-run the recipe as written with Liger at its base-commit default; the fused softcapped head does not engage
-because the checkpoint loads as its multimodal wrapper. The earlier seven-point 1.3580x measured a base with
-`--use_liger_kernel=false` and is withdrawn.
+Records: `gemma-corrected-1024x1.json`, `gemma-corrected-1024x8.json`, `gemma-corrected-2048x1.json` and
+`gemma-corrected-2048x4.json` hold the harness per-launch outputs; `gemma-corrected-reduced.json` holds the
+steps 6 to 25 means recomputed from the saved launch logs; `gemma-corrected-summary.json` combines them. The
+branch adds the wrapper-head fused path the base commit refuses, and both sides run the recipe as written with
+Liger on. The fused head is a memory result, not a step-time win: 0.723 at 1,024x1, 1.007 at 1,024x8, 0.909 at
+2,048x1 and 1.004 at 2,048x4, geometric mean **0.9026**, with peak allocation 15.57 and 15.62 GiB lower at the
+two 8,192-token batches. The official full-SFT row records `base_fits: false` and `head_fits: false` at 8,192
+tokens on 2x H200 (`gemma-official-row-8k-oom.json`). The earlier seven-point 1.3580x measured a base with
+`--use_liger_kernel=false`, and 1.0066x measured a tree whose fused head did not engage; both are withdrawn.
 
 ## opt-hf (branch `opt-hf`)
 
-Records: `qwen-reference-shape.json`, `qwen-fa3-parity.json`, `qwen-kit-verify.json`. Eleven points, geometric
-mean **1.000x on the official row (neutral)**, where both sides run the recipe as written with Liger at its base-commit
-default. Five of eleven are above 1.0; the six that regress do so by under 2 percent each (8,192 batch 1 0.9827x,
-16,384 batch 1 0.9899x, 32,768 batch 1 0.9882x, 2,048 batch 8 0.9935x, 4,096 batch 4 0.9876x, 8,192 batch 2
-0.9922x). The wins are the launch-bound batch-1 shapes where the policy turns Liger off: 1,024x1 1.1308x, 2,048x1
-1.0589x, 4,096x1 1.0787x. Each is a mean over three launches of 30 steps, throughput counted over steps 6 to the
-end. The base commit already applies fused_linear_cross_entropy for qwen3, so the branch is a shape policy. Peak
-allocation matches on both sides except at the two smallest shapes, where the head allocates more because turning
-Liger off also turns off its fused head. The 32,768 batch-1 base point fits at 102.4 GiB in 1.26958 s: there is no
-base-OOM result. **The official kit on the track own reference row measures 1.000x at 1,024, 2,048 and 4,096 with
-every check passing, so the policy is a wash there.** Parity under FA3 at 4,096 and 8,192 tokens: loss deltas
-0.0000005 and 0.0000002, gradient cosines 0.9999895295591547 and 0.9999938731566251.
-
-The earlier 1.3816x (native head) and 4.5190x (the branch's earlier SDPA pin) are kept only as labelled stack
-attributions; the reference already carries the Liger stack, so neither is the reference gain.
+Records: `qwen-kit-verify.json` (the official kit), `qwen-fa3-parity.json` (parity) and `qwen-reference-shape.json`
+(the withdrawn per-container sweep). The official kit on the track's own reference row `qwen3-4b-sft-lora-1gpu`,
+one H200, three repeats per side, measures **1.000x at 1,024, 2,048 and 4,096 tokens batch 1 with every check
+passing**: 2609.3 against 2634.0, 5242.6 against 5253.3 and 10248.1 against 10480.7 tokens/s/GPU. The base commit
+already applies fused_linear_cross_entropy for qwen3, so the branch is a shape policy and the policy is a wash on
+the official row. The eleven-point per-container sweep is **not evidence**: the same harness measured 1.0787x at
+4,096 where both sides run identical code, so container spread exceeds the effect it reports; its per-point
+ratios stay in `qwen-reference-shape.json`, labelled withdrawn. The earlier 1.3816x (native head) and 4.5190x
+(the branch's earlier SDPA pin) are labelled stack attributions, not reference gains.
 
 ## opt-inkling (branch `opt-inkling`)
 
@@ -138,5 +136,9 @@ is committed is the generator, seeded so every checkout rebuilds the same rows, 
 2026-12-04 each optimization entry's `result.points` was recomputed from the JSON above and compared with the
 manifest: three values were corrected (Gemma's 2,048 batch-1 head, Qwen's two 16,384 points) and the rest
 already matched. On 2026-12-06 the opt-mistral wrapper entry was added, the 16k and 32k records were recovered
-from the Modal volume and committed, and the record was refreshed against the `mistral-s*.json` launches. The largest-batch sweep (1k x8, 2k x4, 4k x2, 8k x2, 16k x2 and 32k x2) was run on the same
-day; the nine defined ratios give 1.0507x under FlashAttention-3. Every optimization manifest reports the reference row's full point set, with OOM points recorded as `null`; the Nemotron 32k batch-1 and largest-batch labels resolve to the same launch.
+from the Modal volume and committed, and the record was refreshed against the `mistral-s*.json` launches. The
+largest-batch sweep (1k x8, 2k x4, 4k x2, 8k x2, 16k x2 and 32k x2) was run the same day; the nine defined
+ratios give 1.0507x under FlashAttention-3. Every optimization manifest reports the reference row's full point
+set, with OOM points recorded as `null`; the Nemotron 32k batch-1 and largest-batch labels resolve to the same
+launch. On 2026-12-11 a brand-new clone of the public fork passed both gates on all fourteen branches
+(opt-hf b49de81b, opt-gemma eca8e1da) and all fifteen Spaces byte-matched their branch artifacts.
