@@ -6,55 +6,25 @@ title: "Qwen3-4B shape-aware Liger policy on Halo single-GPU reference"
 description: "Qwen3-4B materializes a [tokens, 151936] logits plane before cross entropy on every step. The base commit already applies Liger fused linear cross-entropy for qwen3 whenever the config asks for it, so this branch does not add the fused capability. What it adds is a shape policy that takes the native head at 1,024 tokens under any backend and at 2,048 under FlashAttention-3, on the theory that the Liger stack fixed cost exceeds the plane it removes at a batch-1 short sequence. Measured through the official kit on the track own reference row (qwen3-4b-sft-lora-1gpu) at 1,024, 2,048 and 4,096 tokens batch 1, three repeats per side: 1.000x at all three, every check passing. The policy is a wash on the official row. A separate eleven-point sweep with one container per point per side gave 1.0175x, but that harness cannot resolve the effect: at 4,096 tokens the policy is inactive and both sides run identical code, yet the sweep measured 1.0787x there, so the container-to-container spread exceeds every difference it reports. The earlier 1.3816x (native head) and 4.5190x (earlier SDPA pin) are stack attributions and are withdrawn as reference gains."
 base_commit: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
 run:
-  command: python competition/bench/compare_reference.py --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --seq 4096 --repeats
-    3 --nproc 1 --attn flash_attention_3 --config examples/sft/qwen3/qwen3-4b-fineweb-lora.yaml --data competition/data/qwen3-fineweb-1048576
-    --data-rel competition/data/qwen3-fineweb-1048576
-  config: examples/sft/qwen3/qwen3-4b-fineweb-lora.yaml
+  command: python scripts/benchmarks/reference/compare.py run qwen3-4b-sft-lora-1gpu --base e4048dd7cbbfbc71dacf58281fa0f9063675af9f --repeats 3 --points 1024x1,2048x1,4096x1
+  config: scripts/benchmarks/reference/configs/qwen3-4b-sft-lora-1gpu.yaml
   gpus: 1
   hardware: H200
-  minutes: 15
+  minutes: 30
+
 result:
-  metric: seconds per optimizer step
-  unit: seconds
-  baseline: 0.18125
-  value: 0.16028
+  metric: "tokens per second per GPU at the kit's three points; the geometric mean is 1.000"
+  unit: "tokens/s/GPU"
+  baseline: 2609.3
+  value: 2634.0
   repeats: 3
   seed: 42
-  conditions: "1x H200, FlashAttention-3, LoRA r16 on attention, exact FineWeb-Edu rows tokenized with Qwen3 tokenizer, 30 optimizer steps per launch, throughput counted over steps 6 to the end, three launches per side. BOTH sides run the recipe as written: Liger sits at its base-commit default (on) and the fused flag is whatever the config sets. Record: competition/results/qwen-reference-shape.json and qwen-kit-verify.json."
+  conditions: "Official kit on the track's own reference row qwen3-4b-sft-lora-1gpu, one H200, batch 1 at 1,024, 2,048 and 4,096 tokens, three repeats per side, every kit check passing. Base against head tokens/s/GPU: 2609.3 against 2634.0 at 1,024, 5242.6 against 5253.3 at 2,048, 10248.1 against 10480.7 at 4,096; peaks 9.3 against 10.2, 10.4 against 10.4 and 12.5 against 12.5 GiB. The geometric mean is 1.000: the shape policy is a wash on the official row. Record: competition/results/qwen-kit-verify.json. The branch's own eleven-point per-container sweep reports 1.0175x but is not evidence; the same harness measured 1.0787x at 4,096 where both sides run identical code, so container spread exceeds the effect. Its numbers are kept in notes, labelled withdrawn."
   points:
-  - label: seq 1k, batch 1
-    baseline: 0.18125
-    value: 0.16028
-  - label: seq 2k, batch 1
-    baseline: 0.16458
-    value: 0.15542
-  - label: seq 4k, batch 1
-    baseline: 0.18653
-    value: 0.17292
-  - label: seq 8k, batch 1 (regression)
-    baseline: 0.32458
-    value: 0.33028
-  - label: seq 16k, batch 1 (regression)
-    baseline: 0.63917
-    value: 0.64569
-  - label: seq 32k, batch 1 (regression)
-    baseline: 1.26958
-    value: 1.28472
-  - label: seq 1k, batch 16 (largest that fits)
-    baseline: 0.58958
-    value: 0.58931
-  - label: seq 2k, batch 8 (largest that fits; regression)
-    baseline: 0.5925
-    value: 0.59639
-  - label: seq 4k, batch 4 (largest that fits; regression)
-    baseline: 0.61056
-    value: 0.6182
-  - label: seq 8k, batch 2 (largest that fits; regression)
-    baseline: 0.63458
-    value: 0.63958
-  - label: seq 16k, batch 2 (largest that fits)
-    baseline: 1.32347
-    value: 1.32208
+  - {label: "seq 1024, batch 1", baseline: 2609.3, value: 2634.0}
+  - {label: "seq 2048, batch 1", baseline: 5242.6, value: 5253.3}
+  - {label: "seq 4096, batch 1", baseline: 10248.1, value: 10480.7}
+
 optimization:
   category: sft-step-time
   dataset: HuggingFaceFW/fineweb-edu
