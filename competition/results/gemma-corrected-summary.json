@@ -7,13 +7,44 @@
  "repeats": 3,
  "seed": 42,
  "points": [
-  {"point": "1024x1", "base_seconds": 0.256842, "head_seconds": 0.355264, "ratio": 0.72295, "base_peak_gib": 38.96, "head_peak_gib": 36.98},
-  {"point": "1024x8", "base_seconds": 0.577106, "head_seconds": 0.573158, "ratio": 1.00689, "base_peak_gib": 98.95, "head_peak_gib": 83.38},
-  {"point": "2048x1", "base_seconds": 0.30921, "head_seconds": 0.340263, "ratio": 0.90874, "base_peak_gib": 48.81, "head_peak_gib": 44.9},
-  {"point": "2048x4", "base_seconds": 0.645263, "head_seconds": 0.642894, "ratio": 1.00368, "base_peak_gib": 98.89, "head_peak_gib": 83.27}
+  {
+   "point": "1024x1",
+   "base_seconds": 0.256842,
+   "head_seconds": 0.355264,
+   "ratio": 0.72295,
+   "base_peak_gib": 38.96,
+   "head_peak_gib": 36.98
+  },
+  {
+   "point": "1024x8",
+   "base_seconds": 0.577106,
+   "head_seconds": 0.573158,
+   "ratio": 1.00689,
+   "base_peak_gib": 98.95,
+   "head_peak_gib": 83.38
+  },
+  {
+   "point": "2048x1",
+   "base_seconds": 0.30921,
+   "head_seconds": 0.340263,
+   "ratio": 0.90874,
+   "base_peak_gib": 48.81,
+   "head_peak_gib": 44.9
+  },
+  {
+   "point": "2048x4",
+   "base_seconds": 0.645263,
+   "head_seconds": 0.642894,
+   "ratio": 1.00368,
+   "base_peak_gib": 98.89,
+   "head_peak_gib": 83.27
+  }
  ],
  "geometric_mean": 0.9026,
- "memory_saving_gib_at_8192_tokens": {"1024x8": 15.57, "2048x4": 15.62},
+ "memory_saving_gib_at_8192_tokens": {
+  "1024x8": 15.57,
+  "2048x4": 15.62
+ },
  "harness": "competition/bench/compare_reference.py",
  "work_roots": [
   "reference/work-gemma-corrected-1024x1",
@@ -21,5 +52,13 @@
   "reference/work-gemma-corrected-2048x1",
   "reference/work-gemma-corrected-2048x4"
  ],
- "note": "The launch logs are on the halo-runs Modal volume under the work roots. The official full-SFT row gemma4-26b-a4b-sft-ep2 records base_fits false and head_fits false at 8,192 tokens on 2x H200 in gemma-official-row-8k-oom.json."
+ "note": "The launch logs are on the halo-runs Modal volume under the work roots. The official full-SFT row gemma4-26b-a4b-sft-ep2 records base_fits false and head_fits false at 8,192 tokens on 2x H200 in gemma-official-row-8k-oom.json.",
+ "raw_records": [
+  "competition/results/gemma-corrected-1024x1.json",
+  "competition/results/gemma-corrected-1024x8.json",
+  "competition/results/gemma-corrected-2048x1.json",
+  "competition/results/gemma-corrected-2048x4.json"
+ ],
+ "reduced_record": "competition/results/gemma-corrected-reduced.json",
+ "head_identity": "The measurement ran at head 1093a139. Between that head and this one the code under halo/, tests/ and examples/ is unchanged; only the competition page, patch and manifest changed."
 }

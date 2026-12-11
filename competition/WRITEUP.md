@@ -72,6 +72,8 @@ python competition/bench/compare_reference.py \
 The four points are the same command at `--seq 1024 --batch 1`, `--seq 1024 --batch 8`, `--seq 2048 --batch 1`
 and `--seq 2048 --batch 4`.
 
+Records: `competition/results/gemma-corrected-1024x1.json`, `gemma-corrected-1024x8.json`, `gemma-corrected-2048x1.json` and `gemma-corrected-2048x4.json` hold the harness per-launch outputs; `gemma-corrected-reduced.json` holds the steps 6 to 25 means recomputed from the saved launch logs; `gemma-corrected-summary.json` combines them. The measurement ran at head 1093a139, and the code under `halo/`, `tests/` and `examples/` is unchanged at this head.
+
 ## Withdrawn numbers
 
 The earlier 1.3580x compared a base with the whole Liger stack disabled against a Liger-on head, and 1.0066x

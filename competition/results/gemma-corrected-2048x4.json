@@ -1,0 +1,82 @@
+{
+  "base_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
+  "head_commit": "1093a139c604f2ddbe816de704b25f0cdf6eb56f",
+  "seq": 2048,
+  "batch": 4,
+  "steps": 25,
+  "attention": "sdpa",
+  "results": [
+    {
+      "seq": 2048,
+      "batch": 4,
+      "side": "base",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 73.74,
+      "step_time_seconds": 0.65,
+      "peak_allocated_gb": 98.22,
+      "log": "/__modal/volumes/vo-FWknJvePGjltaxqdmgsqQy/reference/work-gemma-corrected-2048x4/logs/base-s2048-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 2048,
+      "batch": 4,
+      "side": "head",
+      "repeat": 1,
+      "returncode": 0,
+      "wall_seconds": 73.17,
+      "step_time_seconds": 0.64,
+      "peak_allocated_gb": 82.53,
+      "log": "/__modal/volumes/vo-FWknJvePGjltaxqdmgsqQy/reference/work-gemma-corrected-2048x4/logs/head-s2048-r1.log",
+      "status": "ok"
+    },
+    {
+      "seq": 2048,
+      "batch": 4,
+      "side": "head",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 70.36,
+      "step_time_seconds": 0.64,
+      "peak_allocated_gb": 82.5,
+      "log": "/__modal/volumes/vo-FWknJvePGjltaxqdmgsqQy/reference/work-gemma-corrected-2048x4/logs/head-s2048-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 2048,
+      "batch": 4,
+      "side": "base",
+      "repeat": 2,
+      "returncode": 0,
+      "wall_seconds": 72.39,
+      "step_time_seconds": 0.65,
+      "peak_allocated_gb": 98.22,
+      "log": "/__modal/volumes/vo-FWknJvePGjltaxqdmgsqQy/reference/work-gemma-corrected-2048x4/logs/base-s2048-r2.log",
+      "status": "ok"
+    },
+    {
+      "seq": 2048,
+      "batch": 4,
+      "side": "base",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 71.87,
+      "step_time_seconds": 0.65,
+      "peak_allocated_gb": 98.2,
+      "log": "/__modal/volumes/vo-FWknJvePGjltaxqdmgsqQy/reference/work-gemma-corrected-2048x4/logs/base-s2048-r3.log",
+      "status": "ok"
+    },
+    {
+      "seq": 2048,
+      "batch": 4,
+      "side": "head",
+      "repeat": 3,
+      "returncode": 0,
+      "wall_seconds": 70.13,
+      "step_time_seconds": 0.64,
+      "peak_allocated_gb": 82.53,
+      "log": "/__modal/volumes/vo-FWknJvePGjltaxqdmgsqQy/reference/work-gemma-corrected-2048x4/logs/head-s2048-r3.log",
+      "status": "ok"
+    }
+  ]
+}

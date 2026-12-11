@@ -1,0 +1,174 @@
+{
+ "what": "Reduced per-launch step statistics recomputed from the saved per-step launch logs, steps 6 to end (the kit convention), for the four corrected Gemma points.",
+ "tool": "local_docs/halo-competition-2026/tools/recompute_point.py (kept in the private repo)",
+ "points": {
+  "1024x1": {
+   "point": "1024x1",
+   "sides": {
+    "base": [
+     {
+      "steps": 24,
+      "mean_6_end": 0.247368,
+      "mean_all": 0.2475,
+      "last": 0.24,
+      "peak_gib": 38.95
+     },
+     {
+      "steps": 24,
+      "mean_6_end": 0.266316,
+      "mean_all": 0.26625,
+      "last": 0.27,
+      "peak_gib": 38.96
+     }
+    ],
+    "base_mean_6_end": 0.256842,
+    "base_peak_gib": 38.96,
+    "head": [
+     {
+      "steps": 24,
+      "mean_6_end": 0.296316,
+      "mean_all": 0.29625,
+      "last": 0.29,
+      "peak_gib": 36.98
+     },
+     {
+      "steps": 24,
+      "mean_6_end": 0.414211,
+      "mean_all": 0.416667,
+      "last": 0.35,
+      "peak_gib": 36.98
+     }
+    ],
+    "head_mean_6_end": 0.355264,
+    "head_peak_gib": 36.98
+   },
+   "ratio_mean_6_end": 0.723
+  },
+  "1024x8": {
+   "point": "1024x8",
+   "sides": {
+    "base": [
+     {
+      "steps": 24,
+      "mean_6_end": 0.577895,
+      "mean_all": 0.577917,
+      "last": 0.57,
+      "peak_gib": 98.95
+     },
+     {
+      "steps": 24,
+      "mean_6_end": 0.576316,
+      "mean_all": 0.57625,
+      "last": 0.57,
+      "peak_gib": 98.95
+     }
+    ],
+    "base_mean_6_end": 0.577106,
+    "base_peak_gib": 98.95,
+    "head": [
+     {
+      "steps": 24,
+      "mean_6_end": 0.571579,
+      "mean_all": 0.572083,
+      "last": 0.57,
+      "peak_gib": 83.38
+     },
+     {
+      "steps": 24,
+      "mean_6_end": 0.574737,
+      "mean_all": 0.575417,
+      "last": 0.57,
+      "peak_gib": 83.38
+     }
+    ],
+    "head_mean_6_end": 0.573158,
+    "head_peak_gib": 83.38
+   },
+   "ratio_mean_6_end": 1.0069
+  },
+  "2048x1": {
+   "point": "2048x1",
+   "sides": {
+    "base": [
+     {
+      "steps": 24,
+      "mean_6_end": 0.328421,
+      "mean_all": 0.340417,
+      "last": 0.32,
+      "peak_gib": 48.81
+     },
+     {
+      "steps": 24,
+      "mean_6_end": 0.29,
+      "mean_all": 0.292917,
+      "last": 0.29,
+      "peak_gib": 48.81
+     }
+    ],
+    "base_mean_6_end": 0.30921,
+    "base_peak_gib": 48.81,
+    "head": [
+     {
+      "steps": 24,
+      "mean_6_end": 0.327895,
+      "mean_all": 0.329167,
+      "last": 0.32,
+      "peak_gib": 44.9
+     },
+     {
+      "steps": 24,
+      "mean_6_end": 0.352632,
+      "mean_all": 0.35375,
+      "last": 0.34,
+      "peak_gib": 44.9
+     }
+    ],
+    "head_mean_6_end": 0.340263,
+    "head_peak_gib": 44.9
+   },
+   "ratio_mean_6_end": 0.9087
+  },
+  "2048x4": {
+   "point": "2048x4",
+   "sides": {
+    "base": [
+     {
+      "steps": 24,
+      "mean_6_end": 0.644737,
+      "mean_all": 0.64625,
+      "last": 0.65,
+      "peak_gib": 98.89
+     },
+     {
+      "steps": 24,
+      "mean_6_end": 0.645789,
+      "mean_all": 0.646667,
+      "last": 0.65,
+      "peak_gib": 98.89
+     }
+    ],
+    "base_mean_6_end": 0.645263,
+    "base_peak_gib": 98.89,
+    "head": [
+     {
+      "steps": 24,
+      "mean_6_end": 0.64,
+      "mean_all": 0.64375,
+      "last": 0.64,
+      "peak_gib": 83.27
+     },
+     {
+      "steps": 24,
+      "mean_6_end": 0.645789,
+      "mean_all": 0.646667,
+      "last": 0.64,
+      "peak_gib": 83.27
+     }
+    ],
+    "head_mean_6_end": 0.642894,
+    "head_peak_gib": 83.27
+   },
+   "ratio_mean_6_end": 1.0037
+  }
+ }
+}
