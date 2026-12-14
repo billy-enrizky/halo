@@ -63,8 +63,6 @@ def test_adaptive_budget_uses_ninety_percent_on_large_devices_and_eighty_eight_b
 def test_callback_and_builder_import_and_start_inert(monkeypatch):
     import types
 
-    import torch
-
     from halo.callbacks.gradient_checkpointing_plan import (
         AdaptiveSingleGpuCheckpointingCallback,
         MemoryReader,
@@ -88,10 +86,9 @@ def test_callback_and_builder_import_and_start_inert(monkeypatch):
     built = build_single_gpu_adaptive_checkpointing_callback(
         training_config=types.SimpleNamespace(gradient_checkpointing=True),
         model=None,
-        parallelism_config=types.SimpleNamespace(world_size=1),
+        parallelism_config=types.SimpleNamespace(
+            world_size=1, has_ep_group=False, is_pp_mode=False, is_tp_mode=False, is_cp_mode=False
+        ),
         trainer_cls=object,
     )
-    if torch.cuda.is_available():
-        assert built is None or isinstance(built, AdaptiveSingleGpuCheckpointingCallback)
-    else:
-        assert built is None
+    assert built is None
